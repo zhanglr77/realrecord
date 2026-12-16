@@ -1,0 +1,68 @@
+{
+ "id": "ds-t07-insert-pen-v1",
+ "name": "插笔 insert_pen（原始 hdf5，Stage-1 协议）",
+ "batch_id": "t07-insert-pen-v1",
+ "batch_note": "63 号机 arx63 上按 Stage-1 协议采集：sessions s01/s02/s03/s05/s06 各目标 25 条成功，s07 本批未采（共 125 个目标位，含 s07 目标 150）。7 条超长（>mean+2sd）已移出正式集另存备份，不计入本记录。",
+ "derived_from": null,
+ "variant": "raw-hdf5",
+ "task": "insert-pen",
+ "instructions": [
+  "Put the pen into the pen holder."
+ ],
+ "robot": "ARX LIFT2s",
+ "collection_plan_id": null,
+ "collected": {
+  "by": "Lerong Zhang",
+  "date_start": "2026-12-14",
+  "date_end": "2026-12-15",
+  "date_basis": "sessions.csv 的 date 列与 sidecar utc_start；本记录统计时刻为快照，仍在补采中",
+  "operators": 1,
+  "command": "cd ~/arx_x5_lift_optimize/arx_collect_v2/tools && ROBOT=arx63 TASK=T07_insert_pen ./40_collect.sh --datasets $HOME/arx_stage1 --protocol-trial <每条一个 JSON>"
+ },
+ "episodes": 122,
+ "frames": 168628,
+ "fps": 30,
+ "episode_frames": {
+  "min": 732,
+  "median": 1280,
+  "max": 2555
+ },
+ "format": "hdf5（arx_collect_v2/2，Stage-1 protocol-trial）",
+ "action_semantics": "joint_position_command",
+ "cameras": [
+  "head",
+  "left_wrist",
+  "right_wrist"
+ ],
+ "validation": {
+  "status": "partial",
+  "by": "读取了全部 122 集的 hdf5 数据集键、sidecar JSON 与帧数",
+  "video_full_decode": null,
+  "source_episodes_verified": 122,
+  "source_episodes_unavailable": 0,
+  "checked_at": "2026-12-16",
+  "note": "122 集全部 robot_id=arx63、frame_rate=30、三路相机齐全；action 与 observations/qpos 同为 14 维关节量（命令 vs 实测，不一致）；action_eef 与 observations/eef 分别是命令关节和实测关节的 FK（armkin）；action_poscmd 约 63% 帧为 NaN（手部目标未进 IK 的帧）。视频未全量解码，哈希未核对。"
+ },
+ "success_labels": {
+  "success": 122,
+  "failed": 0,
+  "basis": "采集时操作员 success 标记且 kept=true；未逐条看视频验证"
+ },
+ "locations": [
+  {
+   "where": "machine",
+   "kind": "raw",
+   "label": "63 号机本机（arx_stage1/T07_insert_pen），尚未同步到启智共享盘或 HuggingFace",
+   "url": null,
+   "verified": true
+  }
+ ],
+ "used_by_recipes": [],
+ "notes": "Stage-1 协议模式：原始 ROS CompressedImage 字节、相机与关节源时间戳、eef_native=SDK 原生末端位姿；帧间隙>0.5s 自动判废，弃用条进 discard 不计入。会话 seeds 7001/7002/7003/7005/7006，全部 train。122 集约 30.0 GB。仍在补采（目标含 s07 共 150 条），本记录为快照，episodes 会变。",
+ "source": {
+  "kind": "auto-import",
+  "path": "63 号机 T07_insert_pen 的 122 个 hdf5 + sidecar 统计",
+  "imported_at": "2026-12-16T17:40:43+08:00",
+  "importer_version": "manual-h5attrs-0.1"
+ }
+}
