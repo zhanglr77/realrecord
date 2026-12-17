@@ -430,6 +430,19 @@
         }
       }
     },
+    "design": {
+      "type": "object",
+      "description": "训练设计摘要：目标、初始化、存档/选型、离线指标与推荐顺序",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {"type": "string"},
+        "bullets": {"type": "array", "items": {"type": "string"}},
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {"type": ["string", "number", "boolean", "null"]}
+        }
+      }
+    },
     "checkpoints": {
       "type": "array",
       "items": {

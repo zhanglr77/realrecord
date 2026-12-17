@@ -158,7 +158,8 @@ dialog input[type=text]{width:100%;font:inherit;font-size:13px;color:var(--fg);b
 .keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:6px}
 .keys i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
 table.runs.rcs{min-width:980px}
-@media (max-width:760px){header.top{padding-top:14px}}
+@media (max-width:760px){header.top{padding-top:14px;flex-direction:column;align-items:flex-start}header.top h1{overflow-wrap:anywhere}}
+@media (max-width:560px){.chain{grid-template-columns:1fr 1fr}}
 /* 曲线放大 */
 .chartbox.zoomable{position:relative;cursor:zoom-in}
 .chartbox.zoomable:hover{border-color:var(--accent)}

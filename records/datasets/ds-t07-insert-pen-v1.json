@@ -10,7 +10,7 @@
   "Put the pen into the pen holder."
  ],
  "robot": "ARX LIFT2s",
- "collection_plan_id": null,
+ "collection_plan_id": "cp-arx-collect-v2",
  "collected": {
   "by": "Lerong Zhang",
   "date_start": "2026-12-14",
@@ -58,7 +58,7 @@
   }
  ],
  "used_by_recipes": [],
- "notes": "Stage-1 协议模式：原始 ROS CompressedImage 字节、相机与关节源时间戳、eef_native=SDK 原生末端位姿；帧间隙>0.5s 自动判废，弃用条进 discard 不计入。会话 seeds 7001/7002/7003/7005/7006，全部 train。122 集约 30.0 GB。仍在补采（目标含 s07 共 150 条），本记录为快照，episodes 会变。",
+ "notes": "Stage-1 协议模式：原始 ROS CompressedImage 字节、相机与关节源时间戳、eef_native=SDK 原生末端位姿；帧间隙>0.5s 自动判废，弃用条进 discard 不计入。会话 seeds 7001/7002/7003/7005/7006，全部 train。122 集约 30.0 GB。仍在补采（目标含 s07 共 150 条），本记录为快照，episodes 会变。 关联：采集方案 cp-arx-collect-v2（v2 方案，action=真实下发关节命令、state=实测反馈）；后训练配方 rc-t07-insertpen-n110（110 训/12 验，转换版 episode index）；6 条 FT 记录引用该配方（used_by_recipes 由构建反推）。Stage-1 protocol-trial 是 v2 方案上的协议模式（逐条 JSON、原始 CompressedImage、源时间戳、自动判废），不改变 action 语义。",
  "source": {
   "kind": "auto-import",
   "path": "63 号机 T07_insert_pen 的 122 个 hdf5 + sidecar 统计",

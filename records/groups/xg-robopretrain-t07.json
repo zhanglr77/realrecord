@@ -1,0 +1,612 @@
+{
+ "id": "xg-robopretrain-t07",
+ "name": "RoboPretrain v4 → T07 插笔：预训练配比与后训练对比",
+ "owner": "zhangjinyu",
+ "question": "纯机器人预训练是否优于人机混合与官方 tau-0-vla-base？在同一套 T07 n110 微调配方下，哪种预训练配比的开环验证最好，是否值得先上真机？",
+ "kind": "finetune",
+ "base_config": {
+  "init": "Qwen3.5-2B（tau0 VLA + MoT action expert，flow matching）",
+  "trainable": [
+   "VLM 与动作专家全量"
+  ],
+  "action_head": "MoT action expert，一次预测 30 步",
+  "scale": "预训练 128 卡（32/GPU，global 4096）；FT 8 卡（16/GPU，global 128）",
+  "nodes": null,
+  "gpus_per_node": null,
+  "max_steps": null,
+  "save_every": 1000,
+  "optimizer": {
+   "learning_rate": 2e-05
+  },
+  "precision": "bf16",
+  "distributed": "预训练 FSDP/ZeRO 32 分片；FT 8 卡",
+  "batch": {
+   "per_device": null,
+   "global": null,
+   "total_samples": null
+  },
+  "action_repr": "统一 40 维槽位；FT 部署输出 14 维绝对关节+夹爪命令（joint_position_command）",
+  "sampling": "预训练按 cell 分层抽样（passes=8，stride=4）；FT 30Hz/30 步，仓库已 idle-trimmed",
+  "images": "head / left_wrist / right_wrist，224×224",
+  "shards": "预训练 32 shards；FT 单数据集（转换版 insertpen_command_v3）",
+  "extra": {
+   "pretrain_steps": "R1000 52720 / R500 26352 / Cr0p5 39546 / J1000 52728 / M1000 46137",
+   "ft_steps": 10000,
+   "ft_save_every": 1000,
+   "recommendation_first": "tr-t07-n110-v4-r-h1000 checkpoint-10000",
+   "hardware_validated": false
+  }
+ },
+ "base_sources": [
+  {
+   "name": "RoboPretrain Stage-1 v4 数据池",
+   "dataset_ids": [],
+   "filter": "按任务单元(cell)分 E_only/E_ov/R_ov/R_only，嵌套分层抽样；每份配比见对应 rc-robopretrain-v4-* 配方",
+   "note": "机器人源：AgiBot World Beta/2026、ABC-130k、OXE、RoboMIND、RoboCOIN；人类源：EgoSuite、Human-1M、Gen-HumanEgo、EgoVerse、EgoDex"
+  },
+  {
+   "name": "T07 插笔真机数据（63 号机采集）",
+   "dataset_ids": [
+    "ds-t07-insert-pen-v1"
+   ],
+   "filter": "Stage-1 协议成功集快照 122 集；n110 档 train_n110（110）/ val（12），norm 只拟合训练集",
+   "note": "配方 rc-t07-insertpen-n110；转换版 episode index 0–121"
+  }
+ ],
+ "runs": [
+  {
+   "label": "R_h1000",
+   "run_id": "tr-robopretrain-v4-r-h1000",
+   "status": "finished",
+   "differs": "预训练配比 R_h1000（最终 ckpt）；H=1000h，α=0.0，β_E=0.0，β_R=0.5",
+   "mix": [
+    {
+     "source": "ABC-130k（yam）",
+     "weight": 0.35784,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "357.8h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World 2026",
+     "weight": 0.047928,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "47.9h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World Beta",
+     "weight": 0.364,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "364.0h · 1 leaves"
+    },
+    {
+     "source": "OXE",
+     "weight": 0.121002,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "121.0h · 15 leaves"
+    },
+    {
+     "source": "RoboCOIN",
+     "weight": 0.042302,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "42.3h · 7 leaves"
+    },
+    {
+     "source": "RoboMIND（1代+2代）",
+     "weight": 0.066756,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "66.8h · 10 leaves"
+    }
+   ],
+   "rationale": "纯机器人基线：回答人机混合是否必要"
+  },
+  {
+   "label": "R_h500",
+   "run_id": "tr-robopretrain-v4-r-h500",
+   "status": "finished",
+   "differs": "预训练配比 R_h500（最终 ckpt）；H=500h，α=0.0，β_E=0.0，β_R=0.5",
+   "mix": [
+    {
+     "source": "ABC-130k（yam）",
+     "weight": 0.357758,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "178.9h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World 2026",
+     "weight": 0.047855,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "23.9h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World Beta",
+     "weight": 0.364055,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "182.0h · 1 leaves"
+    },
+    {
+     "source": "OXE",
+     "weight": 0.12105,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "60.5h · 15 leaves"
+    },
+    {
+     "source": "RoboCOIN",
+     "weight": 0.04236,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "21.2h · 7 leaves"
+    },
+    {
+     "source": "RoboMIND（1代+2代）",
+     "weight": 0.066647,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "33.3h · 10 leaves"
+    }
+   ],
+   "rationale": "规模消融：500h 与 1000h 纯机器人对比"
+  },
+  {
+   "label": "C_r0p5",
+   "run_id": "tr-robopretrain-v4-c-r0p5",
+   "status": "finished",
+   "differs": "预训练配比 C_r0p5（中间 ckpt，6/8 遍）；H=1000h，α=0.3333333333333333，β_E=0.5，β_R=0.5",
+   "mix": [
+    {
+     "source": "ABC-130k（yam）",
+     "weight": 0.238604,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "238.6h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World 2026",
+     "weight": 0.031915,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "31.9h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World Beta",
+     "weight": 0.242784,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "242.8h · 1 leaves"
+    },
+    {
+     "source": "EgoDex",
+     "weight": 0.00951,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "9.5h · 1 leaves"
+    },
+    {
+     "source": "EgoSuite",
+     "weight": 0.149398,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "149.4h · 1 leaves"
+    },
+    {
+     "source": "EgoVerse",
+     "weight": 0.015167,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "15.2h · 1 leaves"
+    },
+    {
+     "source": "Gen-HumanEgo",
+     "weight": 0.020495,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "20.5h · 1 leaves"
+    },
+    {
+     "source": "Human-1M",
+     "weight": 0.012373,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "12.4h · 1 leaves"
+    },
+    {
+     "source": "Human-1M（full）",
+     "weight": 0.126389,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "126.4h · 1 leaves"
+    },
+    {
+     "source": "OXE",
+     "weight": 0.080695,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "80.7h · 15 leaves"
+    },
+    {
+     "source": "RoboCOIN",
+     "weight": 0.028226,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "28.2h · 7 leaves"
+    },
+    {
+     "source": "RoboMIND（1代+2代）",
+     "weight": 0.044446,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "44.4h · 10 leaves"
+    }
+   ],
+   "rationale": "人机 2:1 配比的中间点"
+  },
+  {
+   "label": "J_h1000",
+   "run_id": "tr-robopretrain-v4-j-h1000",
+   "status": "finished",
+   "differs": "预训练配比 J_h1000（最终 ckpt）；H=1000h，α=0.5，β_E=0.5，β_R=0.5",
+   "mix": [
+    {
+     "source": "ABC-130k（yam）",
+     "weight": 0.178916,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "178.9h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World 2026",
+     "weight": 0.023933,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "23.9h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World Beta",
+     "weight": 0.182064,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "182.1h · 1 leaves"
+    },
+    {
+     "source": "EgoDex",
+     "weight": 0.014277,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "14.3h · 1 leaves"
+    },
+    {
+     "source": "EgoSuite",
+     "weight": 0.224033,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "224.0h · 1 leaves"
+    },
+    {
+     "source": "EgoVerse",
+     "weight": 0.022777,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "22.8h · 1 leaves"
+    },
+    {
+     "source": "Gen-HumanEgo",
+     "weight": 0.030814,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "30.8h · 1 leaves"
+    },
+    {
+     "source": "Human-1M",
+     "weight": 0.018656,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "18.7h · 1 leaves"
+    },
+    {
+     "source": "Human-1M（full）",
+     "weight": 0.189422,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "189.4h · 1 leaves"
+    },
+    {
+     "source": "OXE",
+     "weight": 0.060542,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "60.5h · 15 leaves"
+    },
+    {
+     "source": "RoboCOIN",
+     "weight": 0.021186,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "21.2h · 7 leaves"
+    },
+    {
+     "source": "RoboMIND（1代+2代）",
+     "weight": 0.033333,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "33.3h · 10 leaves"
+    }
+   ],
+   "rationale": "人机各半是否优于纯机器人"
+  },
+  {
+   "label": "M_h1000",
+   "run_id": "tr-robopretrain-v4-m-h1000",
+   "status": "finished",
+   "differs": "预训练配比 M_h1000（中间 ckpt，7/8 遍）；H=1000h，α=0.5，β_E=1.0，β_R=0.5",
+   "mix": [
+    {
+     "source": "ABC-130k（yam）",
+     "weight": 0.178916,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "178.9h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World 2026",
+     "weight": 0.023933,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "23.9h · 1 leaves"
+    },
+    {
+     "source": "AgiBot World Beta",
+     "weight": 0.182064,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "182.1h · 1 leaves"
+    },
+    {
+     "source": "EgoDex",
+     "weight": 0.019788,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "19.8h · 1 leaves"
+    },
+    {
+     "source": "EgoSuite",
+     "weight": 0.240101,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "240.1h · 1 leaves"
+    },
+    {
+     "source": "EgoVerse",
+     "weight": 0.02721,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "27.2h · 1 leaves"
+    },
+    {
+     "source": "Gen-HumanEgo",
+     "weight": 0.026361,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "26.4h · 1 leaves"
+    },
+    {
+     "source": "Human-1M",
+     "weight": 0.021021,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "21.0h · 1 leaves"
+    },
+    {
+     "source": "Human-1M（full）",
+     "weight": 0.165501,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "165.5h · 1 leaves"
+    },
+    {
+     "source": "OXE",
+     "weight": 0.060542,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "60.5h · 15 leaves"
+    },
+    {
+     "source": "RoboCOIN",
+     "weight": 0.021186,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "21.2h · 7 leaves"
+    },
+    {
+     "source": "RoboMIND（1代+2代）",
+     "weight": 0.033333,
+     "samples_per_step": null,
+     "epochs": 8,
+     "downsample": null,
+     "note": "33.3h · 10 leaves"
+    }
+   ],
+   "rationale": "人类数据只取重叠任务是否有增益"
+  },
+  {
+   "label": "R1000",
+   "run_id": "tr-t07-n110-v4-r-h1000",
+   "status": "finished",
+   "differs": "初始化 R1000（1000h 纯机器人）；其余数据配方、步数与组内相同",
+   "mix": [
+    {
+     "source": "T07 插笔真机数据 n110（110 训练 / 12 验证）",
+     "weight": 1.0,
+     "samples_per_step": null,
+     "epochs": null,
+     "downsample": null,
+     "note": "配方 rc-t07-insertpen-n110；转换版 episode index 0–121"
+    }
+   ],
+   "rationale": "建议：先试。验证 arm MAE 0.05253181979060173 rad（12 集 × 16 锚点）"
+  },
+  {
+   "label": "R500",
+   "run_id": "tr-t07-n110-v4-r-h500",
+   "status": "finished",
+   "differs": "初始化 R500（500h 纯机器人）；其余数据配方、步数与组内相同",
+   "mix": [
+    {
+     "source": "T07 插笔真机数据 n110（110 训练 / 12 验证）",
+     "weight": 1.0,
+     "samples_per_step": null,
+     "epochs": null,
+     "downsample": null,
+     "note": "配方 rc-t07-insertpen-n110；转换版 episode index 0–121"
+    }
+   ],
+   "rationale": "建议：次选。验证 arm MAE 0.053333673626184464 rad（12 集 × 16 锚点）"
+  },
+  {
+   "label": "Cr0p5",
+   "run_id": "tr-t07-n110-v4-c-r0p5-39546",
+   "status": "finished",
+   "differs": "初始化 Cr0p5（人机 2:1，中间 ckpt）；其余数据配方、步数与组内相同",
+   "mix": [
+    {
+     "source": "T07 插笔真机数据 n110（110 训练 / 12 验证）",
+     "weight": 1.0,
+     "samples_per_step": null,
+     "epochs": null,
+     "downsample": null,
+     "note": "配方 rc-t07-insertpen-n110；转换版 episode index 0–121"
+    }
+   ],
+   "rationale": "建议：对比人机配比。验证 arm MAE 0.05328405275940895 rad（12 集 × 16 锚点）"
+  },
+  {
+   "label": "J1000",
+   "run_id": "tr-t07-n110-v4-j-h1000",
+   "status": "finished",
+   "differs": "初始化 J1000（人机各半）；其余数据配方、步数与组内相同",
+   "mix": [
+    {
+     "source": "T07 插笔真机数据 n110（110 训练 / 12 验证）",
+     "weight": 1.0,
+     "samples_per_step": null,
+     "epochs": null,
+     "downsample": null,
+     "note": "配方 rc-t07-insertpen-n110；转换版 episode index 0–121"
+    }
+   ],
+   "rationale": "建议：对比。验证 arm MAE 0.0535062737762928 rad（12 集 × 16 锚点）"
+  },
+  {
+   "label": "tau0-base 对照",
+   "run_id": "tr-t07-n110-tau0-base",
+   "status": "finished",
+   "differs": "初始化 官方 tau-0-vla-base；其余数据配方、步数与组内相同",
+   "mix": [
+    {
+     "source": "T07 插笔真机数据 n110（110 训练 / 12 验证）",
+     "weight": 1.0,
+     "samples_per_step": null,
+     "epochs": null,
+     "downsample": null,
+     "note": "配方 rc-t07-insertpen-n110；转换版 episode index 0–121"
+    }
+   ],
+   "rationale": "建议：基线。验证 arm MAE 0.054318126291036606 rad（12 集 × 16 锚点）"
+  },
+  {
+   "label": "M1000",
+   "run_id": "tr-t07-n110-m-h1000-46137",
+   "status": "finished",
+   "differs": "初始化 M1000（人类只取重叠，中间 ckpt）；其余数据配方、步数与组内相同",
+   "mix": [
+    {
+     "source": "T07 插笔真机数据 n110（110 训练 / 12 验证）",
+     "weight": 1.0,
+     "samples_per_step": null,
+     "epochs": null,
+     "downsample": null,
+     "note": "配方 rc-t07-insertpen-n110；转换版 episode index 0–121"
+    }
+   ],
+   "rationale": "建议：最后。验证 arm MAE 0.054588787257671356 rad（12 集 × 16 锚点）"
+  }
+ ],
+ "missing": [
+  "真机闭环未测；部署合同 hardware_validated=false",
+  "验证集仅 12 集，组间 1–4% 差距未做显著性检验",
+  "FT 中间 ckpt（每组 checkpoint-1000…9000）未拷到 5090，5090 只有 checkpoint-10000 与小文件",
+  "预训练权重未针对 T07 微调，zero-shot 预计很难，只作对照或微调起点"
+ ],
+ "docs": [
+  {
+   "label": "RoboPretrain 权重总览 HTML（结论、配比表、5090 落位、推理接入顺序）",
+   "url": null
+  },
+  {
+   "label": "T07 插笔数据集 ds-t07-insert-pen-v1（本地记录，见数据来源区链接）",
+   "url": null
+  }
+ ],
+ "notes": "结论：先试 tr-t07-n110-v4-r-h1000/checkpoint-10000（验证 arm MAE 0.0525 rad，6 组最好）。纯机器人 1000h 略优于官方 tau-0-vla-base（0.0543），差距约 3%，但验证集只有 12 集，不能算显著；v4 主要收益在早期收敛。5090 副本在 robot_inference/robopretrain/（预训练 5 份全量 + FT 每组仅 checkpoint-10000 及小文件）；T07 R1000 原生 v1 服务已在 5090:10089 就绪并通过合同检查，真机执行需现场确认后进行。",
+ "source": {
+  "kind": "manual",
+  "path": "启智 robopretrain 两份 README + arm.json/plan.json + openloop_val_curve.json",
+  "imported_at": "2026-12-18T00:28:35+08:00",
+  "importer_version": "hand-0.1"
+ }
+}

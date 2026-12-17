@@ -389,6 +389,10 @@ function viewRun(id){
       return h('div',{class:'charts'},out)})(),
     h('p',{class:'sub',text:'曲线降采样到约 240 点；loss 末值取最后 '+(r.loss.final_window||'?')+' 个记录点的均值。'})]));
 
+  if(r.design){const d=r.design;v.appendChild(h('section',{id:'sec-design',class:'sec'},[h('h2',{text:'训练设计'}),h('div',{class:'panel'},[
+    d.summary?h('p',{class:'sub',style:'margin-top:0'},[d.summary]):null,
+    (d.bullets||[]).length?h('ul',{style:'margin:0 0 10px;padding-left:1.2em'},d.bullets.map(b=>h('li',{text:b}))):null,
+    d.metrics&&Object.keys(d.metrics).length?kvTable(Object.entries(d.metrics).map(([k,x])=>[k,x==null?'—':String(x)])):null])]));}
   // checkpoint
   v.appendChild(h('section',{id:'sec-ckpt',class:'sec'},[h('h2',{text:'checkpoint'}),h('div',{class:'panel scroll',style:'border:1px solid var(--line)'},[
     h('table',{class:'t'},[h('thead',null,[h('tr',null,['步数','路径','sha256','HF 位置','保留'].map(x=>h('th',{text:x})))]),
@@ -732,13 +736,18 @@ function viewGroup(id){
   const g=XG[id];if(!g)return viewMissing('找不到实验组 '+id);
   const v=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
   v.appendChild(crumb('#groups','全部实验组'));
-  v.appendChild(h('div',null,[h('h2',{text:g.name,style:'font-size:20px'}),h('p',{class:'sub',text:g.question}),h('div',{style:'display:flex;gap:8px;align-items:center'},[pendTag(g),h('span',{class:'sub num',text:g.id}),delBtn(g.id,'删除这个实验组')])]));
+  const isNew=(g.runs||[]).some(x=>x.run_id&&RUNS[x.run_id]&&RUNS[x.run_id].highlight_new);
+  v.appendChild(h('div',isNew?{class:'new-batch-panel'}:null,[h('h2',{text:g.name,style:'font-size:20px'}),h('p',{class:'sub',text:g.question}),h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center'},[pendTag(g),isNew?h('span',{class:'pill new-pill',text:'新一批 · 待真机'}):null,h('span',{class:'sub num',text:g.id}),delBtn(g.id,'删除这个实验组')])]));
   if((g.missing||[]).length)v.appendChild(h('div',{class:'banner'},[h('b',{text:'这份记录还缺： '}),...g.missing.map(m=>h('div',{text:'· '+m}))]));
+  if(g.notes)v.appendChild(h('div',{class:'panel'},[h('p',{class:'sub',style:'margin:0'},[g.notes])]));
   const b=g.base_config||{};
   const rows=[['初始化',b.init],['可训练',(b.trainable||[]).join('、')],['动作头',b.action_head],['规模',b.scale],['步数',b.max_steps],['保存间隔',b.save_every],['精度',b.precision],['分布式',b.distributed],
     ['优化器',b.optimizer&&Object.keys(b.optimizer).length?Object.entries(b.optimizer).map(([k,x])=>k+'='+x).join('，'):null],['batch',b.batch?Object.entries(b.batch).filter(([,x])=>x!=null).map(([k,x])=>k+'='+x).join('，'):null],
     ['动作表示',b.action_repr],['采样',b.sampling],['图像',b.images],['数据分片',b.shards]].filter(r=>r[1]!=null&&r[1]!=='');
   v.appendChild(sec('所有运行共用的配置',[h('div',{class:'panel'},[kvTable(rows)])]));
+  if((g.base_sources||[]).length)v.appendChild(sec('共同数据来源',[h('div',{class:'panel scroll'},[h('table',{class:'t'},[h('thead',null,[h('tr',null,['名称','关联数据集','筛选','说明'].map(x=>h('th',{text:x})))]),
+    h('tbody',null,g.base_sources.map(s2=>h('tr',null,[h('td',{text:s2.name}),h('td',null,[...(s2.dataset_ids||[]).map(id=>DS[id]?h('a',{href:hashFor(id),text:id}):h('span',{text:id}))]),h('td',{text:s2.filter||'—'}),h('td',{text:s2.note||''})])))])])]));
+  if((g.docs||[]).length)v.appendChild(sec('相关文档',[h('div',{class:'panel'},[h('ul',{style:'margin:0;padding-left:1.2em'},g.docs.map(d=>h('li',null,[d.url?h('a',{href:d.url,target:'_blank',rel:'noreferrer',text:d.label}):d.label])))])]));
   v.appendChild(sec('各次运行',[h('div',{class:'panel scroll'},[h('table',{class:'t'},[h('thead',null,[h('tr',null,['运行','状态','和基础配置的差异','数据配比','理由'].map(x=>h('th',{text:x})))]),
     h('tbody',null,g.runs.map(r=>h('tr',null,[h('td',null,[r.run_id&&RUNS[r.run_id]?linkTo(r.run_id,r.label):document.createTextNode(r.label)]),h('td',{text:r.status||'—'}),h('td',{text:r.differs||'—'}),
       h('td',null,[(r.mix||[]).length?listOf(r.mix,m=>h('span',{class:'num',text:m.source+' '+(m.weight==null?'?':m.weight)+(m.epochs!=null?' · '+m.epochs+' 轮':'')})):h('span',{class:'missing',text:'未记录'})]),h('td',{text:r.rationale||'—'})])))])])]));
@@ -809,6 +818,12 @@ function viewRecipe(id){
   if(w.length)v.appendChild(h('div',{class:'banner'},w.map(x=>h('div',{text:x}))));
 
   v.appendChild(h('section',{class:'sec'},[h('h2',{text:'从源数据到训练样本'}),h('div',{class:'panel'},[recipeFunnel(c)])]));
+  if(c.design){const d=c.design;v.appendChild(h('section',{class:'sec'},[h('h2',{text:'数据池设计'}),h('div',{class:'panel'},[
+    d.summary?h('p',{class:'sub',style:'margin-top:0'},[d.summary]):null,
+    (d.parameters||[]).length?kvTable(d.parameters.map(x=>[x.key,x.value==null?'—':String(x.value)])):null,
+    (d.subsets||[]).length?h('div',{class:'scroll',style:'margin-top:10px'},[h('table',{class:'t'},[h('thead',null,[h('tr',null,['子集','定义','配额小时','实测小时','利用率','说明'].map(x=>h('th',{text:x})))]),
+      h('tbody',null,d.subsets.map(x=>h('tr',null,[h('td',{text:x.name}),h('td',{text:x.definition}),h('td',{class:'n',text:x.quota_hours==null?'—':x.quota_hours}),h('td',{class:'n',text:x.actual_hours==null?'—':x.actual_hours}),h('td',{class:'n',text:x.utilisation==null?'—':x.utilisation}),h('td',{text:x.note||''})])))])]):null,
+    (d.bullets||[]).length?h('ul',{style:'margin:10px 0 0;padding-left:1.2em'},d.bullets.map(b=>h('li',{text:b}))):null])]));}
   v.appendChild(h('section',{class:'sec'},[h('h2',{text:'数据来源'}),h('div',{class:'panel scroll'},[h('table',{class:'t'},[
     h('thead',null,[h('tr',null,['名称','类型','集数','采样权重','格式','哈希','备注'].map(x=>h('th',{text:x})))]),
     h('tbody',null,c.sources.map(s=>h('tr',null,[h('td',{text:s.name}),h('td',{text:s.kind}),h('td',{class:'n',text:fmtNum(s.episodes)}),

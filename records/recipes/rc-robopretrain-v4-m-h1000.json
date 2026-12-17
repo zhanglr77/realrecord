@@ -232,5 +232,85 @@
   "imported_at": "2026-12-17T23:33:04+08:00",
   "importer_version": "hand-0.1"
  },
- "dataset_ids": []
+ "dataset_ids": [],
+ "design": {
+  "summary": "RoboPretrain Stage-1 v4 数据池配比 人机各半、人类只取重叠任务：总时长 H=1000h，人类占比 α=0.5，β_E=1.0，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
+  "parameters": [
+   {
+    "key": "H（总小时数）",
+    "value": 1000
+   },
+   {
+    "key": "α（人类占比）",
+    "value": 0.5
+   },
+   {
+    "key": "β_E",
+    "value": 1.0
+   },
+   {
+    "key": "β_R",
+    "value": 0.5
+   },
+   {
+    "key": "passes（每子集遍数）",
+    "value": 8
+   },
+   {
+    "key": "stride",
+    "value": 4
+   },
+   {
+    "key": "world_size / shards / batch",
+    "value": "128 / 32 / 32"
+   },
+   {
+    "key": "lock_sha256",
+    "value": "ce8c427d7a5594b9723bd844ef6e8f4b5a481770d815f464ffc882e432861db4"
+   },
+   {
+    "key": "训练配方文件",
+    "value": "recipe-8c8cbcec59ef61a9b7be.yaml"
+   }
+  ],
+  "subsets": [
+   {
+    "name": "E_only",
+    "definition": "人类第一视角 · 人类主导、机器人很少做的任务单元",
+    "quota_hours": 0.0,
+    "actual_hours": 0.0,
+    "utilisation": null,
+    "note": ""
+   },
+   {
+    "name": "E_ov",
+    "definition": "人类第一视角 · 人类与机器人都有的重叠任务单元",
+    "quota_hours": 500.0,
+    "actual_hours": 499.9999,
+    "utilisation": null,
+    "note": ""
+   },
+   {
+    "name": "R_ov",
+    "definition": "机器人数据 · 人类与机器人都有的重叠任务单元",
+    "quota_hours": 250.0,
+    "actual_hours": 250.0003,
+    "utilisation": null,
+    "note": ""
+   },
+   {
+    "name": "R_only",
+    "definition": "机器人数据 · 机器人主导的任务单元",
+    "quota_hours": 250.0,
+    "actual_hours": 249.9987,
+    "utilisation": null,
+    "note": ""
+   }
+  ],
+  "bullets": [
+   "子集定义：E_only 人类独有任务、E_ov 人类重叠任务、R_ov 机器人重叠任务、R_only 机器人独有任务。",
+   "不同 H 的子集嵌套（如 h500 ⊆ h1000）；同一子集单个数据集占比不超过 60%。",
+   "配比数值来自 arm/arm.json 的 quota/subset 实测与 lock_sha256；leaf 级明细见 arm.json 的 leaves。"
+  ]
+ }
 }

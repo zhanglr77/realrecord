@@ -7,7 +7,7 @@
  "kind_note": "微调：R1000，效果最好。110 条 T07 插笔数据，统一配方，10000 步，每 1000 步存一个 ckpt，本记录只登记最终 checkpoint-10000。",
  "kind_suggested": "finetune",
  "baseline_id": "tr-t07-n110-tau0-base",
- "recipe_id": null,
+ "recipe_id": "rc-t07-insertpen-n110",
  "stack_id": "st-tau0-h100",
  "base": {
   "model_path": "robopretrain/stage1_v4_pretrain/s1_v4_R_h1000",
@@ -25,7 +25,7 @@
   "train_episodes": 110,
   "val_episodes": 12,
   "train_anchors": null,
-  "split_file": null,
+  "split_file": "robopretrain/t07_insertpen_ft_n110/code/configs/arx_t07_insertpen_abs/splits/train_n110.json + val.json",
   "split_sha256": null,
   "config_name": "arx_t07_insertpen_abs_n110"
  },
@@ -81,7 +81,7 @@
  "deployed_as": [],
  "evals_offline": [],
  "evals_closed": [],
- "notes": "待真机测试。验证集（12 条）开环 arm MAE 0.0525 rad（step10000）。5090 副本 robot_inference/robopretrain/t07_insertpen_ft_n110 对应目录（仅 checkpoint-10000）。推荐先试 R1000。 产物清单见 artifacts 字段（路径为 robopretrain/ 下相对路径；5090 副本在 robot_inference/ 同相对路径）。",
+ "notes": "待真机测试。验证集（12 条）开环 arm MAE 0.0525 rad（step10000）。5090 副本 robot_inference/robopretrain/t07_insertpen_ft_n110 对应目录（仅 checkpoint-10000）。推荐先试 R1000。 产物清单见 artifacts 字段（路径为 robopretrain/ 下相对路径；5090 副本在 robot_inference/ 同相对路径）。 数据配方见 rc-t07-insertpen-n110（train_n110/val 真实划分）。",
  "source": {
   "kind": "manual",
   "path": "启智共享盘 robopretrain/t07_insertpen_ft_n110/README.md（2026-12-17）",
@@ -138,5 +138,26 @@
    "kind": "code",
    "note": "commit 8759d6ce57df"
   }
- ]
+ ],
+ "design": {
+  "summary": "T07 插笔后训练对比：以R1000（1000h 纯机器人预训练）初始化，在 n110（110 训 / 12 验）上微调 10000 步。本组建议：最好，先试。",
+  "bullets": [
+   "初始化：R1000（1000h 纯机器人预训练）；六组统一配方（rc-t07-insertpen-n110）、统一 10000 步，仅 base 不同。",
+   "每 1000 步存一个 ckpt，本记录只登记最终 checkpoint-10000；10 个 ckpt 的开环曲线见产物清单。",
+   "开环曲线：1000 步 arm MAE 0.0807 → 10000 步 0.0525 rad。",
+   "推荐顺序（按验证 arm MAE）：R1000 > R500 = Cr0p5 > J1000 > tau0-base 对照 > M1000。",
+   "验证集只有 12 集，组间 1–4% 差距不能算显著；v4 主要收益在早期收敛（4000 步约低 4%）。"
+  ],
+  "metrics": {
+   "val_arm_mae_rad": 0.05253181979060173,
+   "val_arm_rmse_rad": 0.2356921136379242,
+   "val_left_arm_mae_rad": 0.06459390372037888,
+   "val_right_arm_mae_rad": 0.04046974331140518,
+   "val_gripper_mae_raw": 0.0364798828959465,
+   "val_first_step_mae_rad": 0.01859440840780735,
+   "val_episodes": 12,
+   "val_samples": 192,
+   "checkpoint_step": 10000
+  }
+ }
 }

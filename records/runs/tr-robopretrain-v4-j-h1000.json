@@ -182,5 +182,18 @@
    "kind": "config",
    "note": "预训练 resolved 配置"
   }
- ]
+ ],
+ "design": {
+  "summary": "RoboPretrain Stage-1 v4 预训练（人机各半，最终 ckpt）；数据配比见引用配方 rc-robopretrain-v4-j-h1000。",
+  "bullets": [
+   "初始化：Qwen3.5-2B（tau0 VLA 结构，MoT action expert，flow matching）。",
+   "公开副本不含优化器/RNG 状态（约 5.7G）；严格续训需启智项目盘原始完整 ckpt。",
+   "本身未针对具体任务微调，zero-shot 预计很难，只作 base 对照或微调起点。"
+  ],
+  "metrics": {
+   "checkpoint_step": 52728,
+   "final_loss_last10": 0.11905460357666016,
+   "log_history_points": 52728
+  }
+ }
 }

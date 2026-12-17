@@ -441,6 +441,44 @@
         }
       }
     },
+    "design": {
+      "type": "object",
+      "description": "数据池/数据档设计：参数、子集配额与实测、设计说明",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {"type": "string"},
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "key": {"type": "string"},
+              "value": {"type": ["string", "number", "boolean", "null"]},
+              "note": {"type": "string"}
+            }
+          }
+        },
+        "subsets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "definition"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string"},
+              "definition": {"type": "string"},
+              "quota_hours": {"type": ["number", "null"]},
+              "actual_hours": {"type": ["number", "null"]},
+              "utilisation": {"type": ["number", "null"]},
+              "note": {"type": "string"}
+            }
+          }
+        },
+        "bullets": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "used_by": {
       "type": "array",
       "items": {
