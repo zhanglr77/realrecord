@@ -411,6 +411,25 @@
         }
       }
     },
+    "highlight_new": {
+      "type": "boolean",
+      "description": "新一批待真机模型，页面用浅黄色底色标出，与此前自研/已试模型区分"
+    },
+    "artifacts": {
+      "type": "array",
+      "description": "训练产物清单：路径为相对路径（不含权重本体），说明在 note 里",
+      "items": {
+        "type": "object",
+        "required": ["label", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {"type": "string"},
+          "path": {"type": "string"},
+          "kind": {"type": "string"},
+          "note": {"type": "string"}
+        }
+      }
+    },
     "checkpoints": {
       "type": "array",
       "items": {

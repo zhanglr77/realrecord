@@ -13,6 +13,7 @@
   --bg:#f1f3f1; --panel:#ffffff; --fg:#17211d; --muted:#5d6b65; --line:#d5dbd7; --soft:#e6ebe8;
   --accent:#1f4fd1; --accent-soft:#e3eafb;
   --ok:#1d7a3a; --bad:#b3261e; --warn:#9a5b00; --idle:#7b8782;
+  --new-bg:#fdf3c3;
   --k-scratch:#6a3fb5; --k-pretrain:#0b7a75; --k-finetune:#1f4fd1; --k-post:#b3261e;
   --f-text:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -21,11 +22,13 @@
   --bg:#0f1512; --panel:#171f1b; --fg:#e3ebe7; --muted:#9aa8a1; --line:#2a3631; --soft:#202b26;
   --accent:#7ea1ff; --accent-soft:#1b2744;
   --ok:#62d283; --bad:#ff8a80; --warn:#ffb74d; --idle:#7f8c86;
+  --new-bg:#4d4211;
   --k-scratch:#b79cff; --k-pretrain:#5fd3cd; --k-finetune:#7ea1ff; --k-post:#ff8a80; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1512; --panel:#171f1b; --fg:#e3ebe7; --muted:#9aa8a1; --line:#2a3631; --soft:#202b26;
   --accent:#7ea1ff; --accent-soft:#1b2744;
   --ok:#62d283; --bad:#ff8a80; --warn:#ffb74d; --idle:#7f8c86;
+  --new-bg:#4d4211;
   --k-scratch:#b79cff; --k-pretrain:#5fd3cd; --k-finetune:#7ea1ff; --k-post:#ff8a80; color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 var(--f-text);
@@ -68,6 +71,9 @@ table.runs tr:last-child td{border-bottom:0}
 table.runs th:nth-child(7){min-width:84px}
 table.runs th:nth-child(8){min-width:200px}
 table.runs tr.row:hover td{background:var(--soft)}
+table.runs tr.new-batch td{background:var(--new-bg)}
+.new-pill{background:var(--new-bg);color:var(--fg)}
+.new-batch-panel{background:var(--new-bg);border:1px solid var(--warn);border-radius:8px;padding:14px 16px}
 table.runs td.name a{font-weight:500;text-decoration:none;color:var(--fg)}
 table.runs td.name a:hover{color:var(--accent);text-decoration:underline}
 .cell-sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}

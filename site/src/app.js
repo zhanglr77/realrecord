@@ -233,8 +233,9 @@ function renderTable(){
   rows.forEach(r=>{
     const flags=[];
     if(tagOf(r))flags.push(h('span',{class:'pill tag-sample',text:tagOf(r)}));
+    if(r.highlight_new)flags.push(h('span',{class:'pill new-pill',text:'新一批 · 未真机'}));
     if(r.code.dirty)flags.push(h('span',{class:'pill warn',text:'代码未提交',title:'训练时工作区有未提交改动'}));
-    tb.appendChild(h('tr',{class:'row'},[
+    tb.appendChild(h('tr',{class:'row'+(r.highlight_new?' new-batch':'')},[
       h('td',{class:'name'},[h('a',{href:hashFor(r.id),text:r.name}),delBtn(r.id),
         h('span',{class:'cell-sub',text:r.owner?r.owner+' · '+dateOf(r.time&&r.time.start):dateOf(r.time&&r.time.start)}),
         h('span',{class:'cell-sub num',text:r.hardware.machine+' · '+r.hardware.gpus+' 卡'}),
@@ -338,9 +339,10 @@ function viewRun(id){
   const r=RUNS[id];if(!r)return viewMissing('找不到训练 '+id);
   const v=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
   v.appendChild(h('div',{class:'crumb'},[h('a',{href:'#all',text:'← 全部训练'})]));
-  v.appendChild(h('div',null,[h('h2',{text:r.name,style:'font-size:20px'}),
+  v.appendChild(h('div',r.highlight_new?{class:'new-batch-panel'}:null,[h('h2',{text:r.name,style:'font-size:20px'}),
     h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center'},[
       h('span',{class:'pill k-'+r.kind,text:KIND[r.kind]}),h('span',{class:'pill s-'+r.status,text:STATUS[r.status]}),
+      r.highlight_new?h('span',{class:'pill new-pill',text:'新一批 · 待真机'}):null,
       tagOf(r)?h('span',{class:'pill tag-sample',text:tagOf(r)}):null,
       h('span',{class:'sub num',text:r.id+' · '+(r.owner||'无负责人')+' · '+dateOf(r.time&&r.time.start)}),delBtn(r.id,'删除这条训练')]),
     r.kind_note?h('p',{class:'sub',style:'margin-top:6px',text:'归类：'+r.kind_note}):h('p',{class:'sub'},[missing('缺归类依据'),' 训练类型要人工确认，导入器只给建议（建议：'+KIND[r.kind_suggested||'']+'）。'])]));
@@ -395,6 +397,9 @@ function viewRun(id){
         h('td',null,[c.hf_repo?h('span',{class:'hash',text:c.hf_repo+(c.hf_revision?'@'+c.hf_revision.slice(0,8):'')}):h('span',{class:'idle',text:'未上传'})]),
         h('td',{text:c.kept===false?'已删':'是'})])):[h('tr',null,[h('td',{colspan:5,text:'没有记录 checkpoint'})])])])])]));
 
+  if(r.artifacts&&r.artifacts.length)v.appendChild(h('section',{id:'sec-artifacts',class:'sec'},[h('h2',{text:'训练产物'}),h('div',{class:'panel scroll'},[
+    h('table',{class:'t'},[h('thead',null,[h('tr',null,['产物','路径','说明'].map(x=>h('th',{text:x})))]),
+      h('tbody',null,r.artifacts.map(a=>h('tr',null,[h('td',{text:a.label}),h('td',{class:'hash',text:a.path}),h('td',{text:a.note||a.kind||''})])))])])]));
   // 部署
   v.appendChild(h('section',{id:'sec-deploy',class:'sec'},[h('h2',{text:'部署'}),
     r.deployed_as.length?h('div',{class:'panel scroll'},[h('table',{class:'t'},[h('thead',null,[h('tr',null,['步数','机器','端口','服务启动','备注'].map(x=>h('th',{text:x})))]),

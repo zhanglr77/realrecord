@@ -50,7 +50,7 @@
  },
  "code": {
   "repo": "tau0vla-arx-t07（代码快照在 robopretrain/t07_insertpen_ft_n110/code，commit 见 code/GIT_COMMIT）",
-  "git_hash": null,
+  "git_hash": "8759d6ce57df0470f34131ab01c12dff3aefacb6",
   "dirty": null,
   "command": null,
   "config_yaml_sha256": null
@@ -62,10 +62,10 @@
  },
  "status": "finished",
  "loss": {
-  "first": null,
-  "final": null,
-  "final_window": null,
-  "curve_file": null,
+  "first": 2.0009765625,
+  "final": 0.007115383148193359,
+  "final_window": 10,
+  "curve_file": "curves/tr-t07-n110-v4-j-h1000.json",
   "summary_bad": false
  },
  "checkpoints": [
@@ -81,11 +81,62 @@
  "deployed_as": [],
  "evals_offline": [],
  "evals_closed": [],
- "notes": "待真机测试。验证集（12 条）开环 arm MAE 0.0535 rad（step10000）。5090 副本 robot_inference/robopretrain/t07_insertpen_ft_n110 对应目录（仅 checkpoint-10000）。推荐先试 R1000。",
+ "notes": "待真机测试。验证集（12 条）开环 arm MAE 0.0535 rad（step10000）。5090 副本 robot_inference/robopretrain/t07_insertpen_ft_n110 对应目录（仅 checkpoint-10000）。推荐先试 R1000。 产物清单见 artifacts 字段（路径为 robopretrain/ 下相对路径；5090 副本在 robot_inference/ 同相对路径）。",
  "source": {
   "kind": "manual",
   "path": "启智共享盘 robopretrain/t07_insertpen_ft_n110/README.md（2026-12-17）",
   "imported_at": "2026-12-17T22:42:45+08:00",
   "importer_version": "hand-0.1"
- }
+ },
+ "highlight_new": true,
+ "artifacts": [
+  {
+   "label": "最终 checkpoint",
+   "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/checkpoint-10000",
+   "kind": "checkpoint",
+   "note": "权重与配置/tokenizer/finch_data_spec；5090 副本在 robot_inference/ 下同相对路径"
+  },
+  {
+   "label": "训练曲线来源",
+   "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/checkpoint-10000/trainer_state.json",
+   "kind": "curve-source",
+   "note": "log_history 共 1001 点，loss 已导入 curves/tr-t07-n110-v4-j-h1000.json（降采样 240 点）"
+  },
+  {
+   "label": "开环验证报告",
+   "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/checkpoint-10000/openloop_val/report.json",
+   "kind": "openloop",
+   "note": "MAE 0.0535 rad，RMSE 0.2413，首步 0.0191，夹爪 MAE 0.0379（192 样本/12 集）"
+  },
+  {
+   "label": "开环验证曲线",
+   "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/openloop_val_curve.json",
+   "kind": "openloop",
+   "note": "10 个 ckpt 的 arm MAE：1000 步 0.0807 → 10000 步 0.0535 rad"
+  },
+  {
+   "label": "开环逐样本预测",
+   "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/checkpoint-10000/openloop_val/predictions.npz",
+   "kind": "openloop",
+   "note": "predictions.npz（与 checkpoint-10000 一同拷到 5090）"
+  },
+  {
+   "label": "训练日志",
+   "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/log",
+   "kind": "log",
+   "note": "训练日志目录（原始完整 ckpt 含优化器状态在启智项目盘 outputs/t07/）"
+  },
+  {
+   "label": "运行配置",
+   "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/resolved_config_full.yaml",
+   "kind": "config",
+   "note": "同目录另有 t07_run.json / train.yaml"
+  },
+  {
+   "label": "训练与评估代码快照",
+   "path": "robopretrain/t07_insertpen_ft_n110/code",
+   "kind": "code",
+   "note": "commit 8759d6ce57df"
+  }
+ ]
 }
