@@ -1,0 +1,158 @@
+{
+ "id": "rc-robopretrain-v4-r-h1000",
+ "name": "RoboPretrain Stage-1 v4 R_h1000 数据配方（1000h）",
+ "owner": "zhangjinyu",
+ "task": "robopretrain-stage1-v4",
+ "robot": "多机器人预训练数据池",
+ "instruction": null,
+ "parent_id": null,
+ "changes_from_parent": [],
+ "sources": [
+  {
+   "name": "ABC-130k（yam）",
+   "kind": "other",
+   "episodes": 64944,
+   "weight": 0.35784,
+   "collected": null,
+   "operators": null,
+   "location": null,
+   "format": null,
+   "sha256": null,
+   "url": null,
+   "note": "机器人数据（source=abc130k，1 leaves，357.8h）"
+  },
+  {
+   "name": "AgiBot World 2026",
+   "kind": "other",
+   "episodes": 9196,
+   "weight": 0.047928,
+   "collected": null,
+   "operators": null,
+   "location": null,
+   "format": null,
+   "sha256": null,
+   "url": null,
+   "note": "机器人数据（source=agibot2026，1 leaves，47.9h）"
+  },
+  {
+   "name": "AgiBot World Beta",
+   "kind": "other",
+   "episodes": 80704,
+   "weight": 0.364,
+   "collected": null,
+   "operators": null,
+   "location": null,
+   "format": null,
+   "sha256": null,
+   "url": null,
+   "note": "机器人数据（source=agibotbeta，1 leaves，364.0h）"
+  },
+  {
+   "name": "OXE",
+   "kind": "other",
+   "episodes": 75258,
+   "weight": 0.121002,
+   "collected": null,
+   "operators": null,
+   "location": null,
+   "format": null,
+   "sha256": null,
+   "url": null,
+   "note": "机器人数据（source=oxe，15 leaves，121.0h）"
+  },
+  {
+   "name": "RoboCOIN",
+   "kind": "other",
+   "episodes": 19040,
+   "weight": 0.042302,
+   "collected": null,
+   "operators": null,
+   "location": null,
+   "format": null,
+   "sha256": null,
+   "url": null,
+   "note": "机器人数据（source=robocoin，7 leaves，42.3h）"
+  },
+  {
+   "name": "RoboMIND（1代+2代）",
+   "kind": "other",
+   "episodes": 29550,
+   "weight": 0.066756,
+   "collected": null,
+   "operators": null,
+   "location": null,
+   "format": null,
+   "sha256": null,
+   "url": null,
+   "note": "机器人数据（source=robomind，10 leaves，66.8h）"
+  }
+ ],
+ "selection": {
+  "rule": "按任务单元(cell)分层抽样、不放回，子集嵌套；配额 H=1000h, alpha=0.0, beta_E=0.0, beta_R=0.5，quota={'E_only': 0.0, 'E_ov': 0.0, 'R_ov': 500.0, 'R_only': 500.0}，subset 实测={'E_only': 0.0, 'E_ov': 0.0, 'R_ov': 499.9994, 'R_only': 500.0006}，passes=8，stride=4",
+  "included": 278692,
+  "excluded": [],
+  "success_count": null,
+  "failed_count": null
+ },
+ "frames": {
+  "fps": 33.31,
+  "horizon": 30,
+  "trim": {
+   "method": "未做逐集裁剪记录；按 arm 收录集与 plan stride=4 抽样成锚点",
+   "pad_before_s": null,
+   "pad_after_s": null,
+   "detector": null,
+   "interior_trim": false
+  },
+  "source_frames_total": 119888755,
+  "kept_frames_total": 107981413,
+  "anchors_train": 26994976,
+  "anchors_val": null,
+  "episode_frames": null,
+  "keep_file": null,
+  "keep_file_sha256": null
+ },
+ "split": {
+  "unit": "leaf episode（arm 收录集）",
+  "seed": null,
+  "train_ids": [],
+  "val_ids": [],
+  "val_failed_ids": [],
+  "id_space": "无逐集 train/val 划分（预训练全量用收录集）",
+  "id_note": "frames.fps 为按总帧数/总时长加权平均，各源原生帧率不同，不是统一采样率",
+  "train_success_only": false,
+  "file": null,
+  "file_sha256": null,
+  "no_per_episode_split": true
+ },
+ "io": {
+  "state": "统一 40 维状态槽位（state_dim=40，pad 后）",
+  "action": "统一 40 维动作槽位，预测 30 步（action_dim=40，action_chunk_size=30）",
+  "action_semantics": "",
+  "action_param": "other",
+  "action_param_note": "finch spec: is_eef=false, eef_action_mode=joint；未在 spec 中找到相对/绝对参数声明，待训练配方确认",
+  "cameras": [
+   "head",
+   "wrist_right",
+   "wrist_left"
+  ],
+  "image_size": [
+   224,
+   224
+  ],
+  "prompt_template": "You are controlling a robot.\nRobot type: abc/yam\nControl mode: eef\nWhole-body control: disabled\nTask: {instruction}",
+  "normalization": "以 checkpoint 内 finch_data_spec 的 norm_stats 为准",
+  "norm_stats_sha256": null,
+  "state_dim_padded": 40,
+  "action_dim_padded": 40
+ },
+ "used_by": [],
+ "notes": "真实配比来自 robopretrain/stage1_v4_pretrain/s1_v4_R_h1000/arm/arm.json + plan.json；lock_sha256=ce8c427d7a5594b9723bd844ef6e8f4b5a481770d815f464ffc882e432861db4；训练配方文件 arm/recipe-116f24e59c90c5fbc4a8.yaml。leaf 小时数合计 999.828h（与 H=1000 的小差来自 leaf 四舍五入）。frames.fps=33.31 为帧数/时长加权平均，各源原生帧率不同。",
+ "source": {
+  "kind": "manual",
+  "path": "robopretrain/stage1_v4_pretrain/s1_v4_R_h1000/arm/arm.json + plan.json",
+  "imported_at": "2026-12-17T23:33:04+08:00",
+  "importer_version": "hand-0.1"
+ },
+ "dataset_ids": []
+}

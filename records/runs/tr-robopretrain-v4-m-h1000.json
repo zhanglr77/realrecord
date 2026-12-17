@@ -7,7 +7,7 @@
  "kind_note": "预训练：1000h 人机各半、人类只取重叠任务（α=0.5，β_E=1.0，β_R=0.5），中间 ckpt 7/8。权重目录为无优化器状态的部署副本（约 5.7G），完整续训 ckpt 在启智项目盘 RoboPretrain_s1v4/outputs。",
  "kind_suggested": "pretrain",
  "baseline_id": null,
- "recipe_id": null,
+ "recipe_id": "rc-robopretrain-v4-m-h1000",
  "stack_id": "st-tau0-h100",
  "base": {
   "model_path": "Qwen3.5-2B（tau0 VLA 初始化）",
@@ -16,78 +16,84 @@
  "data": {
   "sources": [
    {
-    "name": "AgiBot World Beta",
-    "episodes": 0,
-    "weight": 0.1821,
-    "kind": "mixed"
-   },
-   {
     "name": "ABC-130k（yam）",
-    "episodes": 0,
-    "weight": 0.1789,
-    "kind": "mixed"
-   },
-   {
-    "name": "OXE",
-    "episodes": 0,
-    "weight": 0.0605,
-    "kind": "mixed"
-   },
-   {
-    "name": "RoboMIND（1代+2代）",
-    "episodes": 0,
-    "weight": 0.0333,
+    "episodes": 43221,
+    "weight": 0.178916,
     "kind": "mixed"
    },
    {
     "name": "AgiBot World 2026",
-    "episodes": 0,
-    "weight": 0.0239,
+    "episodes": 5983,
+    "weight": 0.023933,
     "kind": "mixed"
    },
    {
-    "name": "RoboCOIN",
-    "episodes": 0,
-    "weight": 0.0212,
-    "kind": "mixed"
-   },
-   {
-    "name": "EgoSuite",
-    "episodes": 0,
-    "weight": 0.2401,
-    "kind": "mixed"
-   },
-   {
-    "name": "Human-1M（full+d0d4）",
-    "episodes": 0,
-    "weight": 0.1865,
-    "kind": "mixed"
-   },
-   {
-    "name": "Gen-HumanEgo",
-    "episodes": 0,
-    "weight": 0.0264,
-    "kind": "mixed"
-   },
-   {
-    "name": "EgoVerse",
-    "episodes": 0,
-    "weight": 0.0272,
+    "name": "AgiBot World Beta",
+    "episodes": 49755,
+    "weight": 0.182064,
     "kind": "mixed"
    },
    {
     "name": "EgoDex",
-    "episodes": 0,
-    "weight": 0.0198,
+    "episodes": 31336,
+    "weight": 0.019788,
+    "kind": "mixed"
+   },
+   {
+    "name": "EgoSuite",
+    "episodes": 104745,
+    "weight": 0.240101,
+    "kind": "mixed"
+   },
+   {
+    "name": "EgoVerse",
+    "episodes": 14153,
+    "weight": 0.02721,
+    "kind": "mixed"
+   },
+   {
+    "name": "Gen-HumanEgo",
+    "episodes": 11526,
+    "weight": 0.026361,
+    "kind": "mixed"
+   },
+   {
+    "name": "Human-1M",
+    "episodes": 8611,
+    "weight": 0.021021,
+    "kind": "mixed"
+   },
+   {
+    "name": "Human-1M（full）",
+    "episodes": 83174,
+    "weight": 0.165501,
+    "kind": "mixed"
+   },
+   {
+    "name": "OXE",
+    "episodes": 39893,
+    "weight": 0.060542,
+    "kind": "mixed"
+   },
+   {
+    "name": "RoboCOIN",
+    "episodes": 10776,
+    "weight": 0.021186,
+    "kind": "mixed"
+   },
+   {
+    "name": "RoboMIND（1代+2代）",
+    "episodes": 16060,
+    "weight": 0.033333,
     "kind": "mixed"
    }
   ],
-  "train_episodes": 0,
+  "train_episodes": 419233,
   "val_episodes": 0,
-  "train_anchors": null,
+  "train_anchors": 26998354,
   "split_file": null,
   "split_sha256": null,
-  "config_name": "RoboPretrain Stage-1 v4 数据池"
+  "config_name": "RoboPretrain Stage-1 v4 M_h1000（arm lock ce8c427d7a55）"
  },
  "hparams": {
   "max_steps": 46137,
@@ -136,7 +142,7 @@
  "deployed_as": [],
  "evals_offline": [],
  "evals_closed": [],
- "notes": "待真机测试：本身未针对具体任务微调，zero-shot 预计很难，只能作 base 对照。5090 副本路径 robot_inference/robopretrain/stage1_v4_pretrain 对应目录（拷贝见 HTML 总览）。 产物清单见 artifacts 字段（路径为 robopretrain/ 下相对路径；5090 副本在 robot_inference/ 同相对路径）。",
+ "notes": "待真机测试：本身未针对具体任务微调，zero-shot 预计很难，只能作 base 对照。5090 副本路径 robot_inference/robopretrain/stage1_v4_pretrain 对应目录（拷贝见 HTML 总览）。 产物清单见 artifacts 字段（路径为 robopretrain/ 下相对路径；5090 副本在 robot_inference/ 同相对路径）。 数据配方见 rc-robopretrain-v4-m-h1000（leaf 级配比来自 arm.json 实测）。",
  "source": {
   "kind": "manual",
   "path": "启智共享盘 robopretrain/stage1_v4_pretrain/README.md（2026-12-17）",

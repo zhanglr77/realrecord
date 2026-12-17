@@ -42,7 +42,8 @@ button{font:inherit;color:inherit}
 header.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;padding:18px 0 14px;border-bottom:1px solid var(--line)}
 header.top h1{margin:0;font-size:20px;letter-spacing:.01em}
 header.top h1 small{font:400 12px var(--f-mono);color:var(--muted);margin-left:10px}
-nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;min-width:0;max-width:100%}
+header.top>*{min-width:0}
 nav.tabs a{padding:5px 11px;border-radius:4px;text-decoration:none;color:var(--muted);font-size:13px}
 nav.tabs a[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:500}
 main{display:flex;flex-direction:column;gap:18px;padding-top:18px;min-width:0}
@@ -72,6 +73,11 @@ table.runs th:nth-child(7){min-width:84px}
 table.runs th:nth-child(8){min-width:200px}
 table.runs tr.row:hover td{background:var(--soft)}
 table.runs tr.new-batch td{background:var(--new-bg)}
+.chain a{min-width:0}
+.scroll>table.t{min-width:760px}
+.scroll>table.t td.n{white-space:nowrap}
+table.t td.hash{overflow-wrap:anywhere}
+@media (max-width:560px){.chain{grid-template-columns:1fr 1fr}}
 .new-pill{background:var(--new-bg);color:var(--fg)}
 .new-batch-panel{background:var(--new-bg);border:1px solid var(--warn);border-radius:8px;padding:14px 16px}
 table.runs td.name a{font-weight:500;text-decoration:none;color:var(--fg)}
@@ -88,6 +94,7 @@ table.runs td.name a:hover{color:var(--accent);text-decoration:underline}
 .chain a{padding:10px 12px;text-decoration:none;color:var(--fg);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
 .chain a:last-child{border-right:0}
 .chain a:hover{background:var(--soft)}
+@media (max-width:560px){.chain{grid-template-columns:1fr 1fr}}
 .chain .t{font:500 11px var(--f-mono);color:var(--muted)}
 .chain .v{font-size:13px;overflow-wrap:anywhere}
 /* 详情页 */
