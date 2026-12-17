@@ -1,4 +1,4 @@
-# RealBench
+# RealRecord
 
 一个让整个组的训练、checkpoint、部署配置、开环评测和真机评测放在同一处、能互相追溯的记录库。
 
