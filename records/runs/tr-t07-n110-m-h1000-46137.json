@@ -1,0 +1,91 @@
+{
+ "id": "tr-t07-n110-m-h1000-46137",
+ "name": "T07 插笔 n110 微调 M1000（base 为中间 ckpt）（10000 步）",
+ "owner": "zhangjinyu",
+ "family": "tau0",
+ "kind": "finetune",
+ "kind_note": "微调：M1000（base 为中间 ckpt）。110 条 T07 插笔数据，统一配方，10000 步，每 1000 步存一个 ckpt，本记录只登记最终 checkpoint-10000。",
+ "kind_suggested": "finetune",
+ "baseline_id": "tr-t07-n110-tau0-base",
+ "recipe_id": null,
+ "stack_id": "st-tau0-h100",
+ "base": {
+  "model_path": "robopretrain/stage1_v4_pretrain/s1_v4_M_h1000",
+  "base_run_id": "tr-robopretrain-v4-m-h1000"
+ },
+ "data": {
+  "sources": [
+   {
+    "name": "T07 插笔真机数据（63 号机采集，n110 档）",
+    "episodes": 122,
+    "weight": 1.0,
+    "kind": "success"
+   }
+  ],
+  "train_episodes": 110,
+  "val_episodes": 12,
+  "train_anchors": null,
+  "split_file": null,
+  "split_sha256": null,
+  "config_name": "arx_t07_insertpen_abs_n110"
+ },
+ "hparams": {
+  "max_steps": 10000,
+  "per_device_batch": 16,
+  "grad_accum": 1,
+  "global_batch": 128,
+  "learning_rate": 2e-05,
+  "scheduler": "cosine",
+  "warmup_steps": 100,
+  "weight_decay": null,
+  "seed": 42,
+  "trainable": [],
+  "extra": {}
+ },
+ "hardware": {
+  "machine": "启智",
+  "gpus": 8,
+  "gpu_type": null,
+  "gpu_indices": null
+ },
+ "code": {
+  "repo": "tau0vla-arx-t07（代码快照在 robopretrain/t07_insertpen_ft_n110/code，commit 见 code/GIT_COMMIT）",
+  "git_hash": null,
+  "dirty": null,
+  "command": null,
+  "config_yaml_sha256": null
+ },
+ "time": {
+  "start": null,
+  "end": null,
+  "status_reason": null
+ },
+ "status": "finished",
+ "loss": {
+  "first": null,
+  "final": null,
+  "final_window": null,
+  "curve_file": null,
+  "summary_bad": false
+ },
+ "checkpoints": [
+  {
+   "step": 10000,
+   "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__M_h1000_46137/checkpoint-10000",
+   "sha256": null,
+   "hf_repo": null,
+   "hf_revision": null,
+   "kept": true
+  }
+ ],
+ "deployed_as": [],
+ "evals_offline": [],
+ "evals_closed": [],
+ "notes": "待真机测试。验证集（12 条）开环 arm MAE 0.0546 rad（step10000）。5090 副本 robot_inference/robopretrain/t07_insertpen_ft_n110 对应目录（仅 checkpoint-10000）。推荐先试 R1000。",
+ "source": {
+  "kind": "manual",
+  "path": "启智共享盘 robopretrain/t07_insertpen_ft_n110/README.md（2026-12-17）",
+  "imported_at": "2026-12-17T22:42:45+08:00",
+  "importer_version": "hand-0.1"
+ }
+}

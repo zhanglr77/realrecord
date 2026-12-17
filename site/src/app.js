@@ -1,4 +1,4 @@
-// RealBench 页面脚本。数据来自 DATA（构建时内嵌）。
+// RealRecord 页面脚本。数据来自 DATA（构建时内嵌）。
 const $=(s,r)=>(r||document).querySelector(s);
 function h(tag,attrs,kids){const e=document.createElement(tag);
   if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;
@@ -861,8 +861,8 @@ function viewIntro(){
   const real=realEvals(),vts=DATA.vendor_tests||[];
   const trials=real.reduce((a,e)=>a+trialStats(e).n,0),labeled=real.reduce((a,e)=>a+trialStats(e).labeled,0);
   const vtTrials=vts.reduce((a,x)=>a+x.trials.length,0),vtPlanned=vts.filter(x=>x.status==='planned').length,vtDone=vts.length-vtPlanned;
-  v.appendChild(h('div',null,[h('h2',{text:'RealBench',style:'font-size:24px'}),
-    h('p',{style:'font-size:15px;max-width:760px;margin:6px 0 0',text:'RealBench 是一个把机器人学习的全流程结构化、数字化、统一管理的系统：从数据采集方案、数据集、数据配方，到预训练、微调与后训练，再到真机测评和厂商 API 测试。每一段都有固定字段的记录，记录之间互相链接，真机上结果变好或变差时，可以顺着链接回头找到是哪一环变了。'})]));
+  v.appendChild(h('div',null,[h('h2',{text:'RealRecord',style:'font-size:24px'}),
+    h('p',{style:'font-size:15px;max-width:760px;margin:6px 0 0',text:'RealRecord 是一个把机器人学习的全流程结构化、数字化、统一管理的系统：从数据采集方案、数据集、数据配方，到预训练、微调与后训练，再到真机测评和厂商 API 测试。每一段都有固定字段的记录，记录之间互相链接，真机上结果变好或变差时，可以顺着链接回头找到是哪一环变了。'})]));
   const stage=(no,title,href,count,unit,what,fields)=>h('a',{class:'stage',href},[h('div',{class:'sno',text:no}),h('div',{class:'stt',text:title}),h('div',{class:'scnt'},[h('b',{text:String(count)}),h('span',{text:' '+unit})]),h('p',{class:'sdesc',text:what}),h('p',{class:'sfld',text:'记录：'+fields})]);
   v.appendChild(h('section',null,[h('h3',{text:'全流程',style:'margin:0 0 8px'}),h('div',{class:'stages'},[
     stage('①','采集方案','#plans',c(DATA.plans),'个','数据怎么采：遥操作方式、动作与状态记录的是什么、频率、安全机制、客户端版本。','动作含义、采样、客户端提交、和别的方案的区别'),
