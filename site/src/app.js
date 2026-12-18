@@ -614,7 +614,7 @@ function viewDatasets(){
   v.appendChild(h('div',{class:'panel'},[h('h3',{text:'采集数据集的命名'}),
     h('p',{class:'sub'},['数据目录里没有成文的命名规范。现有 23 个目录名里 17 个以 MMDD 日期开头，日期之后的部分没有固定结构；最新的叠杯子（arx_stackcups）和叠毛巾（fold_blue）反而没有日期。',
       '草案建议 ',h('code',{text:'<采集日期MMDD>_<任务>[_<批次序号>]'}),'，人名缩写、格式、动作语义不放进名字，写进记录字段。草案待组内确认，不改任何已有目录名。',' ',
-      h('a',{href:'https://github.com/Realbench123/realrecord/blob/main/protocols/dataset-naming.md',target:'_blank',rel:'noreferrer',text:'完整说明 →'})])]));
+      h('a',{href:'https://github.com/zhanglr77/realrecord/blob/main/protocols/dataset-naming.md',target:'_blank',rel:'noreferrer',text:'完整说明 →'})])]));
   const rows=[];
   batches.forEach((xs,b)=>{
     xs.sort((a,c)=>(a.derived_from?1:0)-(c.derived_from?1:0)||a.name.localeCompare(c.name));
