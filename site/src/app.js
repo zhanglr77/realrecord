@@ -614,7 +614,7 @@ function viewDatasets(){
   v.appendChild(h('div',{class:'panel'},[h('h3',{text:'采集数据集的命名'}),
     h('p',{class:'sub'},['数据目录里没有成文的命名规范。现有 23 个目录名里 17 个以 MMDD 日期开头，日期之后的部分没有固定结构；最新的叠杯子（arx_stackcups）和叠毛巾（fold_blue）反而没有日期。',
       '草案建议 ',h('code',{text:'<采集日期MMDD>_<任务>[_<批次序号>]'}),'，人名缩写、格式、动作语义不放进名字，写进记录字段。草案待组内确认，不改任何已有目录名。',' ',
-      h('a',{href:'https://github.com/Realbench123/realbench/blob/main/protocols/dataset-naming.md',target:'_blank',rel:'noreferrer',text:'完整说明 →'})])]));
+      h('a',{href:'https://github.com/Realbench123/realrecord/blob/main/protocols/dataset-naming.md',target:'_blank',rel:'noreferrer',text:'完整说明 →'})])]));
   const rows=[];
   batches.forEach((xs,b)=>{
     xs.sort((a,c)=>(a.derived_from?1:0)-(c.derived_from?1:0)||a.name.localeCompare(c.name));
@@ -882,7 +882,7 @@ function viewIntro(){
   const trials=real.reduce((a,e)=>a+trialStats(e).n,0),labeled=real.reduce((a,e)=>a+trialStats(e).labeled,0);
   const vtTrials=vts.reduce((a,x)=>a+x.trials.length,0),vtPlanned=vts.filter(x=>x.status==='planned').length,vtDone=vts.length-vtPlanned;
   v.appendChild(h('div',null,[h('h2',{text:'RealRecord',style:'font-size:24px'}),
-    h('p',{style:'font-size:15px;max-width:760px;margin:6px 0 0',text:'RealRecord 是一个把机器人学习的全流程结构化、数字化、统一管理的系统：从数据采集方案、数据集、数据配方，到预训练、微调与后训练，再到真机测评和厂商 API 测试。每一段都有固定字段的记录，记录之间互相链接，真机上结果变好或变差时，可以顺着链接回头找到是哪一环变了。'})]));
+    h('p',{style:'font-size:15px;max-width:760px;margin:6px 0 0',text:'RealRecord 是把我们在项目过程中的探索和实验群流程，结构化、数字化、统一记录下来的系统，方便随时查阅。从数据采集方案、数据集、数据配方，到预训练、微调与后训练，再到真机测评和厂商 API 测试，每一段都有固定字段的记录，记录之间互相链接，可以顺着链接回头查是哪一环发生了变化。'})]));
   const stage=(no,title,href,count,unit,what,fields)=>h('a',{class:'stage',href},[h('div',{class:'sno',text:no}),h('div',{class:'stt',text:title}),h('div',{class:'scnt'},[h('b',{text:String(count)}),h('span',{text:' '+unit})]),h('p',{class:'sdesc',text:what}),h('p',{class:'sfld',text:'记录：'+fields})]);
   v.appendChild(h('section',null,[h('h3',{text:'全流程',style:'margin:0 0 8px'}),h('div',{class:'stages'},[
     stage('①','采集方案','#plans',c(DATA.plans),'个','数据怎么采：遥操作方式、动作与状态记录的是什么、频率、安全机制、客户端版本。','动作含义、采样、客户端提交、和别的方案的区别'),
