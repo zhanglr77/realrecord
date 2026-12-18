@@ -63,7 +63,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_122758_1797568078788330854.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_122758_1797568078788330854.jsonl；published=2362；plans=188；fault=right model target outside vendor joint limits；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_122758_1797568078788330854.jsonl；published=2362；plans=188；fault=right model target outside vendor joint limits；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-r-h1000/ev-t07-r1000-native-1227-6/trial_1.joints.png",
+      "sha256": "10d2056c58954c403f144e54a873f108bafd217ac791f2f3cc51c0680dbf0e65"
+     }
+    ]
    },
    {
     "n": 2,
@@ -73,7 +80,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_123417_1797568457932564688.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_123417_1797568457932564688.jsonl；published=1213；plans=97；fault=Control deadline exceeded before publication；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_123417_1797568457932564688.jsonl；published=1213；plans=97；fault=Control deadline exceeded before publication；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-r-h1000/ev-t07-r1000-native-1227-6/trial_2.joints.png",
+      "sha256": "6eefc5a4c01c900a25fd0b8d3f2f109f13e1a537501d934e840a182d55cbe34b"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

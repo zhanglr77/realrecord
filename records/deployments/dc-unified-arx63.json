@@ -252,8 +252,8 @@
     "rtc": "guided",
     "rtc_prefix": 12
    },
-   "differs": "只比基线多了 guided RTC 前缀引导（注：同名权重在两个服务上）",
-   "evidence": "profile 原文",
+   "differs": "只比基线多了 guided RTC 前缀引导（注：同名权重在两个服务上）（服务端实现细节见 dc-guided-rtc-arx63）",
+   "evidence": "profile 原文；完整服务端与引导参数见 dc-guided-rtc-arx63",
    "status": "current"
   },
   {
@@ -393,7 +393,7 @@
   }
  ],
  "used_by_evals": [],
- "notes": "统一客户端怎么用（操作顺序）：① 先选 profile（只写模型差异，机器人侧参数一律不许在 profile 里改）；② 先跑 --dry-run 看完整流程和指纹，确认开关/参数；③ 正式跑：清场、手扶急停、入口脚本回 READY 后倒计时，输入 EXECUTE；④ 评测记录里抄下 profile 名、被命令行覆盖的参数、服务端启动时间、实测 loop_hz，并用 config_id 关联到本条（变体名写 profile 名）；⑤ 对比实验不要临时改 replan/blend/time_scale，改了就等于换了部署配置，要在记录里写清。注意：统一客户端与原生客户端共用了同一套底层安全代码（墙/电流保护），但循环、夹爪门控、速度缩放和确认方式完全不同，不能只按“同一个模型”比较成功率。",
+ "notes": "统一客户端怎么用（操作顺序）：① 先选 profile（只写模型差异，机器人侧参数一律不许在 profile 里改）；② 先跑 --dry-run 看完整流程和指纹，确认开关/参数；③ 正式跑：清场、手扶急停、入口脚本回 READY 后倒计时，输入 EXECUTE；④ 评测记录里抄下 profile 名、被命令行覆盖的参数、服务端启动时间、实测 loop_hz，并用 config_id 关联到本条（变体名写 profile 名）；⑤ 对比实验不要临时改 replan/blend/time_scale，改了就等于换了部署配置，要在记录里写清。注意：统一客户端与原生客户端共用了同一套底层安全代码（墙/电流保护），但循环、夹爪门控、速度缩放和确认方式完全不同，不能只按“同一个模型”比较成功率。 归档约定：每次真机试验把关节曲线图（命令 vs 实测，tools/archive_trial_curves.py 生成）与视频一起回填到评测记录 trials[].curves/videos，仅预检/零发布不建试验。",
  "source": {
   "kind": "manual",
   "path": "arx63 unified client (arx_client/run + policy_client_cmd.py)",

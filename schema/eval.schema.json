@@ -107,6 +107,19 @@
                   }
                 }
               },
+              "curves": {
+                "type": "array",
+                "description": "该次试验的关节曲线图（命令 vs 实测），与 videos 一起归档便于排查问题",
+                "items": {
+                  "type": "object",
+                  "required": ["url"],
+                  "properties": {
+                    "kind": {"type": ["string", "null"], "description": "如 joint_curves"},
+                    "url": {"type": "string"},
+                    "sha256": {"type": ["string", "null"]}
+                  }
+                }
+              },
               "note": {"type": "string"}
             }
           }

@@ -70,7 +70,14 @@
     "label_by": null,
     "run_dir": "2026-12-18_14-59-58.514059_insertpens-rtc_294767ed",
     "videos": [],
-    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件"
+    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-pi05-insertpen-n30/ev-pi05-insertpen-daemon-1218/trial_2.joints.png",
+      "sha256": "5ae9aec11a487f3bae240851debf673a611424a8c2cf8c48c859930ac87d17b6"
+     }
+    ]
    },
    {
     "n": 3,
@@ -80,7 +87,14 @@
     "label_by": null,
     "run_dir": "2026-12-18_15-20-38.711207_insertpens-rtc_6599e95b",
     "videos": [],
-    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件"
+    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-pi05-insertpen-n30/ev-pi05-insertpen-daemon-1218/trial_3.joints.png",
+      "sha256": "428d8dcfb44c44a01f81479fdd11be782483064413c58148a870ada73fda66da"
+     }
+    ]
    },
    {
     "n": 4,
@@ -100,7 +114,14 @@
     "label_by": null,
     "run_dir": "2026-12-18_15-52-25.537742_insertpens-rtc_be9f4ecc",
     "videos": [],
-    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件"
+    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-pi05-insertpen-n30/ev-pi05-insertpen-daemon-1218/trial_5.joints.png",
+      "sha256": "0adbab13a0704d936f02f5d6a175ac0006c4eceb71fed986c423641001c86daa"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

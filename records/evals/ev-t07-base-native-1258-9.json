@@ -63,7 +63,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_125856_1797569936501153735.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_125856_1797569936501153735.jsonl；published=602；plans=24；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_125856_1797569936501153735.jsonl；published=602；plans=24；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-base-native-1258-9/trial_1.joints.png",
+      "sha256": "5e879bea666ce9d5e22098aff1f73f69be416c26cb8f62ddca749cf18f22ca3a"
+     }
+    ]
    },
    {
     "n": 2,
@@ -73,7 +80,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_130034_1797570034095834399.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_130034_1797570034095834399.jsonl；published=26186；plans=1037；fault=Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_130034_1797570034095834399.jsonl；published=26186；plans=1037；fault=Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-base-native-1258-9/trial_2.joints.png",
+      "sha256": "f8c5510846e256f652b1a350e0c6c6b339b98ed62e3a90c5fb90666b8bcd6be0"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

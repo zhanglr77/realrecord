@@ -62,7 +62,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_123832_1797568712487100022.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_123832_1797568712487100022.jsonl；published=451；plans=36；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_123832_1797568712487100022.jsonl；published=451；plans=36；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-r-h1000/ev-t07-r1000-native-1238-7/trial_1.joints.png",
+      "sha256": "9dfc013df9c6cd82cc38538c2678b3d495b9d4ffb6dc387880c6620049de6149"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

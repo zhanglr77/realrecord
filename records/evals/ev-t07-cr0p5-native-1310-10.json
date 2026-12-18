@@ -63,7 +63,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_131029_1797570629022125910.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_131029_1797570629022125910.jsonl；published=17872；plans=707；fault=409 Client Error: Conflict for url: http://推理主机5090:10089/api/v1/arx-lift2s-command/sessions/7be52e4d65264071a566765dbfbaa974/action-chunks；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_131029_1797570629022125910.jsonl；published=17872；plans=707；fault=409 Client Error: Conflict for url: http://推理主机5090:10089/api/v1/arx-lift2s-command/sessions/7be52e4d65264071a566765dbfbaa974/action-chunks；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-native-1310-10/trial_1.joints.png",
+      "sha256": "2c3029be17d6e13ad5ff61b3c1c0383c543bdc8abd84e5f20b184e9af4773980"
+     }
+    ]
    },
    {
     "n": 2,
@@ -73,7 +80,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_134705_1797572825544536290.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_134705_1797572825544536290.jsonl；published=3602；plans=143；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_134705_1797572825544536290.jsonl；published=3602；plans=143；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-native-1310-10/trial_2.joints.png",
+      "sha256": "efbe4b818f012f822271665ab79d921a6e82246cd7ee88f35c5d745ac494142e"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

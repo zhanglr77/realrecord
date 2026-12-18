@@ -1029,6 +1029,9 @@ function trialCard(t,evLabel){
       t.duration_s!=null?h('span',{class:'sub num',text:t.duration_s+' 秒'}):null,t.failure_mode?h('span',{class:'sub',text:'失败方式：'+t.failure_mode}):null,
       t.label_by?h('span',{class:'sub',text:'标注：'+t.label_by}):null]),
     trioRow(t,evLabel+' 第 '+t.n+' 次'),
+    (t.curves&&t.curves.length)?h('div',{style:'margin-top:8px;display:flex;flex-direction:column;gap:8px'},t.curves.map(c=>h('figure',{style:'margin:0'},[
+      h('img',{src:c.url,alt:'关节曲线（命令 vs 实测）',loading:'lazy',style:'width:100%;max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff'}),
+      h('figcaption',{class:'sub'},[(c.kind||'关节曲线')+'（实线=实测，虚线=命令） · ',h('a',{href:c.url,target:'_blank',rel:'noreferrer',text:'原图'})])]))):null,
     t.note?h('p',{class:'sub',style:'margin:6px 0 0',text:t.note}):null])}
 
 const VSTAT_TXT={planned:'待测',testing:'测试中',done:'已测完'};

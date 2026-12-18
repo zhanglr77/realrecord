@@ -63,7 +63,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_120109_1797566469049165173.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_120109_1797566469049165173.jsonl；published=901；plans=72；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_120109_1797566469049165173.jsonl；published=901；plans=72；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-r-h500/ev-t07-r500-native-1201-3/trial_1.joints.png",
+      "sha256": "610876cec28e6f0a686fd4265cfde9b2e166f1ee9d05233346f98245df383713"
+     }
+    ]
    },
    {
     "n": 2,
@@ -73,7 +80,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_121220_1797567140463241448.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_121220_1797567140463241448.jsonl；published=3001；plans=238；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_121220_1797567140463241448.jsonl；published=3001；plans=238；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-r-h500/ev-t07-r500-native-1201-3/trial_2.joints.png",
+      "sha256": "775a5dd59c0de75f6026a8b11edabb28ec5d2abe1a79b586b94e0cf02befc757"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

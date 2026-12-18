@@ -81,7 +81,14 @@
       "sha256": "ad325d23941934af9f618a9648c2037f619dfc5630e958ed17a410c19289e81f"
      }
     ],
-    "note": "uni1：--seconds 10，rows 9.99s，25 plans；视频由统一客户端 req/ 每请求三路JPEG（约2.47fps）拼成，非全帧录像"
+    "note": "uni1：--seconds 10，rows 9.99s，25 plans；视频由统一客户端 req/ 每请求三路JPEG（约2.47fps）拼成，非全帧录像",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-unified-20261218/trial_1.joints.png",
+      "sha256": "a2063fc3a79a4c343e0416ae2b33c0e8fb6260b20a9556cc4d85bf9a82f6a245"
+     }
+    ]
    },
    {
     "n": 2,
@@ -107,7 +114,14 @@
       "sha256": "c3b91df53217c932dd04113739eff094afcfabc78e55e24c29c55d5b55929095"
      }
     ],
-    "note": "uni2：--seconds 1000 但提前停止，rows 291.84s，720 plans；视频由统一客户端 req/ 每请求三路JPEG（约2.47fps）拼成，非全帧录像"
+    "note": "uni2：--seconds 1000 但提前停止，rows 291.84s，720 plans；视频由统一客户端 req/ 每请求三路JPEG（约2.47fps）拼成，非全帧录像",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-unified-20261218/trial_2.joints.png",
+      "sha256": "4aa717a4ccd1dcab499eb35ed669202716c0c0927be1996e8803b49cceb87144"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

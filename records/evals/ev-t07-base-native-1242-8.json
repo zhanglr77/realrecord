@@ -64,7 +64,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_124238_1797568958869626245.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_124238_1797568958869626245.jsonl；published=3601；plans=285；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_124238_1797568958869626245.jsonl；published=3601；plans=285；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-base-native-1242-8/trial_1.joints.png",
+      "sha256": "77fc58e92362547dce5ebbbc80ecaa1417c3a4eb9b5549fb77554792053a31cd"
+     }
+    ]
    },
    {
     "n": 2,
@@ -74,7 +81,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_124511_1797569111460320152.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_124511_1797569111460320152.jsonl；published=5696；plans=452；fault=right joint limit violation；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_124511_1797569111460320152.jsonl；published=5696；plans=452；fault=right joint limit violation；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-base-native-1242-8/trial_2.joints.png",
+      "sha256": "855f4d70328d5a2946130b4cb5c7576f91ae63d1b5b88f5c19f8e601743dfabc"
+     }
+    ]
    },
    {
     "n": 3,
@@ -84,7 +98,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_125033_1797569433586352953.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_125033_1797569433586352953.jsonl；published=451；plans=36；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_125033_1797569433586352953.jsonl；published=451；plans=36；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-base-native-1242-8/trial_3.joints.png",
+      "sha256": "e87ca119e841093f3853c5c9dd0445719a2904977e86162f39cda1dc7c8490d9"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

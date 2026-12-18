@@ -64,7 +64,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_005949_1797526789088378689.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_005949_1797526789088378689.jsonl；published=437；plans=35；fault=right gripper protection: Gripper current stop reached；current_stop_seen=[1.2]；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_005949_1797526789088378689.jsonl；published=437；plans=35；fault=right gripper protection: Gripper current stop reached；current_stop_seen=[1.2]；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-r-h1000/ev-t07-r1000-native-0059-1/trial_1.joints.png",
+      "sha256": "50630a923b3a61424cb9f4648433921bad8def86c2e2cb13115a4b35aa798e27"
+     }
+    ]
    },
    {
     "n": 2,
@@ -74,7 +81,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_010341_1797527021437225388.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_010341_1797527021437225388.jsonl；published=301；plans=24；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_010341_1797527021437225388.jsonl；published=301；plans=24；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-r-h1000/ev-t07-r1000-native-0059-1/trial_2.joints.png",
+      "sha256": "3c8cc21f27c6421806d0861d5db188e98669e9956078c974410d78b9e920b1ae"
+     }
+    ]
    },
    {
     "n": 3,
@@ -84,7 +98,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_010503_1797527103842215041.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_010503_1797527103842215041.jsonl；published=463；plans=37；fault=right gripper protection: Gripper current stop reached；current_stop_seen=[1.2]；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_010503_1797527103842215041.jsonl；published=463；plans=37；fault=right gripper protection: Gripper current stop reached；current_stop_seen=[1.2]；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-r-h1000/ev-t07-r1000-native-0059-1/trial_3.joints.png",
+      "sha256": "870b8e584d997f3ef97096939621fa626e89c1e1e9d7c1dd9d17954c9f189b94"
+     }
+    ]
    }
   ],
   "min_trials_required": 3

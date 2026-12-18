@@ -64,7 +64,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_132720_1797571640635550904.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_132720_1797571640635550904.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_132720_1797571640635550904.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-native-1327-11/trial_1.joints.png",
+      "sha256": "982ade8cfb6335fde5e051134c1eb3eed6116e71a05b8d2b58748bdf672ac63f"
+     }
+    ]
    },
    {
     "n": 2,
@@ -74,7 +81,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_133323_1797572003059262590.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_133323_1797572003059262590.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_133323_1797572003059262590.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-native-1327-11/trial_2.joints.png",
+      "sha256": "f3c824b107b2bdaea3739de4a876accfa74bf95a3484113e79dd10e0c9e66091"
+     }
+    ]
    },
    {
     "n": 3,
@@ -84,7 +98,14 @@
     "label_by": null,
     "run_dir": "execute_20261218_134513_1797572714001177023.jsonl",
     "videos": [],
-    "note": "native trace execute_20261218_134513_1797572714001177023.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）"
+    "note": "native trace execute_20261218_134513_1797572714001177023.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）",
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-native-1327-11/trial_3.joints.png",
+      "sha256": "dc022e341d01e441043bb7376bfff1636bb9d467c66afc55a6d74a6efd63d310"
+     }
+    ]
    }
   ],
   "min_trials_required": 3
