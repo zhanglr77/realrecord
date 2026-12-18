@@ -8,7 +8,7 @@
  "kind_suggested": "pretrain",
  "baseline_id": null,
  "recipe_id": "rc-robopretrain-v4-r-h500",
- "stack_id": "st-tau0-h100",
+ "stack_id": "st-robopretrain-v4",
  "base": {
   "model_path": "Qwen3.5-2B（tau0 VLA 初始化）",
   "base_run_id": null

@@ -25,7 +25,7 @@
   "platform": "启智",
   "group": "训练区-H100-cuda13.2版本-183核（配额提交前要实时查询）",
   "gpu_type": "H100",
-  "typical": "8×H100，每卡 batch16，全局 128，累积 1；RoboPretrain v4 预训练为启智 128 卡、全局 batch 4096；T07 插笔微调为 8 卡、全局 batch 128"
+  "typical": "8×H100，每卡 batch16，全局 128，累积 1；T07 插笔微调为 8 卡、全局 batch 128"
  },
  "entrypoints": {
   "submit": "scripts/inspire_stackcups.py（叠毛巾：scripts/submit_fold_blue.py）",
@@ -69,51 +69,6 @@
    "differs": "运动前保留 0.3s、运动后保留 0.5s；臂相对 anchor、夹爪绝对；140 成功训练 + 7 成功 3 失败验证",
    "recipe_id": "rc-tau0-foldblue-rel",
    "preparation_dir": "outputs/fold_blue_preparation"
-  },
-  {
-   "name": "RoboPretrain v4 预训练 · C_r0p5",
-   "config_dir": "RoboPretrain Stage-1 v4 C_r0p5_b0p5-0p5（arm lock ce8c427d7a55）",
-   "task": "robopretrain-stage1-v4",
-   "action_mode": "command",
-   "differs": "启智 128 卡，39546 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 机器人:人类 = 2:1：总时长 H=1000h，人类占比 α=0.3333333333333333，β_E=0.5，β_R=0.5；按任务单元(cell)分层",
-   "recipe_id": "rc-robopretrain-v4-c-r0p5",
-   "preparation_dir": null
-  },
-  {
-   "name": "RoboPretrain v4 预训练 · J_h1000",
-   "config_dir": "RoboPretrain Stage-1 v4 J_h1000（arm lock ce8c427d7a55）",
-   "task": "robopretrain-stage1-v4",
-   "action_mode": "command",
-   "differs": "启智 128 卡，52728 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 人机各半：总时长 H=1000h，人类占比 α=0.5，β_E=0.5，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
-   "recipe_id": "rc-robopretrain-v4-j-h1000",
-   "preparation_dir": null
-  },
-  {
-   "name": "RoboPretrain v4 预训练 · M_h1000",
-   "config_dir": "RoboPretrain Stage-1 v4 M_h1000（arm lock ce8c427d7a55）",
-   "task": "robopretrain-stage1-v4",
-   "action_mode": "command",
-   "differs": "启智 128 卡，46137 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 人机各半、人类只取重叠任务：总时长 H=1000h，人类占比 α=0.5，β_E=1.0，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
-   "recipe_id": "rc-robopretrain-v4-m-h1000",
-   "preparation_dir": null
-  },
-  {
-   "name": "RoboPretrain v4 预训练 · R_h1000",
-   "config_dir": "RoboPretrain Stage-1 v4 R_h1000（arm lock ce8c427d7a55）",
-   "task": "robopretrain-stage1-v4",
-   "action_mode": "command",
-   "differs": "启智 128 卡，52720 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 纯机器人：总时长 H=1000h，人类占比 α=0.0，β_E=0.0，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
-   "recipe_id": "rc-robopretrain-v4-r-h1000",
-   "preparation_dir": null
-  },
-  {
-   "name": "RoboPretrain v4 预训练 · R_h500",
-   "config_dir": "RoboPretrain Stage-1 v4 R_h500（arm lock ce8c427d7a55）",
-   "task": "robopretrain-stage1-v4",
-   "action_mode": "command",
-   "differs": "启智 128 卡，26352 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 纯机器人（500h 档）：总时长 H=500h，人类占比 α=0.0，β_E=0.0，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
-   "recipe_id": "rc-robopretrain-v4-r-h500",
-   "preparation_dir": null
   },
   {
    "name": "T07 插笔微调 n110 · M1000",
@@ -192,9 +147,9 @@
    "seen_in": "tr-tau0-foldblue-rtc1116"
   },
   {
-   "what": "RoboPretrain v4 五条预训练与六条 T07 微调的 checkpoint sha256 在训练记录里为空（权重在启智项目盘与 5090 副本上），真机评测核对权重时需要回填。",
-   "fix": "评测导入时填 deployment/checkpoint 实际哈希；训练记录的 checkpoints[].sha256 后续补录。",
-   "seen_in": "tr-robopretrain-v4-*、tr-t07-n110-*（2026-12-18 补充训练栈时核对）"
+   "what": "T07 微调六条训练记录的 checkpoint sha256 为空（权重在启智项目盘与 5090 副本上），真机评测核对权重时需要回填。",
+   "fix": "评测导入时填 deployment/checkpoint 实际哈希；训练记录的 checkpoints[].sha256 后续补录。RoboPretrain v4 预训练五条的同类问题见 st-robopretrain-v4。",
+   "seen_in": "tr-t07-n110-*（2026-12-18 补充训练栈时核对）"
   }
  ],
  "docs": [
@@ -208,7 +163,7 @@
   }
  ],
  "used_by_runs": [],
- "notes": "凭据和带令牌的地址不放在这里。 2026-12-18 补充：新增 RoboPretrain v4 预训练五组与 T07 插笔微调六组的配置变体（设置取自各训练记录、配方与 robopretrain 总览：预训练 Qwen3.5-2B+MoT 动作专家、flow matching、全局 batch 4096、lr 2e-5、warmup 1000 后恒定、bf16、H30；T07 微调统一配方 n110、10000 步、8 卡全局 batch 128、lr 2e-5 cosine、warmup 100）；两批代码分别为 RoboPretrain_s1v4（release/stage1-v4 分支）与 tau0vla-arx-t07 快照（commit 8759d6ce57，robopretrain/t07_insertpen_ft_n110/code）。凭据和带令牌的地址不放在这里。",
+ "notes": "凭据和带令牌的地址不放在这里。2026-12-18 补充 T07 插笔微调六组的配置变体（统一配方 n110、10000 步、8 卡全局 batch 128、lr 2e-5 cosine、warmup 100；代码快照 tau0vla-arx-t07 commit 8759d6ce57，robopretrain/t07_insertpen_ft_n110/code）；RoboPretrain v4 预训练五组已拆到独立训练栈 st-robopretrain-v4（128 卡口径与本栈的 8 卡脚本口径不同，不混记）。",
  "source": {
   "kind": "manual",
   "path": "INSPIRE.md + configs/",

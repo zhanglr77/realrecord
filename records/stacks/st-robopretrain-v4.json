@@ -1,0 +1,119 @@
+{
+ "id": "st-robopretrain-v4",
+ "name": "RoboPretrain Stage-1 v4 预训练 · 启智 128 卡",
+ "family": "robopretrain-v4",
+ "framework": "RoboPretrain_s1v4（release/stage1-v4 分支，tau0 VLA 系：Qwen3.5-2B + MoT action expert，flow matching）",
+ "base_models": [
+  {
+   "name": "Qwen3.5-2B（tau0 VLA 初始化）",
+   "format": null,
+   "location_label": "见各预训练 run 记录的 base 字段；官方 tau-0-vla-base 为另一基座（T07 对照组），不在本栈",
+   "sha256": null,
+   "license": null,
+   "url": null
+  }
+ ],
+ "runtime": {
+  "image": null,
+  "interpreter": null,
+  "source_snapshot": "RoboPretrain_s1v4（release/stage1-v4 分支，原始训练目录在启智项目盘）",
+  "snapshot_checksums": null,
+  "python": null,
+  "note": "训练设置：Qwen3.5-2B + MoT action expert，flow matching，全局 batch 4096，lr 2e-5，warmup 1000 后恒定，bf16，一次预测 30 步（H30）。代码 commit 与启动命令未记录在 run 记录里，无法靠 commit 复现（见已知问题）。"
+ },
+ "compute": {
+  "platform": "启智",
+  "group": null,
+  "gpu_type": null,
+  "typical": "128 卡，全局 batch 4096，lr 2e-5 constant_with_warmup（warmup 1000），bf16，H30；五组分别约 1000h/1000h/1000h/1000h/500h 数据量（C_r0p5 为 39546 步）"
+ },
+ "entrypoints": {
+  "submit": null,
+  "node": null,
+  "cli": null,
+  "smoke": null
+ },
+ "config_variants": [
+  {
+   "name": "RoboPretrain v4 预训练 · C_r0p5",
+   "config_dir": "RoboPretrain Stage-1 v4 C_r0p5_b0p5-0p5（arm lock ce8c427d7a55）",
+   "task": "robopretrain-stage1-v4",
+   "action_mode": "command",
+   "differs": "启智 128 卡，39546 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 机器人:人类 = 2:1：总时长 H=1000h，人类占比 α=0.3333333333333333，β_E=0.5，β_R=0.5；按任务单元(cell)分层",
+   "recipe_id": "rc-robopretrain-v4-c-r0p5",
+   "preparation_dir": null
+  },
+  {
+   "name": "RoboPretrain v4 预训练 · J_h1000",
+   "config_dir": "RoboPretrain Stage-1 v4 J_h1000（arm lock ce8c427d7a55）",
+   "task": "robopretrain-stage1-v4",
+   "action_mode": "command",
+   "differs": "启智 128 卡，52728 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 人机各半：总时长 H=1000h，人类占比 α=0.5，β_E=0.5，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
+   "recipe_id": "rc-robopretrain-v4-j-h1000",
+   "preparation_dir": null
+  },
+  {
+   "name": "RoboPretrain v4 预训练 · M_h1000",
+   "config_dir": "RoboPretrain Stage-1 v4 M_h1000（arm lock ce8c427d7a55）",
+   "task": "robopretrain-stage1-v4",
+   "action_mode": "command",
+   "differs": "启智 128 卡，46137 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 人机各半、人类只取重叠任务：总时长 H=1000h，人类占比 α=0.5，β_E=1.0，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
+   "recipe_id": "rc-robopretrain-v4-m-h1000",
+   "preparation_dir": null
+  },
+  {
+   "name": "RoboPretrain v4 预训练 · R_h1000",
+   "config_dir": "RoboPretrain Stage-1 v4 R_h1000（arm lock ce8c427d7a55）",
+   "task": "robopretrain-stage1-v4",
+   "action_mode": "command",
+   "differs": "启智 128 卡，52720 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 纯机器人：总时长 H=1000h，人类占比 α=0.0，β_E=0.0，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
+   "recipe_id": "rc-robopretrain-v4-r-h1000",
+   "preparation_dir": null
+  },
+  {
+   "name": "RoboPretrain v4 预训练 · R_h500",
+   "config_dir": "RoboPretrain Stage-1 v4 R_h500（arm lock ce8c427d7a55）",
+   "task": "robopretrain-stage1-v4",
+   "action_mode": "command",
+   "differs": "启智 128 卡，26352 步，全局 batch 4096，lr 2e-05 constant_with_warmup（warmup 1000），bf16，一次预测 30 步；基座 Qwen3.5-2B + MoT 动作专家 flow matching。RoboPretrain Stage-1 v4 数据池配比 纯机器人（500h 档）：总时长 H=500h，人类占比 α=0.0，β_E=0.0，β_R=0.5；按任务单元(cell)分层抽样、不放回，子集嵌套。",
+   "recipe_id": "rc-robopretrain-v4-r-h500",
+   "preparation_dir": null
+  }
+ ],
+ "monitoring": {
+  "tensorboard": null,
+  "wandb": null,
+  "status_file": null
+ },
+ "known_issues": [
+  {
+   "what": "五条预训练 run 记录的 code.git_hash 与 code.command 都为空（训练时代码版本与启动命令未留存），本栈只能靠仓库名+分支和训练设置描述，无法按 commit 精确复现。",
+   "fix": "后续预训练运行要在 run 记录里补 git_hash 与命令；本栈 source_snapshot 已如实标注未记录。",
+   "seen_in": "tr-robopretrain-v4-*（2026-12-18 建栈时核对）"
+  },
+  {
+   "what": "五条预训练记录的 checkpoints[].sha256 为空，5090 副本无优化器状态、只拷最终 checkpoint（其余中间 ckpt 在启智项目盘），副本不能直接断点续训。",
+   "fix": "评测/部署核对权重时回填实际哈希；需要续训或中间步时从启智项目盘取原始 ckpt。",
+   "seen_in": "tr-robopretrain-v4-*；robopretrain 总览“每份不含优化器状态，全量原始 ckpt 在启智项目盘”"
+  },
+  {
+   "what": "本栈与 st-tau0-h100 同属 tau0 系，但算力口径完全不同（本栈 128 卡全局 4096、旧栈脚本硬断言 8×H100），混记在一栈会互相误导。",
+   "fix": "两者已分开记录：预训练看本栈，叠杯子/叠毛巾与 T07 微调看 st-tau0-h100。",
+   "seen_in": "拆栈记录（2026-12-18）"
+  }
+ ],
+ "docs": [
+  {
+   "label": "RoboPretrain 总览 HTML（预训练设置、产物路径、复制与部署顺序）",
+   "path": null
+  }
+ ],
+ "used_by_runs": [],
+ "notes": "实验组 xg-robopretrain-t07 的上游预训练栈：五条配方 rc-robopretrain-v4-* 与五条运行一一对应，变体表里的设置取自各 run 记录与配方 design（数据配比写在各自配方里，本栈不重复抄）。凭据和带令牌的地址不放在这里。",
+ "source": {
+  "kind": "manual",
+  "path": "5 条预训练 run 记录 + 5 个配方 design + robopretrain_overview.html",
+  "imported_at": "2026-12-18T12:40:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}
