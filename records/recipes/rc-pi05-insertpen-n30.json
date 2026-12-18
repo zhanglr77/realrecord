@@ -1,0 +1,90 @@
+{
+ "id": "rc-pi05-insertpen-n30",
+ "name": "插笔 π0.5 n30 相对+记忆（30 训练 / 12 留出）",
+ "owner": "lerong",
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "robot": "ARX LIFT2s",
+ "parent_id": null,
+ "changes_from_parent": [],
+ "sources": [
+  {
+   "name": "arx_lift2s/insertpens",
+   "kind": "teleop",
+   "episodes": 42,
+   "weight": null,
+   "collected": null,
+   "operators": null,
+   "location": null,
+   "format": "lerobot dataset repo（train_config dataset.repo_id）",
+   "sha256": null,
+   "url": null,
+   "note": "训练划分 30 条完整示范 + 12 条留出（权重 README）；与 ds-t07-insert-pen-v1（63号机122条）同任务同指令，但具体 episode 子集未核实。"
+  }
+ ],
+ "selection": {
+  "rule": "30 条完整示范训练，12 条留出不训练（held-out）；划分规则与具体 episode 下标未记录",
+  "included": 30,
+  "excluded": [],
+  "success_count": null,
+  "failed_count": null
+ },
+ "frames": {
+  "fps": 30,
+  "horizon": 50,
+  "trim": {
+   "method": "未记录（导出配置未含截取参数）",
+   "pad_before_s": null,
+   "pad_after_s": null,
+   "detector": null
+  },
+  "source_frames_total": null,
+  "kept_frames_total": null,
+  "anchors_train": null,
+  "anchors_val": null,
+  "episode_frames": null,
+  "keep_file": null,
+  "keep_file_sha256": null
+ },
+ "split": {
+  "unit": "complete source episode",
+  "seed": null,
+  "train_ids": [],
+  "val_ids": [],
+  "val_failed_ids": [],
+  "no_per_episode_split": true,
+  "id_space": "未知",
+  "id_note": "仅知 30 训练 / 12 留出，具体 episode 下标未记录；留出集未做评测（README 明示不宣称 held-out 结果）",
+  "file": null,
+  "file_sha256": null
+ },
+ "io": {
+  "state": "原生 14 维：左臂 6、左夹爪、右臂 6、右夹爪",
+  "action": "50 步 chunk、执行 12 步；臂相对当前 state（夹爪绝对），postprocessor 输出 absolute_joint_position 14 维",
+  "action_semantics": "state_relative（relative_exclude_joints=[gripper]，relative_temporal_anchor_index=-1）",
+  "action_param": "relative_to_anchor",
+  "action_param_note": "arm = command − qpos[t]（请求时刻），gripper 绝对；解码后输出原生绝对关节位置",
+  "cameras": [
+   "head",
+   "left_wrist",
+   "right_wrist"
+  ],
+  "image_size": null,
+  "prompt_template": null,
+  "normalization": "QUANTILES；只用 30 条训练轨迹拟合（权重 README）",
+  "norm_stats_sha256": null,
+  "state_dim_padded": 32,
+  "action_dim_padded": 32
+ },
+ "dataset_ids": [
+  "ds-t07-insert-pen-v1"
+ ],
+ "used_by": [],
+ "notes": "数据子集关系未核实：ds-t07-insert-pen-v1 是 63 号机 122 条原始采集，本配方用的是其中哪 30 条、留出哪 12 条没有记录；引用该数据集仅表示同任务来源，最终以原始训练项目为准。",
+ "source": {
+  "kind": "manual",
+  "path": "5090 pi05_insertpens/weights/n30 的 train_config.json + README.md + policy_contract.yaml",
+  "imported_at": "2026-12-18T13:00:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}
