@@ -1,0 +1,94 @@
+{
+ "id": "rc-pi05-insertpen-n122",
+ "name": "插笔 π0.5 n122 相对+记忆（122 训练 / 无留出）",
+ "owner": "lerong",
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "robot": "ARX LIFT2s",
+ "parent_id": "rc-pi05-insertpen-n30",
+ "changes_from_parent": [
+  "训练条数 30→122（全部轨迹），无留出集；结构与超参不变（chunk 50/执行 12/记忆 6 帧 stride 10/相对动作夹爪绝对、10000 步）",
+  "归一化统计改为用全部 122 条拟合"
+ ],
+ "sources": [
+  {
+   "name": "arx_lift2s/insertpens",
+   "kind": "teleop",
+   "episodes": 122,
+   "weight": null,
+   "collected": null,
+   "operators": null,
+   "location": null,
+   "format": "lerobot dataset repo（train_config dataset.repo_id）",
+   "sha256": null,
+   "url": null,
+   "note": "训练划分 122 条完整示范全部用于训练、无留出（权重 README）；与 ds-t07-insert-pen-v1（63号机122条）同任务同指令；本转换版单独登记为 ds-pi05-insertpens-n122（具体 episode 子集未核实）。"
+  }
+ ],
+ "selection": {
+  "rule": "122 条完整示范全部训练，无留出集；导出包未内嵌 episode 清单",
+  "included": 122,
+  "excluded": [],
+  "success_count": null,
+  "failed_count": null
+ },
+ "frames": {
+  "fps": 30,
+  "horizon": 50,
+  "trim": {
+   "method": "未记录（导出配置未含截取参数）",
+   "pad_before_s": null,
+   "pad_after_s": null,
+   "detector": null
+  },
+  "source_frames_total": null,
+  "kept_frames_total": null,
+  "anchors_train": null,
+  "anchors_val": null,
+  "episode_frames": null,
+  "keep_file": null,
+  "keep_file_sha256": null
+ },
+ "split": {
+  "unit": "complete source episode",
+  "seed": null,
+  "train_ids": [],
+  "val_ids": [],
+  "val_failed_ids": [],
+  "no_per_episode_split": true,
+  "id_space": "未知",
+  "id_note": "无留出集；具体 episode 下标未记录（导出包未内嵌清单）",
+  "file": null,
+  "file_sha256": null
+ },
+ "io": {
+  "state": "原生 14 维：左臂 6、左夹爪、右臂 6、右夹爪",
+  "action": "50 步 chunk、执行 12 步；臂相对当前 state（夹爪绝对），postprocessor 输出 absolute_joint_position 14 维",
+  "action_semantics": "state_relative（relative_exclude_joints=[gripper]，relative_temporal_anchor_index=-1）",
+  "action_param": "relative_to_anchor",
+  "action_param_note": "arm = command − qpos[t]（请求时刻），gripper 绝对；解码后输出原生绝对关节位置",
+  "cameras": [
+   "head",
+   "left_wrist",
+   "right_wrist"
+  ],
+  "image_size": null,
+  "prompt_template": null,
+  "normalization": "QUANTILES；用全部 122 条训练轨迹拟合（权重 README）",
+  "norm_stats_sha256": null,
+  "state_dim_padded": 32,
+  "action_dim_padded": 32
+ },
+ "dataset_ids": [
+  "ds-t07-insert-pen-v1",
+  "ds-pi05-insertpens-n122"
+ ],
+ "used_by": [],
+ "notes": "全量部署档：122 条全部用于训练，无独立验证；与 ds-t07-insert-pen-v1（63 号机 122 条原始采集）同任务同指令，转换版单独登记，最终以原始训练项目为准。",
+ "source": {
+  "kind": "manual",
+  "path": "5090 pi05_insertpens/weights/n122 的 train_config.json + README.md + policy_contract.yaml",
+  "imported_at": "2026-12-19T00:20:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}

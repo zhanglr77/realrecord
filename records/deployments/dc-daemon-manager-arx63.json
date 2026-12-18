@@ -1,0 +1,420 @@
+{
+ "id": "dc-daemon-manager-arx63",
+ "name": "daemon 客户端 + manager 服务路径（推理主机5090 /predict）",
+ "kind": "other",
+ "status": "current",
+ "robot": "arx63",
+ "summary": "63号机 inference_client_dev daemon（insertpens-rtc 实验，live/RTC）经保护层下发，模型请求发往推理主机5090 model_service_dev manager（8000 端口 /predict，Observation/ActionChunk，非v1）。2026-12-18 晚至 12-19 凌晨的 PI05 三档与 τ0 两个 n122 微调版用此路径测试；τ0 n110 六个微调版的工厂配置已备好待逐个切换。录像自 2026-12-19 00:03 起在实验配置中打开，此前轮次无视频。",
+ "captured_at": "2026-12-19",
+ "code_identity": {
+  "repo_label": "63号机 robot_inference/inference_client_dev（部署副本，非git工作区）＋ 推理主机5090 robot_inference/model_service_dev（manager）",
+  "branch": null,
+  "git_hash": null,
+  "git_dirty": null,
+  "note": "两边均无可用 git 编号（63号机目录非 git 工作区、5090 无 git 命令），以文件 sha256 为准（见 files）。统一客户端本体（另一路径）git 117f817 见 dc-unified-arx63。"
+ },
+ "files": [
+  {
+   "name": "inference_client_dev/configs/experiments/insertpens-rtc.json（63号机）",
+   "role": "daemon 实验配置（rtc/live/录像开关；当前为录像打开后版本）",
+   "sha256": "540a9e64be4a0965c699ad3cb9951c1b6dd1572b4947b670021089fc8d81e1d7"
+  },
+  {
+   "name": "inference_client_dev/configs/experiments/insertpens-rtc.json.bak_before_video_20261219（63号机）",
+   "role": "录像打开前的实验配置备份（video=false，今晚五轮即此版本）",
+   "sha256": "bdaf9bbf8dd7a1e3c8f38538098a1e851b0d6324ef4b7f212a2257660567564f"
+  },
+  {
+   "name": "inference_client_dev/configs/robots/arx_x5.json（63号机）",
+   "role": "机器人配置（READY 位姿/升降/组件启动命令/kd5 库校验）",
+   "sha256": "f2fab659b6bb53c06b8ee3a84d69a5e62530cd955c565ecf072e74ee5856697b"
+  },
+  {
+   "name": "inference_client_dev/configs/protection/arx_x5.json（63号机）",
+   "role": "保护层配置（电流与几何检查）",
+   "sha256": "b92074ff314a298bb79a23b6f09b7f9e9c9a4d5f90bfe74beb648b32a6b5ef61"
+  },
+  {
+   "name": "inference_client_dev/client/run.py（63号机）",
+   "role": "daemon 控制入口（serve/select/robot start·ready/inference start·stop）",
+   "sha256": "7218db5d717106b1156842899e6a4f8e5526ce1f76b8086768d1c3233a31fc03"
+  },
+  {
+   "name": "arx_client/arms（63号机）",
+   "role": "kd5 补丁驱动启停脚本（预加载 kd5 库并校验库 sha）",
+   "sha256": "28ffb3f2e228afa82156e995cccbaeb5b34033dfb3f75d928011fac481d0705a"
+  },
+  {
+   "name": "model_service_dev/server/run.py（推理主机5090）",
+   "role": "manager 服务入口（serve/select/start/stop/status 子命令）",
+   "sha256": "505514144e940a85019f9397694920c7edb40981215f75597a438d562580ebce"
+  },
+  {
+   "name": "model_service_dev/models/tau0_stackcups/model.py（推理主机5090）",
+   "role": "τ0 模型工厂（2026-12-18 新增 n122 与 n110 系列配置入口）",
+   "sha256": "4e69db1fa04369d3adf1ebae264e919bafd3a8b39ecbac73d2b8e4248fc1a5d9"
+  },
+  {
+   "name": "model_service_dev/models/pi05_insertpens/model.py（推理主机5090）",
+   "role": "PI05 模型工厂（n30/n60/n90/n122 四档）",
+   "sha256": "0a7c0207c09b0b829bca9285b8e9d37eebb244b0b0a1de187b481f856bd627ff"
+  },
+  {
+   "name": "model_service_dev/models/pi05_insertpens/adapter_server.py（推理主机5090）",
+   "role": "10092 v1 adapter（2026-12-18 多次切换后停用，现文件为 n30 口径配置）",
+   "sha256": "e19272dd28bf03e02537e4a3044192e43cfd15607982b916bd85f8b2b16d1024"
+  },
+  {
+   "name": "model_service_dev/models/tau0_stackcups/native_v1_server.py（推理主机5090）",
+   "role": "10089 v1 服务入口（2026-12-18 晚停用，保留）",
+   "sha256": "b0b82a0ca0b91b3708a029c29542da655e5d10f33df2a4b35879552b82c45249"
+  }
+ ],
+ "entrypoints": {
+  "command": "63号机在 robot_inference 目录下以 robot-runtime python 执行 client.run：experiment select 后 robot start、robot ready、inference start --continuous",
+  "dry_run": "同实验 mode=shadow（insertpens-shadow）；或 manager 侧仅 select+start 不发推理请求",
+  "gate": "robot start/ready 与 inference start 前清空工作区、急停在手边 stand clear；protection FAULT 必须先 robot reset；本助手不远程下发运动命令",
+  "note": "5090 侧：manager serve 常驻，经控制 socket select 目标 server 配置后 start --wait，等 READY 且 supports_rtc=true；切换模型必须先 stop 再 select/start，不在真机测试期间加载其它 GPU 负载"
+ },
+ "workflow_steps": [
+  "5090：model_service_dev manager serve 常驻；select 目标模型配置后 start --wait，状态 READY、supports_rtc=true 且 GPU 上仅该模型进程",
+  "63号机：daemon serve 常驻 → experiment select insertpens-rtc（--inference-every 20；录像开关自 2026-12-19 00:03 起为 true）→ 有 FAULT 时先 robot reset → robot start → robot ready",
+  "63号机：inference start --continuous；daemon 以 control_hz=30、RTC ensemble（decay 0.01）执行，动作经保护层下发到双臂命令话题",
+  "每轮运行保存在 63号机 inference-client-data/runs/ 下对应目录：metadata/chunks/actions/states（2026-12-19 00:03 之后另有 video/ 三路相机）",
+  "归档：从运行目录生成左右臂关节曲线（实测+命令），连同三路视频上传 HF 数据集 Realbench123/realbench-videos，建 eval 记录并链接本部署配置与模型基座的预训练混合/训练子集"
+ ],
+ "protocol": {
+  "wire": "manager /predict（非v1）：请求为 Observation（三路JPEG+14维state+task），响应为 ActionChunk",
+  "action_semantics": "按 checkpoint 契约：τ0 n110/n122 为 30 步 joint_position_command 绝对关节命令；PI05 为相对动作（臂相对当前 state、夹爪绝对），服务端后处理器还原后以 ActionChunk 下发",
+  "horizon": 30,
+  "action_dim": 14,
+  "relative_handling": "PI05 由服务端还原为绝对关节位置；τ0 原生绝对。daemon 执行端对多 chunk 做 RTC ensemble 融合（ensemble_decay=0.01）",
+  "server_binding": "切换时记录 manager status 的 source 配置路径与 READY 状态；每轮 eval 以 manager 请求计数与 daemon chunks 行数对账确认归属（见各 eval 记录 note）"
+ },
+ "loop": {
+  "nominal_hz": 30.0,
+  "replan_default": null,
+  "blend_default": null,
+  "blend_shape": null,
+  "time_scale_default": null,
+  "request_thread": null,
+  "note": "推理节奏由 inference_every 控制：2026-12-18 下午 10 步、晚间五轮与后续统一 20 步（每 20 个控制步请求一帧）；无 blend 参数，融合为 RTC ensemble"
+ },
+ "gripper_policy": {
+  "control": "模型输出经保护层电流/几何检查后下发；夹爪原生值口径 0=闭合、约 -3.4=全开",
+  "clamp": "限幅与电流阈值以保护配置 arx_x5.json 为准",
+  "rate": null,
+  "reviewed_bounds": null,
+  "contact_stop": "保护层电流 guard fault 即停发并锁存，需 robot reset",
+  "note": "归档时夹爪两维在关节曲线中单独可查（左臂第7维、右臂第14维）"
+ },
+ "safety_layers": [
+  {
+   "name": "inference_protection 保护进程",
+   "mechanism": "电流 guard＋几何/墙体与奇异点检查＋反馈过期看门狗（0.2s）",
+   "failure_behavior": "FAULT 锁存并停发，推理拒绝启动，必须 robot reset"
+  },
+  {
+   "name": "kd5 驱动校验",
+   "mechanism": "arx_client/arms 以预加载方式加载 kd5 补丁库启动双臂驱动，机器人配置校验库 sha 与 kd 值",
+   "failure_behavior": "kd 不符时拒绝 READY/推理（2026-12-18 晚曾因直启原厂 kd1 驱动被拒绝）"
+  },
+  {
+   "name": "manager READY 门控",
+   "mechanism": "manager status 为 READY 且 supports_rtc=true 才可发推理；切换模型必须先 stop 再 select/start",
+   "failure_behavior": "未 READY 时请求失败或连接被拒"
+  }
+ ],
+ "parameters": [
+  {
+   "key": "control_hz",
+   "value": "30",
+   "unit": "Hz",
+   "scope": "profile",
+   "note": null
+  },
+  {
+   "key": "inference_every",
+   "value": "20",
+   "unit": "控制步",
+   "scope": "cli",
+   "note": "2026-12-18 晚五轮与后续统一用 20；当天下午为 10"
+  },
+  {
+   "key": "ensemble_decay",
+   "value": "0.01",
+   "unit": null,
+   "scope": "profile",
+   "note": null
+  },
+  {
+   "key": "plan",
+   "value": "rtc",
+   "unit": null,
+   "scope": "profile",
+   "note": null
+  },
+  {
+   "key": "recording.video",
+   "value": "true（自 2026-12-19 00:03 起；此前五轮为 false、无视频）",
+   "unit": null,
+   "scope": "yaml",
+   "note": "改动前备份见 files 中 .bak_before_video_20261219"
+  },
+  {
+   "key": "lift fixed_height",
+   "value": "12.5",
+   "unit": "cm(命令口径)",
+   "scope": "robot_config",
+   "note": null
+  }
+ ],
+ "variants": [
+  {
+   "name": "pi05-n30-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "pi05_insertpens/weights/n30",
+   "checkpoint_sha256": "d69387e64dee2cf164e2a2ed8d057e5c3b36b013ca6eb5817c9ab2a74c00ce1d",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座 lerobot/pi05_base；训练子集 arx_lift2s/insertpens 30训练+12留出（归一化只用30条拟合），10000步",
+   "sha256": null,
+   "evidence": "manager 请求501次 = 本轮 chunks 501 行（2026-12-18 23:36 轮）",
+   "status": "tested 2026-12-18"
+  },
+  {
+   "name": "pi05-n90-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "pi05_insertpens/weights/n90",
+   "checkpoint_sha256": "f2cb08441ad3b4d4173f911a6d1669c63d614f49c96bc5f87b4d43486703fac7",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座 lerobot/pi05_base；训练子集 90训练+12留出（归一化只用90条拟合），10000步",
+   "sha256": null,
+   "evidence": "manager 请求59次 = 本轮 chunks 59 行（2026-12-18 23:46 轮）",
+   "status": "tested 2026-12-18"
+  },
+  {
+   "name": "pi05-n122-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "pi05_insertpens/weights/n122",
+   "checkpoint_sha256": "8516ba92da4ad5787c018d210eb0402cb5a40fe6360f7a4965e83a3be7c15cae",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座 lerobot/pi05_base；训练子集 122全部训练、无留出（归一化用全部122条拟合），10000步",
+   "sha256": null,
+   "evidence": "manager 请求259次 = 本轮 chunks 259 行（2026-12-18 23:50 轮）",
+   "status": "tested 2026-12-18"
+  },
+  {
+   "name": "tau0-n122-tau0base-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "tau0_t07_n122_tau0base",
+   "checkpoint_sha256": "7b71297d8f27e78ecd2b0504c673cd3b6037537d2cafc322c027ba738862288d",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座链：n110 tau0_base 微调版（基座=官方 tau-0-vla-base，无 robopretrain 预训练混合）续训 122 全量 10000 步，累计 20000 步",
+   "sha256": null,
+   "evidence": "manager 请求281次 = 本轮 chunks 281 行（2026-12-18 23:55 轮）",
+   "status": "tested 2026-12-18"
+  },
+  {
+   "name": "tau0-n122-r1000-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "tau0_t07_n122_r1000",
+   "checkpoint_sha256": "3997889ebeee180091a39a8ddbcc5c5173204b4ad83514e4cd73fbb3dfca6fe5",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座链：n110 R_h1000 微调版 ← 预训练 tr-robopretrain-v4-r-h1000（v4 R1000 预训练混合，1000h 纯机器人数据谱系），续训 122 全量 10000 步，累计 20000 步",
+   "sha256": null,
+   "evidence": "manager 成功759次 = 本轮 accepted_chunks 759（2026-12-18 23:59 轮，手动停止）",
+   "status": "tested 2026-12-18"
+  },
+  {
+   "name": "tau0-n110-v4-r-h1000-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "tau0_t07_n110_v4_r_h1000",
+   "checkpoint_sha256": "5784e178158038a671b22c4b3dd59dedc525cf80df141fb62bdfd8e5c657befa",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座=tr-robopretrain-v4-r-h1000（v4 R1000 预训练混合，1000h 纯机器人数据谱系）；n110 微调（110训练/12留出）10000步",
+   "sha256": null,
+   "evidence": null,
+   "status": "factory prepared 2026-12-19, load verified at switch"
+  },
+  {
+   "name": "tau0-n110-v4-r-h500-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "tau0_t07_n110_v4_r_h500",
+   "checkpoint_sha256": "8f928fa2feed62916640ba4e185492142a053015f760df20cd3c610d57d8226c",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座=tr-robopretrain-v4-r-h500（v4 R500 预训练混合，500h 纯机器人数据谱系）；n110 微调（110训练/12留出）10000步",
+   "sha256": null,
+   "evidence": null,
+   "status": "factory prepared 2026-12-19, load verified at switch"
+  },
+  {
+   "name": "tau0-n110-v4-c-r0p5-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "tau0_t07_n110_v4_c_r0p5_39546",
+   "checkpoint_sha256": "8ecca80638479258b13e117e3f98cc4a930c01e94ef8598df184c6daf12869c9",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座=tr-robopretrain-v4-c-r0p5（v4 C_r0p5 预训练混合，机器人+人类混合谱系，checkpoint-39546 基座）；n110 微调（110训练/12留出）10000步",
+   "sha256": null,
+   "evidence": null,
+   "status": "factory prepared 2026-12-19, load verified at switch"
+  },
+  {
+   "name": "tau0-n110-v4-j-h1000-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "tau0_t07_n110_v4_j_h1000",
+   "checkpoint_sha256": "d6659a468ce48ee97288194d3c6950684f91b92ce6d98fe9274a982eb06fd57c",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座=tr-robopretrain-v4-j-h1000（v4 J_h1000 预训练混合）；n110 微调（110训练/12留出）10000步",
+   "sha256": null,
+   "evidence": null,
+   "status": "factory prepared 2026-12-19, load verified at switch"
+  },
+  {
+   "name": "tau0-n110-v4-m-h1000-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "tau0_t07_n110_v4_m_h1000_46137",
+   "checkpoint_sha256": "34d1d3f54b55e2f9515d712f8cbd1d02f82627dc32d281bfee532a475aaa71b0",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座=tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）；n110 微调（110训练/12留出）10000步",
+   "sha256": null,
+   "evidence": null,
+   "status": "factory prepared 2026-12-19, load verified at switch"
+  },
+  {
+   "name": "tau0-n110-tau0-base-manager",
+   "applies_when": "manager select 对应 server 配置后启动",
+   "model_id": "tau0_t07_n110_tau0_base",
+   "checkpoint_sha256": "3c3c16ca35907bddc216cd1a6f4d7d4fb6ac75083523144d296ad1b4c0eb2bb0",
+   "server_label": "推理主机5090 manager 8000",
+   "protocol": "manager /predict（非v1）",
+   "parameters": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live"
+   },
+   "differs": "基座=官方 tau-0-vla-base（无 robopretrain 预训练混合）；n110 微调（110训练/12留出）10000步",
+   "sha256": null,
+   "evidence": null,
+   "status": "factory prepared 2026-12-19, load verified at switch"
+  }
+ ],
+ "comparison_dimensions": {
+  "客户端路径": "daemon（inference_client_dev）+ manager /predict，非 v1",
+  "服务端": "推理主机5090 manager（8000 端口）",
+  "录像": "2026-12-19 00:03 起 recording.video=true；此前轮次无视频",
+  "τ0 基座预训练混合": "见各 variant differs（R/J/C/M 对应 robopretrain v4 预训练谱系，tau0_base 为官方基座）",
+  "PI05 训练子集": "arx_lift2s/insertpens 按档位取 30/60/90/122 条，归一化只用训练集拟合"
+ },
+ "known_issues": [
+  {
+   "what": "2026-12-18 21:05 双臂控制器同秒段错误崩溃（kd5 库空指针），疑新 ROS 节点入图触发；恢复时曾直启原厂 kd1 驱动",
+   "fix": "改用 arx_client/arms 以预加载 kd5 补丁库启动并校验库 sha",
+   "seen_in": "2026-12-18 晚恢复流程"
+  },
+  {
+   "what": "保护层反馈过期门限 0.2s 曾因 0.200521s 误判锁存 FAULT，拒绝后续 robot/inference 操作",
+   "fix": "robot reset 清锁；反馈恢复后正常（实测左 0.0014s/右 0.0004s）",
+   "seen_in": "2026-12-18 23:18 轮（0 chunk）等"
+  },
+  {
+   "what": "2026-12-18 晚五轮运行 recording.video=false，无三路视频留存",
+   "fix": "2026-12-19 00:03 起 config 改为 true 并备份原配置；后续每轮须在 inference start 前重新 experiment select 才生效",
+   "seen_in": "2026-12-18 23:36–23:59 五轮 eval 记录"
+  },
+  {
+   "what": "manager /predict 不返回 model_id/sha，轮次归属靠请求计数与时间窗对账",
+   "fix": "每轮切换时记录 manager source 配置与起止时间；eval 记录写明证据强度",
+   "seen_in": "2026-12-18 晚五轮（计数逐一吻合）"
+  }
+ ],
+ "used_by_evals": [],
+ "notes": "路径口径：所有路径均为相对 label（63号机 robot_inference/ 为 daemon 客户端，推理主机5090 robot_inference/model_service_dev/ 为 manager），不写内网地址与绝对路径。2026-12-18 白天同批模型还用过 10089 v1 原生服务与 10092 adapter 测过，结论见 dc-native/dc-unified 记录；本条只覆盖 daemon+manager 路径。stage1 预训练基座（s1_v4_*）不在本路径覆盖内：其 spec 仅 head 相机、无部署契约，会被 τ0 工厂校验拒绝，且未做插笔微调。",
+ "source": {
+  "kind": "manual",
+  "path": "2026-12-18夜至12-19凌晨现场核对：5090 manager 状态与工厂配置、63号机 daemon 状态及五轮运行目录",
+  "imported_at": "2026-12-19T00:20:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}

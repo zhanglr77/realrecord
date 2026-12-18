@@ -1,0 +1,89 @@
+{
+ "id": "ev-pi05-insertpen-n30-daemon-1218-2336",
+ "type": "closed_loop",
+ "date": "2026-12-18",
+ "owner": "",
+ "run_id": "tr-pi05-insertpen-n30",
+ "checkpoint": {
+  "step": 10000,
+  "sha256": "d69387e64dee2cf164e2a2ed8d057e5c3b36b013ca6eb5817c9ab2a74c00ce1d"
+ },
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "protocol": {
+  "name": "closed-loop-v0",
+  "version": "draft"
+ },
+ "deployment": {
+  "robot": "arx63",
+  "driver": null,
+  "server": {
+   "host": "推理主机5090（manager）",
+   "port": 8000,
+   "protocol": "manager /predict（非v1）",
+   "started": "2026-12-18T23:36:17.920915+08:00",
+   "model_dir": "pi05_insertpens_n30"
+  },
+  "client": {
+   "name": "inference_client_dev daemon",
+   "git_hash": null,
+   "config_id": "dc-daemon-manager-arx63",
+   "config_variant": "pi05-n30-manager",
+   "config_sha256": null,
+   "args": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live",
+    "recording_video": false
+   },
+   "loop_hz": null
+  },
+  "extra": {
+   "note": "基座 lerobot/pi05_base；训练子集 arx_lift2s/insertpens 30训练+12留出（归一化只用30条拟合），10000步；归属证据：manager n30 停机时 succeeded=501 = 本 run chunks 501 行；成败未标（本轮 recording.video=false、无视频，待现场观察补充）；关节曲线为本 run 的 states/actions 生成（实测+命令插值）。"
+  }
+ },
+ "prediction": {
+  "text": "",
+  "falsified_if": null,
+  "written_at": null,
+  "after_the_fact": true
+ },
+ "closed_loop": {
+  "trials": [
+   {
+    "n": 1,
+    "result": "unlabeled",
+    "duration_s": 345.5,
+    "failure_mode": "wall clearance or singularity check failed",
+    "label_by": null,
+    "run_dir": "2026-12-18_23-36-17.920915_insertpens-rtc_6078ce2c",
+    "videos": [],
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-pi05-insertpen-n30/ev-pi05-insertpen-n30-daemon-1218-2336/trial_1.joints.png",
+      "sha256": "c6ef07acdbbb31d38755cb71507101b51f30762745c3449ae720b833f02da850"
+     }
+    ],
+    "note": "daemon live run（manager /predict，pi05_insertpens_n30）；chunks=501、actions=8897；结束原因=wall clearance or singularity check failed；recording.video=false，无视频文件（录像自 2026-12-19 00:03 起打开）。基座 lerobot/pi05_base；训练子集 arx_lift2s/insertpens 30训练+12留出（归一化只用30条拟合），10000步"
+   }
+  ],
+  "min_trials_required": 3
+ },
+ "conclusion": "",
+ "tags": [
+  "pi05-n30",
+  "daemon-client",
+  "manager-predict",
+  "63-realrobot",
+  "2026-12-18-night"
+ ],
+ "source": {
+  "kind": "auto-import",
+  "path": "63号机 inference-client-data/runs/2026-12-18_23-36-17.920915_insertpens-rtc_6078ce2c（metadata/actions/states/chunks）",
+  "imported_at": "2026-12-19T00:20:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}
