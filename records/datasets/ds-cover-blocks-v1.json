@@ -1,0 +1,424 @@
+{
+ "id": "ds-cover-blocks-v1",
+ "name": "盖方块 cover_blocks（原始 hdf5）",
+ "batch_id": "cover-blocks-v1",
+ "batch_note": "63 号机 arx63 上用 40_collect.sh 普通模式采集（非 Stage-1 协议模式）：30 条，成功/失败各 15 条，原始 hdf5 在 63 号机本机，尚未同步到启智共享盘或 HuggingFace。",
+ "derived_from": null,
+ "variant": "raw-hdf5",
+ "task": "cover-blocks",
+ "instructions": [
+  "Cover the three blocks from left to right, then uncover them again in the order of red, green, and blue."
+ ],
+ "robot": "ARX LIFT2s",
+ "collection_plan_id": "cp-arx-collect-v2",
+ "collected": {
+  "by": null,
+  "date_start": "2026-12-03",
+  "date_end": "2026-12-04",
+  "date_basis": "每条文件 第三方 字段的 saved_unix 与文件保存时间；采集人未记录在数据中",
+  "operators": null,
+  "command": "ROBOT=arx63 TASK=cover_blocks INSTRUCTION=\"Cover the three blocks from left to right, then uncover them again in the order of red, green, and blue.\" ./40_collect.sh"
+ },
+ "episodes": 30,
+ "frames": 78940,
+ "fps": 30,
+ "episode_frames": {
+  "min": 338,
+  "median": 2488,
+  "max": 7313
+ },
+ "format": "hdf5（arx_collect_v2/2）",
+ "action_semantics": "joint_position_command",
+ "cameras": [
+  "head",
+  "left_wrist",
+  "right_wrist"
+ ],
+ "validation": {
+  "status": "partial",
+  "by": "读取全部 30 集 hdf5 的属性、第三方 与帧数统计",
+  "video_full_decode": null,
+  "source_episodes_verified": 30,
+  "source_episodes_unavailable": 0,
+  "checked_at": "2026-12-18",
+  "note": "30 集全部 robot_id=arx63、frame_rate=30、三路相机齐全；action 为 vwall_teleop 下发的关节命令，state 为实测反馈，action_eef/observations/eef 为对应 FK。视频未全量解码，哈希未核对。全部 30 条 guard_events 合计 0 次。"
+ },
+ "success_labels": {
+  "success": 15,
+  "failed": 15,
+  "basis": "采集时 success 属性标记（True 15 / False 15）；未逐条看视频验证"
+ },
+ "locations": [
+  {
+   "where": "machine",
+   "kind": "raw",
+   "label": "63 号机本机（arx_data/cover_blocks），尚未同步到启智共享盘或 HuggingFace",
+   "url": null,
+   "verified": true
+  }
+ ],
+ "used_by_recipes": [],
+ "notes": "普通 40_collect.sh 采集（非 Stage-1 protocol-trial）：30 集共 78940 帧、约 4.93 GB，成功 15、失败 15。短条（episode_20 仅 338 帧）与长条（episode_13 7313 帧失败）都在正式记录内，未剔除。关联：采集方案 cp-arx-collect-v2（action=真实下发关节命令、state=实测反馈）。尚无配方引用本数据集（used_by_recipes 由构建反推）。",
+ "episode_list": [
+  {
+   "index": 0,
+   "frames": 2610,
+   "active": [
+    45,
+    2567
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:04:14+08:00",
+   "size_mb": 159.3,
+   "guard_events": 0
+  },
+  {
+   "index": 1,
+   "frames": 2460,
+   "active": [
+    51,
+    2334
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:06:31+08:00",
+   "size_mb": 149.0,
+   "guard_events": 0
+  },
+  {
+   "index": 2,
+   "frames": 1979,
+   "active": [
+    135,
+    1820
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T20:10:52+08:00",
+   "size_mb": 116.7,
+   "guard_events": 0
+  },
+  {
+   "index": 3,
+   "frames": 2880,
+   "active": [
+    134,
+    2762
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:15:15+08:00",
+   "size_mb": 174.4,
+   "guard_events": 0
+  },
+  {
+   "index": 4,
+   "frames": 3025,
+   "active": [
+    136,
+    2880
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:18:11+08:00",
+   "size_mb": 184.2,
+   "guard_events": 0
+  },
+  {
+   "index": 5,
+   "frames": 2909,
+   "active": [
+    66,
+    2424
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T20:20:56+08:00",
+   "size_mb": 174.2,
+   "guard_events": 0
+  },
+  {
+   "index": 6,
+   "frames": 2730,
+   "active": [
+    52,
+    2601
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:23:33+08:00",
+   "size_mb": 165.9,
+   "guard_events": 0
+  },
+  {
+   "index": 7,
+   "frames": 2733,
+   "active": [
+    56,
+    2445
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:26:12+08:00",
+   "size_mb": 165.9,
+   "guard_events": 0
+  },
+  {
+   "index": 8,
+   "frames": 2174,
+   "active": [
+    212,
+    1990
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:28:36+08:00",
+   "size_mb": 132.4,
+   "guard_events": 0
+  },
+  {
+   "index": 9,
+   "frames": 2278,
+   "active": [
+    186,
+    2088
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:31:14+08:00",
+   "size_mb": 138.9,
+   "guard_events": 0
+  },
+  {
+   "index": 10,
+   "frames": 2479,
+   "active": [
+    216,
+    2272
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:34:40+08:00",
+   "size_mb": 150.9,
+   "guard_events": 0
+  },
+  {
+   "index": 11,
+   "frames": 3540,
+   "active": [
+    40,
+    2191
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:43:11+08:00",
+   "size_mb": 215.1,
+   "guard_events": 0
+  },
+  {
+   "index": 12,
+   "frames": 4448,
+   "active": [
+    72,
+    2594
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T20:49:15+08:00",
+   "size_mb": 271.9,
+   "guard_events": 0
+  },
+  {
+   "index": 13,
+   "frames": 7313,
+   "active": [
+    2339,
+    7042
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T22:47:44+08:00",
+   "size_mb": 462.0,
+   "guard_events": 0
+  },
+  {
+   "index": 14,
+   "frames": 785,
+   "active": [
+    105,
+    662
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T22:51:22+08:00",
+   "size_mb": 49.8,
+   "guard_events": 0
+  },
+  {
+   "index": 15,
+   "frames": 2664,
+   "active": [
+    95,
+    2580
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T22:53:14+08:00",
+   "size_mb": 169.5,
+   "guard_events": 0
+  },
+  {
+   "index": 16,
+   "frames": 2496,
+   "active": [
+    92,
+    2339
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T22:55:42+08:00",
+   "size_mb": 157.4,
+   "guard_events": 0
+  },
+  {
+   "index": 17,
+   "frames": 433,
+   "active": [
+    116,
+    298
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T22:58:38+08:00",
+   "size_mb": 27.2,
+   "guard_events": 0
+  },
+  {
+   "index": 18,
+   "frames": 1101,
+   "active": null,
+   "success": false,
+   "saved_at": "2026-12-03T22:59:31+08:00",
+   "size_mb": 68.7,
+   "guard_events": 0
+  },
+  {
+   "index": 19,
+   "frames": 1825,
+   "active": [
+    79,
+    1754
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T23:01:05+08:00",
+   "size_mb": 114.5,
+   "guard_events": 0
+  },
+  {
+   "index": 20,
+   "frames": 338,
+   "active": [
+    153,
+    261
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T23:02:00+08:00",
+   "size_mb": 20.3,
+   "guard_events": 0
+  },
+  {
+   "index": 21,
+   "frames": 2448,
+   "active": [
+    231,
+    2316
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T23:03:50+08:00",
+   "size_mb": 157.2,
+   "guard_events": 0
+  },
+  {
+   "index": 22,
+   "frames": 1001,
+   "active": [
+    83,
+    908
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T23:06:06+08:00",
+   "size_mb": 65.9,
+   "guard_events": 0
+  },
+  {
+   "index": 23,
+   "frames": 1249,
+   "active": null,
+   "success": false,
+   "saved_at": "2026-12-03T23:07:13+08:00",
+   "size_mb": 76.2,
+   "guard_events": 0
+  },
+  {
+   "index": 24,
+   "frames": 3852,
+   "active": [
+    73,
+    3691
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T23:10:21+08:00",
+   "size_mb": 243.3,
+   "guard_events": 0
+  },
+  {
+   "index": 25,
+   "frames": 2762,
+   "active": [
+    165,
+    2678
+   ],
+   "success": false,
+   "saved_at": "2026-12-03T23:13:54+08:00",
+   "size_mb": 169.9,
+   "guard_events": 0
+  },
+  {
+   "index": 26,
+   "frames": 4875,
+   "active": [
+    472,
+    4748
+   ],
+   "success": true,
+   "saved_at": "2026-12-03T23:22:09+08:00",
+   "size_mb": 331.9,
+   "guard_events": 0
+  },
+  {
+   "index": 27,
+   "frames": 1713,
+   "active": [
+    359,
+    1339
+   ],
+   "success": false,
+   "saved_at": "2026-12-04T00:27:34+08:00",
+   "size_mb": 109.5,
+   "guard_events": 0
+  },
+  {
+   "index": 28,
+   "frames": 6433,
+   "active": [
+    231,
+    6310
+   ],
+   "success": true,
+   "saved_at": "2026-12-04T00:33:26+08:00",
+   "size_mb": 424.2,
+   "guard_events": 0
+  },
+  {
+   "index": 29,
+   "frames": 1407,
+   "active": [
+    215,
+    1236
+   ],
+   "success": false,
+   "saved_at": "2026-12-04T00:37:14+08:00",
+   "size_mb": 88.1,
+   "guard_events": 0
+  }
+ ],
+ "source": {
+  "kind": "manual",
+  "path": "63 号机 arx_data/cover_blocks 的 30 个 hdf5 属性与帧数统计",
+  "imported_at": "2026-12-18T11:40:00+08:00",
+  "importer_version": "manual-h5attrs-0.1"
+ }
+}
