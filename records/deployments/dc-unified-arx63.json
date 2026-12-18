@@ -323,6 +323,41 @@
    "differs": "只换模型与服务，机器人侧与其它 profile 完全相同",
    "evidence": "profile 原文（工作区未跟踪文件）；仅接口冒烟，未做正式评测",
    "status": "experimental"
+  },
+  {
+   "name": "tau0-t07-c-r0p5",
+   "applies_when": "T07 插笔 Cr0p5 微调在统一客户端上的基线真机测试（2026-12-18）",
+   "model_id": "tau0-t07-c-r0p5",
+   "checkpoint_sha256": "8ecca80638479258b13e117e3f98cc4a930c01e94ef8598df184c6daf12869c9",
+   "server_label": "推理主机 5090 端口 10089（原生 τ₀ v1 服务）",
+   "protocol": "v1",
+   "parameters": {
+    "replan": 12,
+    "blend": 6,
+    "time_scale": 1.0,
+    "rtc": "none"
+   },
+   "differs": "只换模型与服务端，机器人侧与其它 profile 完全相同；profile 文件本身在工作区 main_ready 中（未跟踪）",
+   "sha256": "36a33dc1dfc2d6dad60f7c510234e00bff0694d000e79de84b36cc65e3fae216",
+   "evidence": "profile 原文 + 2026-12-18 两次真实运行 (uni1 10s、uni2 提前停止于291.8s) 的 npz 指纹",
+   "status": "experimental"
+  },
+  {
+   "name": "inference_client_dev daemon · insertpens-rtc",
+   "applies_when": "π0.5 插笔经 inference_client_dev 守护进程 live 运行（2026-12-18 下午）",
+   "model_id": "pi05_insertpens_n30（manager 服务）",
+   "checkpoint_sha256": "d69387e64dee2cf164e2a2ed8d057e5c3b36b013ca6eb5817c9ab2a74c00ce1d",
+   "server_label": "推理主机 5090 端口 8000（manager /predict，非 v1）",
+   "protocol": "manager /predict",
+   "parameters": {
+    "plan": "rtc",
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "control_hz": 30.0
+   },
+   "differs": "不走 policy_client_cmd：守护进程按 rtc plan live 执行，recording.video=false（不存视频）；参数见各运行 metadata.json",
+   "evidence": "2026-12-18 五次运行的 metadata.json + events.jsonl（记录自带）",
+   "status": "experimental"
   }
  ],
  "comparison_dimensions": {

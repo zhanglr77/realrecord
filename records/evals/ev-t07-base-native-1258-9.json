@@ -1,0 +1,94 @@
+{
+ "id": "ev-t07-base-native-1258-9",
+ "type": "closed_loop",
+ "date": "2026-12-18",
+ "owner": "",
+ "run_id": "tr-t07-n110-tau0-base",
+ "checkpoint": {
+  "step": 10000,
+  "sha256": null
+ },
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "protocol": {
+  "name": "closed-loop-v0",
+  "version": "draft"
+ },
+ "deployment": {
+  "robot": "arx63",
+  "driver": "kd=5",
+  "server": {
+   "host": "推理主机5090",
+   "port": 10089,
+   "protocol": "arx_lift2s_command_http_v1",
+   "started": null,
+   "model_dir": null
+  },
+  "client": {
+   "name": "stackcups_execute.py (native, T07 copy)",
+   "git_hash": null,
+   "config_id": "dc-native-tau0-arx63",
+   "config_variant": "T07 speed10 版（12:55起，speed_scale=1.0）",
+   "config_sha256": "6870a9700e5a7be1cb84593b6d53b1a8604c097b5129d9a161da32d4dacce6c7",
+   "args": {
+    "arm": "both",
+    "grippers": "model",
+    "execute": true,
+    "server_port": 10089,
+    "replan_at_step": 12
+   },
+   "loop_hz": 30.3
+  },
+  "extra": {
+   "loop_hz_per_trial": [
+    30.2,
+    30.4
+   ],
+   "segment_attribution": "模型段 官方base 按5090服务日志各段action-chunk请求数与63号机轨迹累计请求对齐确定，边界附近±1条可能偏差；execution.yaml版本按墙钟时间与备份哈希确定"
+  }
+ },
+ "prediction": {
+  "text": "",
+  "falsified_if": null,
+  "written_at": null,
+  "after_the_fact": true
+ },
+ "closed_loop": {
+  "trials": [
+   {
+    "n": 1,
+    "result": "unlabeled",
+    "duration_s": 10.0,
+    "failure_mode": null,
+    "label_by": null,
+    "run_dir": "execute_20261218_125856_1797569936501153735.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_125856_1797569936501153735.jsonl；published=602；plans=24；无视频记录（native轨迹不存图像）"
+   },
+   {
+    "n": 2,
+    "result": "unlabeled",
+    "duration_s": 436.4,
+    "failure_mode": "Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404",
+    "label_by": null,
+    "run_dir": "execute_20261218_130034_1797570034095834399.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_130034_1797570034095834399.jsonl；published=26186；plans=1037；fault=Error in rcl_count_publishers: rcl node's context is invalid, at ./src/rcl/node.c:404；current_stop_seen=[3.0]；无视频记录（native轨迹不存图像）"
+   }
+  ],
+  "min_trials_required": 3
+ },
+ "conclusion": "",
+ "tags": [
+  "t07-insert-pen",
+  "native-client",
+  "63-realrobot",
+  "2026-12-18"
+ ],
+ "source": {
+  "kind": "auto-import",
+  "path": "arx63 native execute traces 2026-12-18 (t07_native_client)",
+  "imported_at": "2026-12-18T16:00:00+08:00",
+  "importer_version": "native-trace-0.2"
+ }
+}

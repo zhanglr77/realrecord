@@ -17,17 +17,17 @@
   {
    "name": "t07_native_client/stackcups_shadow.py",
    "role": "线协议客户端 + 模型绑定常量（T07 版：model_id / 权重哈希 / 任务三行改过，与原件不同）",
-   "sha256": "79106b1937f2d5bd60c5d8e99413d9e8f9527a8804fd321de24c2af81a41b037"
+   "sha256": "b29113adb4ba0eba9885417739290ca2eee086c102211aaf344139396f356451"
   },
   {
    "name": "t07_native_client/stackcups_execute.py",
    "role": "执行主程序（与源目录原件哈希一致，未改代码）",
-   "sha256": "4f9793aa8b4c6e9873e8e8b134a22803cd186882404d3f52be155aee4f038b9e"
+   "sha256": "bd54063a36e7aa42b21b43dd39b5982b9693651325281f3d52f9d606a5a7a7e4"
   },
   {
    "name": "t07_native_client/stackcups_guard.py",
    "role": "运动守卫与夹爪监控故障判定",
-   "sha256": "51aaf0364d6707247e45eec188653afc2f25c768aa2518c13551ebe199edb272"
+   "sha256": "98403069042e73ff9ee37ae22fa5dac7a9fe31c4dc62434faca35c088fcfc243"
   },
   {
    "name": "t07_native_client/stackcups_gripper_safety.py",
@@ -287,6 +287,32 @@
    "sha256": "79106b1937f2d5bd60c5d8e99413d9e8f9527a8804fd321de24c2af81a41b037",
    "evidence": "拷贝与原件逐文件比对（记录自带）",
    "status": "current"
+  },
+  {
+   "name": "T07 deadline 版（12:37起）",
+   "applies_when": "2026-12-18 当天分段测试（见各评测记录的时间段）",
+   "server_label": "推理主机 5090 端口 10089（原生 τ₀ v1 服务）",
+   "protocol": "v1",
+   "parameters": {
+    "speed_scale": 0.1
+   },
+   "differs": "相对上一版：max_tick_s 0.1→0.15（deadline 放宽），speed_scale 仍 0.1、夹爪 probe_current_stop 3.0/stall_error 1.0 不变；同日 12:37 execute.py 与 12:49 guard.py 也有改动（见文件哈希）",
+   "sha256": "7f5a33d67d8f5a0c14e9ada9de7383977e19fd37d15c87772706a26aac1df7fa",
+   "evidence": "2026-12-18 12:37 备份点 bak_before_deadline 与当日轨迹中的 Control deadline exceeded 故障时点（记录自带）",
+   "status": "experimental"
+  },
+  {
+   "name": "T07 speed10 版（12:55起，speed_scale=1.0）",
+   "applies_when": "2026-12-18 当天分段测试（见各评测记录的时间段）",
+   "server_label": "推理主机 5090 端口 10089（原生 τ₀ v1 服务）",
+   "protocol": "v1",
+   "parameters": {
+    "speed_scale": 1.0
+   },
+   "differs": "相对 deadline 版仅 speed_scale 0.1→1.0（全速）；13:48 后又改回 deadline 版（当前盘上 stackcups_execution.yaml 即 7f5a 版），execution_100.yaml 内容与本版相同",
+   "sha256": "6870a9700e5a7be1cb84593b6d53b1a8604c097b5129d9a161da32d4dacce6c7",
+   "evidence": "bak_before_speed10（12:55）与 bak_speed10_current（13:48）两份备份哈希（记录自带）",
+   "status": "experimental"
   }
  ],
  "comparison_dimensions": {
@@ -324,6 +350,11 @@
    "what": "speed_scale=0.1 让实际速度只有统一客户端默认（speed=1.0）的约十分之一，同一模型在两个客户端上的动作节奏不可直接比。",
    "fix": "对比成功率时把客户端当作部署配置的一部分、必须同维度引用各自的 dc 记录，速度差异要在结论里注明。",
    "seen_in": "全部原生客户端评测"
+  },
+  {
+   "what": "2026-12-18 当天 native 客户端代码与 execution.yaml 被多次修改（guard.py 12:32/12:49 两版、execute.py 12:37/13:00 两版、yaml 12:37/12:55/13:48 三次切换，含 speed_scale 0.1↔1.0）；轨迹不记录代码哈希，评测的 config_variant 只能按墙钟时间与备份文件哈希归属。",
+   "fix": "各评测记录已按时间段标注 yaml 变体与哈希，边界附近（如 12:37、13:48 前后）归属可能有 ±1 条偏差；后续每次改代码后先备份并在评测里同时记 guard/execute 哈希。",
+   "seen_in": "ev-t07-*-native-20261218 各条（2026-12-18）"
   }
  ],
  "used_by_evals": [],

@@ -1,0 +1,105 @@
+{
+ "id": "ev-t07-cr0p5-native-1327-11",
+ "type": "closed_loop",
+ "date": "2026-12-18",
+ "owner": "",
+ "run_id": "tr-t07-n110-v4-c-r0p5-39546",
+ "checkpoint": {
+  "step": 10000,
+  "sha256": "8ecca80638479258b13e117e3f98cc4a930c01e94ef8598df184c6daf12869c9"
+ },
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "protocol": {
+  "name": "closed-loop-v0",
+  "version": "draft"
+ },
+ "deployment": {
+  "robot": "arx63",
+  "driver": "kd=5",
+  "server": {
+   "host": "推理主机5090",
+   "port": 10089,
+   "protocol": "arx_lift2s_command_http_v1",
+   "started": null,
+   "model_dir": null
+  },
+  "client": {
+   "name": "stackcups_execute.py (native, T07 copy)",
+   "git_hash": null,
+   "config_id": "dc-native-tau0-arx63",
+   "config_variant": "T07 speed10 版（12:55起，speed_scale=1.0）",
+   "config_sha256": "6870a9700e5a7be1cb84593b6d53b1a8604c097b5129d9a161da32d4dacce6c7",
+   "args": {
+    "arm": "right",
+    "grippers": "model",
+    "execute": true,
+    "server_port": 10089,
+    "replan_at_step": 12
+   },
+   "loop_hz": 30.0
+  },
+  "extra": {
+   "loop_hz_per_trial": [
+    30.0,
+    30.0,
+    30.1
+   ],
+   "segment_attribution": "模型段 Cr0p5 按5090服务日志各段action-chunk请求数与63号机轨迹累计请求对齐确定，边界附近±1条可能偏差；execution.yaml版本按墙钟时间与备份哈希确定"
+  }
+ },
+ "prediction": {
+  "text": "",
+  "falsified_if": null,
+  "written_at": null,
+  "after_the_fact": true
+ },
+ "closed_loop": {
+  "trials": [
+   {
+    "n": 1,
+    "result": "unlabeled",
+    "duration_s": 60.0,
+    "failure_mode": null,
+    "label_by": null,
+    "run_dir": "execute_20261218_132720_1797571640635550904.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_132720_1797571640635550904.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）"
+   },
+   {
+    "n": 2,
+    "result": "unlabeled",
+    "duration_s": 60.0,
+    "failure_mode": null,
+    "label_by": null,
+    "run_dir": "execute_20261218_133323_1797572003059262590.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_133323_1797572003059262590.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）"
+   },
+   {
+    "n": 3,
+    "result": "unlabeled",
+    "duration_s": 60.0,
+    "failure_mode": null,
+    "label_by": null,
+    "run_dir": "execute_20261218_134513_1797572714001177023.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_134513_1797572714001177023.jsonl；published=1801；plans=143；无视频记录（native轨迹不存图像）"
+   }
+  ],
+  "min_trials_required": 3
+ },
+ "conclusion": "",
+ "tags": [
+  "t07-insert-pen",
+  "native-client",
+  "63-realrobot",
+  "2026-12-18"
+ ],
+ "source": {
+  "kind": "auto-import",
+  "path": "arx63 native execute traces 2026-12-18 (t07_native_client)",
+  "imported_at": "2026-12-18T16:00:00+08:00",
+  "importer_version": "native-trace-0.2"
+ }
+}

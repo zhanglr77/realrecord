@@ -1,0 +1,128 @@
+{
+ "id": "ev-t07-cr0p5-unified-20261218",
+ "type": "closed_loop",
+ "date": "2026-12-18",
+ "owner": "",
+ "run_id": "tr-t07-n110-v4-c-r0p5-39546",
+ "checkpoint": {
+  "step": 10000,
+  "sha256": "8ecca80638479258b13e117e3f98cc4a930c01e94ef8598df184c6daf12869c9"
+ },
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "protocol": {
+  "name": "closed-loop-v0",
+  "version": "draft"
+ },
+ "deployment": {
+  "robot": "arx63",
+  "driver": "kd=5",
+  "server": {
+   "host": "推理主机5090",
+   "port": 10089,
+   "protocol": "arx_lift2s_command_http_v1",
+   "started": null,
+   "model_dir": null
+  },
+  "client": {
+   "name": "policy_client_cmd.py（统一客户端）",
+   "git_hash": "117f8179aaf2f23d6077dd1f0ae75b6fbd81e180",
+   "config_id": "dc-unified-arx63",
+   "config_variant": "tau0-t07-c-r0p5",
+   "config_sha256": "36a33dc1dfc2d6dad60f7c510234e00bff0694d000e79de84b36cc65e3fae216",
+   "args": {
+    "profile": "tau0-t07-c-r0p5",
+    "replan": 12,
+    "blend": 6,
+    "blend_shape": "linear",
+    "time_scale": 1.0,
+    "speed": 1.0,
+    "gripper_vmax": 2.0,
+    "rtc_mode": "none",
+    "rtc_prefix": 0,
+    "seconds_note": "两条运行的 --seconds 分别为 10 与 1000，实际时长见每条 duration_s"
+   },
+   "loop_hz": 122.0
+  },
+  "extra": {
+   "loop_hz_note": "由 npz rows 时间戳中位 dt 换算：uni1 121.5Hz、uni2 122.5Hz，取平均122.0；非配置目标200Hz",
+   "dry_run_excluded": "cmd_cr0p5-dry1 (13:16) 为 --dry-run 全程不发布，未计入试验"
+  }
+ },
+ "prediction": {
+  "text": "",
+  "falsified_if": null,
+  "written_at": null,
+  "after_the_fact": true
+ },
+ "closed_loop": {
+  "trials": [
+   {
+    "n": 1,
+    "result": "unlabeled",
+    "duration_s": 10.0,
+    "failure_mode": null,
+    "label_by": null,
+    "run_dir": "cmd_cr0p5-uni1_1218",
+    "videos": [
+     {
+      "camera": "head",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-unified-20261218/trial_1.head.mp4",
+      "sha256": "84360f0ef67fb0dcc47189f018f9d1cb80a34946e867e3cc9e73fc39459c4896"
+     },
+     {
+      "camera": "left_wrist",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-unified-20261218/trial_1.left_wrist.mp4",
+      "sha256": "c24f6f0958af09119d4fbffbe6ae992901b398b170cc0976fb45ae85a48bbdd4"
+     },
+     {
+      "camera": "right_wrist",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-unified-20261218/trial_1.right_wrist.mp4",
+      "sha256": "ad325d23941934af9f618a9648c2037f619dfc5630e958ed17a410c19289e81f"
+     }
+    ],
+    "note": "uni1：--seconds 10，rows 9.99s，25 plans；视频由统一客户端 req/ 每请求三路JPEG（约2.47fps）拼成，非全帧录像"
+   },
+   {
+    "n": 2,
+    "result": "unlabeled",
+    "duration_s": 291.8,
+    "failure_mode": null,
+    "label_by": null,
+    "run_dir": "cmd_cr0p5-uni2_1218",
+    "videos": [
+     {
+      "camera": "head",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-unified-20261218/trial_2.head.mp4",
+      "sha256": "b3fb50c739022bcd6d839a1d3153dd185b85121edea2375caefa8a661ef15228"
+     },
+     {
+      "camera": "left_wrist",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-unified-20261218/trial_2.left_wrist.mp4",
+      "sha256": "1fcb7da92712ac082f3128d0f7af97f71098e95a0d125b9140f12cf901404ed0"
+     },
+     {
+      "camera": "right_wrist",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-cr0p5-unified-20261218/trial_2.right_wrist.mp4",
+      "sha256": "c3b91df53217c932dd04113739eff094afcfabc78e55e24c29c55d5b55929095"
+     }
+    ],
+    "note": "uni2：--seconds 1000 但提前停止，rows 291.84s，720 plans；视频由统一客户端 req/ 每请求三路JPEG（约2.47fps）拼成，非全帧录像"
+   }
+  ],
+  "min_trials_required": 3
+ },
+ "conclusion": "",
+ "tags": [
+  "t07-insert-pen",
+  "unified-client",
+  "63-realrobot",
+  "2026-12-18"
+ ],
+ "source": {
+  "kind": "auto-import",
+  "path": "arx63 arx_runs/cmd_cr0p5-uni1/uni2 (npz+req)",
+  "imported_at": "2026-12-18T16:05:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}

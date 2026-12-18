@@ -12,6 +12,8 @@ DATA.runs.forEach(r=>RUNS[r.id]=r);DATA.evals.forEach(e=>EVALS[e.id]=e);(DATA.re
 const KIND={scratch:'从头训',pretrain:'预训练',finetune:'微调',posttrain:'后训练'};
 const STATUS={finished:'已完成',running:'进行中',failed:'失败',stopped:'已停止',superseded:'已被取代'};
 const RESULT={success:'成功',fail:'失败',partial:'部分',invalid:'无效',unlabeled:'未标注'};
+/* CAMS 必须在首次 render() 之前定义：直接打开评测详情链接时，未初始化也会白屏 */
+const CAMS=[['head','头部'],['left_wrist','左腕'],['right_wrist','右腕']];
 
 function fmtLr(x){return x==null?'未记录':x.toExponential(0).replace('e-0','e-').replace('e+0','e')}
 function fmtNum(x,d){return x==null?'—':Number(x).toLocaleString('en-US',{maximumFractionDigits:d==null?0:d})}
@@ -1012,7 +1014,6 @@ function viewIntro(){
   return v}
 
 /* ================= 三路视频：真机测试与厂商测试共用 ================= */
-const CAMS=[['head','头部'],['left_wrist','左腕'],['right_wrist','右腕']];
 function camByName(videos){const m={};(videos||[]).forEach(x=>m[x.camera]=x);return m}
 function trioRow(trial,label){
   const m=camByName(trial.videos);

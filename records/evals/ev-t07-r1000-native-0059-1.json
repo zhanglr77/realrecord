@@ -1,0 +1,105 @@
+{
+ "id": "ev-t07-r1000-native-0059-1",
+ "type": "closed_loop",
+ "date": "2026-12-18",
+ "owner": "",
+ "run_id": "tr-t07-n110-v4-r-h1000",
+ "checkpoint": {
+  "step": 10000,
+  "sha256": "5784e178158038a671b22c4b3dd59dedc525cf80df141fb62bdfd8e5c657befa"
+ },
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "protocol": {
+  "name": "closed-loop-v0",
+  "version": "draft"
+ },
+ "deployment": {
+  "robot": "arx63",
+  "driver": "kd=5",
+  "server": {
+   "host": "推理主机5090",
+   "port": 10089,
+   "protocol": "arx_lift2s_command_http_v1",
+   "started": "2026-12-18T00:09:25+08:00",
+   "model_dir": null
+  },
+  "client": {
+   "name": "stackcups_execute.py (native, T07 copy)",
+   "git_hash": null,
+   "config_id": "dc-native-tau0-arx63",
+   "config_variant": "T07 中间版（放宽下限）",
+   "config_sha256": "19dd3f147b15015e31002f029d0d3606eea1b59cada9489a804afae7e15a02b4",
+   "args": {
+    "arm": "right",
+    "grippers": "model",
+    "execute": true,
+    "server_port": 10089,
+    "replan_at_step": 12
+   },
+   "loop_hz": 30.0
+  },
+  "extra": {
+   "loop_hz_per_trial": [
+    29.8,
+    30.2,
+    29.9
+   ],
+   "segment_attribution": "模型段 R1000 按5090服务日志各段action-chunk请求数与63号机轨迹累计请求对齐确定，边界附近±1条可能偏差；execution.yaml版本按墙钟时间与备份哈希确定"
+  }
+ },
+ "prediction": {
+  "text": "",
+  "falsified_if": null,
+  "written_at": null,
+  "after_the_fact": true
+ },
+ "closed_loop": {
+  "trials": [
+   {
+    "n": 1,
+    "result": "unlabeled",
+    "duration_s": 14.5,
+    "failure_mode": "right gripper protection: Gripper current stop reached",
+    "label_by": null,
+    "run_dir": "execute_20261218_005949_1797526789088378689.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_005949_1797526789088378689.jsonl；published=437；plans=35；fault=right gripper protection: Gripper current stop reached；current_stop_seen=[1.2]；无视频记录（native轨迹不存图像）"
+   },
+   {
+    "n": 2,
+    "result": "unlabeled",
+    "duration_s": 10.0,
+    "failure_mode": null,
+    "label_by": null,
+    "run_dir": "execute_20261218_010341_1797527021437225388.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_010341_1797527021437225388.jsonl；published=301；plans=24；无视频记录（native轨迹不存图像）"
+   },
+   {
+    "n": 3,
+    "result": "unlabeled",
+    "duration_s": 15.4,
+    "failure_mode": "right gripper protection: Gripper current stop reached",
+    "label_by": null,
+    "run_dir": "execute_20261218_010503_1797527103842215041.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_010503_1797527103842215041.jsonl；published=463；plans=37；fault=right gripper protection: Gripper current stop reached；current_stop_seen=[1.2]；无视频记录（native轨迹不存图像）"
+   }
+  ],
+  "min_trials_required": 3
+ },
+ "conclusion": "",
+ "tags": [
+  "t07-insert-pen",
+  "native-client",
+  "63-realrobot",
+  "2026-12-18"
+ ],
+ "source": {
+  "kind": "auto-import",
+  "path": "arx63 native execute traces 2026-12-18 (t07_native_client)",
+  "imported_at": "2026-12-18T16:00:00+08:00",
+  "importer_version": "native-trace-0.2"
+ }
+}

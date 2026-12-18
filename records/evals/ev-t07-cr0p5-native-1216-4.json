@@ -1,0 +1,83 @@
+{
+ "id": "ev-t07-cr0p5-native-1216-4",
+ "type": "closed_loop",
+ "date": "2026-12-18",
+ "owner": "",
+ "run_id": "tr-t07-n110-v4-c-r0p5-39546",
+ "checkpoint": {
+  "step": 10000,
+  "sha256": "8ecca80638479258b13e117e3f98cc4a930c01e94ef8598df184c6daf12869c9"
+ },
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "protocol": {
+  "name": "closed-loop-v0",
+  "version": "draft"
+ },
+ "deployment": {
+  "robot": "arx63",
+  "driver": "kd=5",
+  "server": {
+   "host": "推理主机5090",
+   "port": 10089,
+   "protocol": "arx_lift2s_command_http_v1",
+   "started": null,
+   "model_dir": null
+  },
+  "client": {
+   "name": "stackcups_execute.py (native, T07 copy)",
+   "git_hash": null,
+   "config_id": "dc-native-tau0-arx63",
+   "config_variant": "T07 当前盘上版（再放宽电流/堵转）",
+   "config_sha256": "30220a54ebcf973137b2059a3a5f4bc0a815f1b3c3c7d47bb9fc43a8eaedfa2b",
+   "args": {
+    "arm": "right",
+    "grippers": "model",
+    "execute": true,
+    "server_port": 10089,
+    "replan_at_step": 12
+   },
+   "loop_hz": 29.8
+  },
+  "extra": {
+   "loop_hz_per_trial": [
+    29.8
+   ],
+   "segment_attribution": "模型段 Cr0p5（早期短段，归属按请求数对齐） 按5090服务日志各段action-chunk请求数与63号机轨迹累计请求对齐确定，边界附近±1条可能偏差；execution.yaml版本按墙钟时间与备份哈希确定"
+  }
+ },
+ "prediction": {
+  "text": "",
+  "falsified_if": null,
+  "written_at": null,
+  "after_the_fact": true
+ },
+ "closed_loop": {
+  "trials": [
+   {
+    "n": 1,
+    "result": "unlabeled",
+    "duration_s": 30.0,
+    "failure_mode": null,
+    "label_by": null,
+    "run_dir": "execute_20261218_121619_1797567379260990466.jsonl",
+    "videos": [],
+    "note": "native trace execute_20261218_121619_1797567379260990466.jsonl；published=901；plans=72；无视频记录（native轨迹不存图像）"
+   }
+  ],
+  "min_trials_required": 3
+ },
+ "conclusion": "",
+ "tags": [
+  "t07-insert-pen",
+  "native-client",
+  "63-realrobot",
+  "2026-12-18"
+ ],
+ "source": {
+  "kind": "auto-import",
+  "path": "arx63 native execute traces 2026-12-18 (t07_native_client)",
+  "imported_at": "2026-12-18T16:00:00+08:00",
+  "importer_version": "native-trace-0.2"
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "id": "ev-pi05-insertpen-daemon-1218",
+ "type": "closed_loop",
+ "date": "2026-12-18",
+ "owner": "",
+ "run_id": "tr-pi05-insertpen-n30",
+ "checkpoint": {
+  "step": 10000,
+  "sha256": "d69387e64dee2cf164e2a2ed8d057e5c3b36b013ca6eb5817c9ab2a74c00ce1d"
+ },
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "protocol": {
+  "name": "closed-loop-v0",
+  "version": "draft"
+ },
+ "deployment": {
+  "robot": "arx63",
+  "driver": null,
+  "server": {
+   "host": "推理主机5090（manager）",
+   "port": 8000,
+   "protocol": "manager /predict（非v1）",
+   "started": null,
+   "model_dir": "pi05_insertpens_n30"
+  },
+  "client": {
+   "name": "inference_client_dev daemon",
+   "git_hash": null,
+   "config_id": "dc-unified-arx63",
+   "config_variant": "inference_client_dev daemon · insertpens-rtc",
+   "config_sha256": null,
+   "args": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live",
+    "recording_video": false
+   },
+   "loop_hz": null
+  },
+  "extra": {
+   "note": "配置来自各运行 metadata.json 的 experiment 字段；请求走 manager /predict（pi05 n30），不是10089的v1服务"
+  }
+ },
+ "prediction": {
+  "text": "",
+  "falsified_if": null,
+  "written_at": null,
+  "after_the_fact": true
+ },
+ "closed_loop": {
+  "trials": [
+   {
+    "n": 1,
+    "result": "unlabeled",
+    "duration_s": 0.3,
+    "failure_mode": "robot FAULT: robot feedback expired or has invalid reception time: left_age_s=0.202261, right_age_s=0.201905, timeout_s=0.200000",
+    "label_by": null,
+    "run_dir": "2026-12-18_14-59-51.850738_insertpens-rtc_e34ab5a4",
+    "videos": [],
+    "note": "inference_client_dev daemon live run；actions=0；结束原因=robot FAULT: robot feedback expired or has invalid reception time: left_age_s=0.202261, right_age_s=0.201905, timeout_s=0.200000；recording.video=false，无视频文件"
+   },
+   {
+    "n": 2,
+    "result": "unlabeled",
+    "duration_s": 20.7,
+    "failure_mode": "stopped by user",
+    "label_by": null,
+    "run_dir": "2026-12-18_14-59-58.514059_insertpens-rtc_294767ed",
+    "videos": [],
+    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件"
+   },
+   {
+    "n": 3,
+    "result": "unlabeled",
+    "duration_s": 17.8,
+    "failure_mode": "stopped by user",
+    "label_by": null,
+    "run_dir": "2026-12-18_15-20-38.711207_insertpens-rtc_6599e95b",
+    "videos": [],
+    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件"
+   },
+   {
+    "n": 4,
+    "result": "unlabeled",
+    "duration_s": 0.1,
+    "failure_mode": "<urlopen error [Errno 111] Connection refused>",
+    "label_by": null,
+    "run_dir": "2026-12-18_15-51-09.482373_insertpens-rtc_43b3ff5a",
+    "videos": [],
+    "note": "inference_client_dev daemon live run；actions=0；结束原因=<urlopen error [Errno 111] Connection refused>；recording.video=false，无视频文件"
+   },
+   {
+    "n": 5,
+    "result": "unlabeled",
+    "duration_s": 49.3,
+    "failure_mode": "stopped by user",
+    "label_by": null,
+    "run_dir": "2026-12-18_15-52-25.537742_insertpens-rtc_be9f4ecc",
+    "videos": [],
+    "note": "inference_client_dev daemon live run；actions=0；结束原因=stopped by user；recording.video=false，无视频文件"
+   }
+  ],
+  "min_trials_required": 3
+ },
+ "conclusion": "",
+ "tags": [
+  "pi05-insertpen",
+  "daemon-client",
+  "63-realrobot",
+  "2026-12-18"
+ ],
+ "source": {
+  "kind": "auto-import",
+  "path": "arx63 inference-client-data/runs/2026-12-18 insertpens-rtc",
+  "imported_at": "2026-12-18T16:05:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}
