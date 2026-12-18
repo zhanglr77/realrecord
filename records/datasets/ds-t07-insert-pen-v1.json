@@ -40,8 +40,8 @@
   "video_full_decode": null,
   "source_episodes_verified": 122,
   "source_episodes_unavailable": 0,
-  "checked_at": "2026-12-16",
-  "note": "122 集全部 robot_id=arx63、frame_rate=30、三路相机齐全；action 与 observations/qpos 同为 14 维关节量（命令 vs 实测，不一致）；action_eef 与 observations/eef 分别是命令关节和实测关节的 FK（armkin）；action_poscmd 约 63% 帧为 NaN（手部目标未进 IK 的帧）。视频未全量解码，哈希未核对。"
+  "checked_at": "2026-12-18",
+  "note": "122 集全部 robot_id=arx63、frame_rate=30、三路相机齐全；action 与 observations/qpos 同为 14 维关节量（命令 vs 实测，不一致）；action_eef 与 observations/eef 分别是命令关节和实测关节的 FK（armkin）；action_poscmd 约 63% 帧为 NaN（手部目标未进 IK 的帧）。视频未全量解码，哈希未核对。2026-12-18 复核：63 号机现存成功条目仍为 122、总帧数 168,628（s01 23、s02 25、s03 24、s05 25、s06 25，与快照一致）；s07 目录尚不存在，任务目录 discard 下另有 70 条 hdf5，不计入本记录。"
  },
  "success_labels": {
   "success": 122,
@@ -58,7 +58,7 @@
   }
  ],
  "used_by_recipes": [],
- "notes": "Stage-1 协议模式：原始 ROS CompressedImage 字节、相机与关节源时间戳、eef_native=SDK 原生末端位姿；帧间隙>0.5s 自动判废，弃用条进 discard 不计入。会话 seeds 7001/7002/7003/7005/7006，全部 train。122 集约 30.0 GB。仍在补采（目标含 s07 共 150 条），本记录为快照，episodes 会变。 关联：采集方案 cp-arx-collect-v2（v2 方案，action=真实下发关节命令、state=实测反馈）；后训练配方 rc-t07-insertpen-n110（110 训/12 验，转换版 episode index）；6 条 FT 记录引用该配方（used_by_recipes 由构建反推）。Stage-1 protocol-trial 是 v2 方案上的协议模式（逐条 JSON、原始 CompressedImage、源时间戳、自动判废），不改变 action 语义。",
+ "notes": "Stage-1 协议模式：原始 ROS CompressedImage 字节、相机与关节源时间戳、eef_native=SDK 原生末端位姿；帧间隙>0.5s 自动判废，弃用条进 discard 不计入。会话 seeds 7001/7002/7003/7005/7006，全部 train。122 集约 30.0 GB。仍在补采（目标含 s07 共 150 条），本记录为快照，episodes 会变。 关联：采集方案 cp-arx-collect-v2（v2 方案，action=真实下发关节命令、state=实测反馈）；后训练配方 rc-t07-insertpen-n110（110 训/12 验，转换版 episode index）；6 条 FT 记录引用该配方（used_by_recipes 由构建反推）。Stage-1 protocol-trial 是 v2 方案上的协议模式（逐条 JSON、原始 CompressedImage、源时间戳、自动判废），不改变 action 语义。 2026-12-18 复核：成功条数与帧数与原快照一致（122 / 168,628）；s07 尚未采集；discard 目录另存 70 条不计入。",
  "source": {
   "kind": "auto-import",
   "path": "63 号机 T07_insert_pen 的 122 个 hdf5 + sidecar 统计",

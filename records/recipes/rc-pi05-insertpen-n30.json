@@ -19,7 +19,7 @@
    "format": "lerobot dataset repo（train_config dataset.repo_id）",
    "sha256": null,
    "url": null,
-   "note": "训练划分 30 条完整示范 + 12 条留出（权重 README）；与 ds-t07-insert-pen-v1（63号机122条）同任务同指令，但具体 episode 子集未核实。"
+   "note": "训练划分 30 条完整示范 + 12 条留出（权重 README）；与 ds-t07-insert-pen-v1（63号机122条）同任务同指令；本转换版单独登记为 ds-pi05-insertpens-n30（具体 episode 子集仍未核实）。"
   }
  ],
  "selection": {
@@ -77,7 +77,8 @@
   "action_dim_padded": 32
  },
  "dataset_ids": [
-  "ds-t07-insert-pen-v1"
+  "ds-t07-insert-pen-v1",
+  "ds-pi05-insertpens-n30"
  ],
  "used_by": [],
  "notes": "数据子集关系未核实：ds-t07-insert-pen-v1 是 63 号机 122 条原始采集，本配方用的是其中哪 30 条、留出哪 12 条没有记录；引用该数据集仅表示同任务来源，最终以原始训练项目为准。",

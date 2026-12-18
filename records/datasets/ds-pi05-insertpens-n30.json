@@ -1,0 +1,69 @@
+{
+ "id": "ds-pi05-insertpens-n30",
+ "name": "插笔 arx_lift2s/insertpens（π0.5 n30 转换版，30训练/12留出）",
+ "batch_id": "pi05-insertpens-n30",
+ "batch_note": "π0.5 插笔训练用的 lerobot 数据集（train_config repo_id=arx_lift2s/insertpens）：30 条完整示范训练、12 条留出。原始训练项目本地保存；5090 与公开 HuggingFace 均未核实到副本（HF 查询 404）。",
+ "derived_from": "ds-t07-insert-pen-v1",
+ "variant": "lerobot-n30-train30-holdout12",
+ "task": "insert-pen",
+ "instructions": [
+  "Put the pen into the pen holder."
+ ],
+ "robot": "ARX LIFT2s",
+ "collection_plan_id": "cp-arx-collect-v2",
+ "collected": {
+  "by": null,
+  "date_start": null,
+  "date_end": null,
+  "date_basis": "未记录（原始训练项目本地数据，采集日期未随权重导出）",
+  "operators": null,
+  "command": null
+ },
+ "episodes": 42,
+ "frames": 0,
+ "fps": 30,
+ "episode_frames": {
+  "min": null,
+  "median": null,
+  "max": null
+ },
+ "format": "lerobot dataset repo（arx_lift2s/insertpens）",
+ "action_semantics": "state_relative（训练配置口径：臂相对当前 state、夹爪绝对；数据集本体动作定义以原始训练项目为准）",
+ "cameras": [
+  "head",
+  "left_wrist",
+  "right_wrist"
+ ],
+ "validation": {
+  "status": "unverified",
+  "by": null,
+  "video_full_decode": null,
+  "source_episodes_verified": null,
+  "source_episodes_unavailable": null,
+  "checked_at": "2026-12-18",
+  "note": "仅据 5090 权重导出目录的 train_config.json 与 README 核实划分口径（30 训练/12 留出）；数据集本体未核实到副本，帧数与具体 episode 下标未记录，frames=0 表示未知、不作统计。"
+ },
+ "success_labels": {
+  "success": 30,
+  "failed": null,
+  "basis": "训练划分 30 条完整示范（权重 README）；留出 12 条成败未记录"
+ },
+ "locations": [
+  {
+   "where": "local",
+   "kind": "converted",
+   "label": "原始训练项目本地（数据集 repo arx_lift2s/insertpens），5090 与公开 HuggingFace 未核实到副本",
+   "url": null,
+   "verified": false
+  }
+ ],
+ "used_by_recipes": [],
+ "notes": "与 ds-t07-insert-pen-v1（63 号机 122 条原始采集）同任务同指令，推测是从中取子集转换（30 训练 + 12 留出共 42 条），但具体 episode 子集未核实，derived_from 仅表示来源关系待确认。被配方 rc-pi05-insertpen-n30 与训练 tr-pi05-insertpen-n30 使用（used_by_recipes 由构建反推）。",
+ "episode_list": null,
+ "source": {
+  "kind": "manual",
+  "path": "5090 pi05_insertpens/weights/n30 train_config.json + README.md；HF arx_lift2s/insertpens 查询（404）",
+  "imported_at": "2026-12-18T13:20:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}
