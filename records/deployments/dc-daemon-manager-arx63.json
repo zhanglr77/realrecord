@@ -300,8 +300,8 @@
    },
    "differs": "基座=tr-robopretrain-v4-r-h500（v4 R500 预训练混合，500h 纯机器人数据谱系）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": null,
-   "status": "factory prepared 2026-12-19, load verified at switch"
+   "evidence": "manager requests=84 succeeded=84；daemon chunks=83 行、accepted_chunks=83；三路视频齐全（2026-12-19 00:30 轮，现场判定 success，ev-t07-n110-v4-r-h500-daemon-1219-0030）",
+   "status": "tested 2026-12-19"
   },
   {
    "name": "tau0-n110-v4-c-r0p5-manager",
