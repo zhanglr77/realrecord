@@ -13,7 +13,7 @@
   "by": null,
   "date_start": "2026-09-02",
   "date_end": "2026-09-02",
-  "date_basis": "清单的日期策略：retain approved dates; fallback file timestamps Asia/Shanghai; 0902_arx_pickplace and 0907_L_right_2 are metadata/file-d 批次目录前缀 MMDD 为采集日期（年份按清单完成日期 2026-09-08）。",
+  "date_basis": "清单的日期策略：retain approved dates; fallback file timestamps Asia/Shanghai; 0902_arx_pickplace and 0907_L_right_2 are metadata/file-d 本批日期为清单注明的 metadata/文件时间回退值（非目录名前缀直接推断），年份按清单完成日期 2026-09-08。",
   "operators": null,
   "command": null
  },
