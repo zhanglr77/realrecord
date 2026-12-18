@@ -72,7 +72,7 @@
   {
    "step": 10000,
    "path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_C_r0p5_39546/checkpoint-10000",
-   "sha256": null,
+   "sha256": "8ecca80638479258b13e117e3f98cc4a930c01e94ef8598df184c6daf12869c9",
    "hf_repo": null,
    "hf_revision": null,
    "kept": true
