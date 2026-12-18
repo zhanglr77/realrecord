@@ -1,0 +1,105 @@
+{
+ "id": "ev-t07-n110-v4-c-r0p5-daemon-1219-0037",
+ "type": "closed_loop",
+ "date": "2026-12-19",
+ "owner": "",
+ "run_id": "tr-t07-n110-v4-c-r0p5-39546",
+ "checkpoint": {
+  "step": 10000,
+  "sha256": "8ecca80638479258b13e117e3f98cc4a930c01e94ef8598df184c6daf12869c9"
+ },
+ "task": "insert-pen",
+ "instruction": "Put the pen into the pen holder.",
+ "protocol": {
+  "name": "closed-loop-v0",
+  "version": "draft"
+ },
+ "deployment": {
+  "robot": "arx63",
+  "driver": null,
+  "server": {
+   "host": "推理主机5090（manager）",
+   "port": 8000,
+   "protocol": "manager /predict（非v1）",
+   "started": "2026-12-19T00:37:39.669518+08:00",
+   "model_dir": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_C_r0p5_39546/checkpoint-10000"
+  },
+  "client": {
+   "name": "inference_client_dev daemon",
+   "git_hash": null,
+   "config_id": "dc-daemon-manager-arx63",
+   "config_variant": "tau0-n110-v4-c-r0p5-manager",
+   "config_sha256": "540a9e64be4a0965c699ad3cb9951c1b6dd1572b4947b670021089fc8d81e1d7",
+   "args": {
+    "plan": "rtc",
+    "control_hz": 30.0,
+    "inference_every": 20,
+    "ensemble_decay": 0.01,
+    "mode": "live",
+    "recording_video": true
+   },
+   "loop_hz": null
+  },
+  "extra": {
+   "note": "部署对应（严格）：基座预训练混合 tr-robopretrain-v4-c-r0p5（v4 C_r0p5，机器人+人类混合谱系，checkpoint-39546 基座）→ n110 微调（110训练/12留出，10000步）→ 本轮 checkpoint。部署方案 dc-daemon-manager-arx63 的变体 tau0-n110-v4-c-r0p5-manager；实验配置 insertpens-rtc.json（录像打开版）sha256 540a9e64…81e1d7。归属证据：manager requests=43 succeeded=43 = 本 run chunks 43 行。失败原因：保护层自动停机：wall clearance or singularity check failed（左臂深度前探时触发，末状态左臂 j2≈2.678、j3≈2.566、夹爪 -2.877；事件序列 start→finish，metadata.error=None）。非模型断连：manager 43 次请求全部成功，与 chunks=43 对账一致。成败按现场操作者判定标 fail。"
+  }
+ },
+ "prediction": {
+  "text": "",
+  "falsified_if": null,
+  "written_at": null,
+  "after_the_fact": true
+ },
+ "closed_loop": {
+  "trials": [
+   {
+    "n": 1,
+    "result": "fail",
+    "duration_s": 30.0,
+    "failure_mode": "wall clearance or singularity check failed",
+    "label_by": "Lerong Zhang",
+    "run_dir": "2026-12-19_00-37-39.669518_insertpens-rtc_17e9706d",
+    "videos": [
+     {
+      "camera": "head",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-n110-v4-c-r0p5-daemon-1219-0037/trial_1.head.mp4",
+      "sha256": "3546b3357b98768b07aff4b00f92479a67fc1c449f95fb8eaf5cd89865b4555d"
+     },
+     {
+      "camera": "left_wrist",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-n110-v4-c-r0p5-daemon-1219-0037/trial_1.left_wrist.mp4",
+      "sha256": "77fba1ce5b54637e6813c2aa5b8b700c6daea8ffa53142dc6159e8480d8c88fb"
+     },
+     {
+      "camera": "right_wrist",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-n110-v4-c-r0p5-daemon-1219-0037/trial_1.right_wrist.mp4",
+      "sha256": "d4ec26e9507bc2de82f3b5978364c0f284c1b1ae8b3b04d6cb78ecbdb88dd5b7"
+     }
+    ],
+    "curves": [
+     {
+      "kind": "joint_curves",
+      "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-v4-c-r0p5-39546/ev-t07-n110-v4-c-r0p5-daemon-1219-0037/trial_1.joints.png",
+      "sha256": "1c6aea7accf5fbf7fc6527b4b49c85aed4c74bfe4fedc781f3655e782ea34905"
+     }
+    ],
+    "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_C_r0p5_39546/checkpoint-10000）；chunks=43、actions=626；recording.video=true，三路视频齐全（三路各893帧）。基座链：tr-robopretrain-v4-c-r0p5（v4 C_r0p5 预训练混合，机器人+人类混合谱系，checkpoint-39546 基座）→ n110 微调（110训练/12留出，10000步）。失败原因：保护层自动停机：wall clearance or singularity check failed（左臂深度前探时触发，末状态左臂 j2≈2.678、j3≈2.566、夹爪 -2.877；事件序列 start→finish，metadata.error=None）。非模型断连：manager 43 次请求全部成功，与 chunks=43 对账一致。成败按现场操作者判定标 fail。本记录只有1次试验，不能当结论。"
+   }
+  ],
+  "min_trials_required": 3
+ },
+ "conclusion": "",
+ "tags": [
+  "tau0-t07-n110-c-r0p5",
+  "daemon-client",
+  "manager-predict",
+  "63-realrobot",
+  "2026-12-19"
+ ],
+ "source": {
+  "kind": "auto-import",
+  "path": "63号机 inference-client-data/runs/2026-12-19_00-37-39.669518_insertpens-rtc_17e9706d（metadata/chunks/actions/states/videos）",
+  "imported_at": "2026-12-19T00:50:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}

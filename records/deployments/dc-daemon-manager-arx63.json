@@ -319,8 +319,8 @@
    },
    "differs": "基座=tr-robopretrain-v4-c-r0p5（v4 C_r0p5 预训练混合，机器人+人类混合谱系，checkpoint-39546 基座）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": null,
-   "status": "factory prepared 2026-12-19, load verified at switch"
+   "evidence": "manager 累计 requests=221 succeeded=221；第一轮 chunks=43（保护层 wall/singularity 自动停机）、第二轮 chunks=177（现场判定失败后手动停止）；三路视频齐全。ev-t07-n110-v4-c-r0p5-daemon-1219-0037 / ev-t07-n110-v4-c-r0p5-daemon-1219-0039",
+   "status": "tested 2026-12-19 (2 runs, both fail)"
   },
   {
    "name": "tau0-n110-v4-j-h1000-manager",
