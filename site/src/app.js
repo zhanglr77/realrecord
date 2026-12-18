@@ -125,7 +125,11 @@ function route(){const x=location.hash.slice(1);
   if(x==='datasets')return {v:'datasets'};
   if(x==='plans')return {v:'plans'};
   if(x==='stacks')return {v:'stacks'};
+  if(x==='deploy')return {v:'deployments'};
+  if(x.startsWith('dc-'))return {v:'deployment',id:x};
   if(x==='groups')return {v:'groups'};
+  if(x==='cs')return {v:'cseries'};
+  if(x.startsWith('cs-'))return {v:'cseries1',id:x};
   if(x.startsWith('d-'))return {v:'dataset',id:'ds-'+x.slice(2)};
   if(x.startsWith('p-'))return {v:'plan',id:'cp-'+x.slice(2)};
   if(x.startsWith('s-'))return {v:'stack',id:'st-'+x.slice(2)};
@@ -137,15 +141,15 @@ function route(){const x=location.hash.slice(1);
   if(x.startsWith('e-'))return {v:'eval',id:'ev-'+x.slice(2)};
   if(x==='compare')return {v:'compare'};
   return {v:'intro'}}
-function hashFor(id){return id.startsWith('vt-')?'#v-'+id.slice(3):id.startsWith('tr-')?'#r-'+id.slice(3):id.startsWith('rc-')?'#c-'+id.slice(3):'#e-'+id.slice(3)}
+function hashFor(id){return id.startsWith('vt-')?'#v-'+id.slice(3):id.startsWith('tr-')?'#r-'+id.slice(3):id.startsWith('rc-')?'#c-'+id.slice(3):id.startsWith('dc-')?'#dc-'+id.slice(3):'#e-'+id.slice(3)}
 function renderTabs(cur){const t=$('#tabs');t.textContent='';
   const n=g=>DATA.runs.filter(r=>inGroup(r,g)).length;
   const c=a=>(a||[]).length;
   const L=[['intro','总览','#'],
     ['plans','① 采集方案（'+c(DATA.plans)+'）','#plans'],['datasets','② 数据集（'+c(DATA.datasets)+'）','#datasets'],['recipes','③ 数据配方（'+c(DATA.recipes)+'）','#recipes'],
-    ['pre','④ 预训练（'+n('pre')+'）','#pretrain'],['ft','⑤ 微调 / 后训练（'+n('ft')+'）','#train'],
-    ['real','⑥ 真机测试（'+realEvals().length+'）','#real'],['vendor','⑦ 厂商 API 测试（'+(DATA.vendor_tests||[]).filter(x=>x.status!=='planned').length+(((DATA.vendor_tests||[]).filter(x=>x.status==='planned').length)?' + 待测 '+(DATA.vendor_tests||[]).filter(x=>x.status==='planned').length:'')+'）','#vendor'],
-    ['stacks','训练栈（'+c(DATA.stacks)+'）','#stacks'],['groups','实验组（'+c(DATA.groups)+'）','#groups'],['all','全部训练','#all'],['compare','对比','#compare']];
+    ['pre','④ 预训练（'+n('pre')+'）','#pretrain'],['ft','⑤ 微调 / 后训练（'+n('ft')+'）','#train'],['deploy','⑥ 部署配置（'+c(DATA.deployments)+'）','#deploy'],
+    ['real','⑦ 真机测试（'+realEvals().length+'）','#real'],['vendor','⑧ 厂商 API 测试（'+(DATA.vendor_tests||[]).filter(x=>x.status!=='planned').length+(((DATA.vendor_tests||[]).filter(x=>x.status==='planned').length)?' + 待测 '+(DATA.vendor_tests||[]).filter(x=>x.status==='planned').length:'')+'）','#vendor'],
+    ['cseries','⑨ RSS 数据采集（'+c(DATA.series)+'）','#cs'],['stacks','训练栈（'+c(DATA.stacks)+'）','#stacks'],['groups','实验组（'+c(DATA.groups)+'）','#groups'],['all','全部训练','#all'],['compare','对比','#compare']];
   L.forEach(([k,l,hr])=>t.appendChild(h('a',{href:hr,text:l,'aria-current':cur===k?'page':null})))}
 
 /* ================= 总览：一行一次训练 ================= */
@@ -429,7 +433,7 @@ function rateText(s){
   if(!s.labeled)return h('span',{class:'warn num',text:s.n+' 次，成败未标注'});
   const pct=Math.round(s.rate*100);
   return h('span',{class:'num '+(s.enough?'':'warn'),text:s.success+'/'+s.labeled+' 成功（'+pct+'%）'+(s.enough?'':'，不足 '+3+' 次')})}
-function realFlt(){return window.__rf||(window.__rf={task:'',robot:'',q:''})}
+function realFlt(){return window.__rf||(window.__rf={task:'',robot:'',client:'',q:''})}
 function viewReal(){
   const v=h('div',{style:'display:flex;flex-direction:column;gap:14px'});
   const all=realEvals();
@@ -444,7 +448,8 @@ function viewReal(){
   const tasks=[...new Set(all.map(e=>e.task))],robots=[...new Set(all.map(e=>(e.deployment&&e.deployment.robot)||'').filter(Boolean))];
   const f=realFlt();
   const sel=(label,key,opts)=>{const s=h('select',{onchange:e=>{f[key]=e.target.value;renderRealTable()}},[h('option',{value:'',text:'全部'}),...opts.map(o=>h('option',{value:o,text:o}))]);s.value=f[key];return h('label',null,[label,s])};
-  v.appendChild(h('div',{class:'filters'},[h('label',null,['搜索',h('input',{type:'search',value:f.q,placeholder:'任务、训练名、检查点',oninput:e=>{f.q=e.target.value;renderRealTable()}})]),sel('任务','task',tasks),sel('机器人','robot',robots)]));
+  const csel=h('select',{onchange:e=>{f.client=e.target.value;renderRealTable()}},[h('option',{value:'',text:'全部客户端'}),...(DATA.deployments||[]).map(d=>h('option',{value:d.id,text:d.name})),h('option',{value:'__none__',text:'未关联部署配置'})]);csel.value=f.client||'';
+  v.appendChild(h('div',{class:'filters'},[h('label',null,['搜索',h('input',{type:'search',value:f.q,placeholder:'任务、训练名、检查点',oninput:e=>{f.q=e.target.value;renderRealTable()}})]),sel('任务','task',tasks),sel('机器人','robot',robots),h('label',null,['客户端',csel])]));
   v.appendChild(h('div',{id:'real-tbl',class:'scroll'}));
   v.appendChild(h('section',{class:'sec'},[h('h2',{text:'最近的试验视频（头部 / 左腕 / 右腕）'}),h('div',{id:'real-vids',style:'display:flex;flex-direction:column;gap:12px'})]));
   v.appendChild(unassignedBox());
@@ -461,18 +466,22 @@ function renderRealTable(){
     const r=RUNS[e.run_id];
     if(f.task&&e.task!==f.task)return false;
     if(f.robot&&((e.deployment&&e.deployment.robot)||'')!==f.robot)return false;
+    const cfg=(((e.deployment||{}).client)||{}).config_id||'';
+    if(f.client==='__none__'&&cfg)return false;
+    if(f.client&&f.client!=='__none__'&&cfg!==f.client)return false;
     if(q&&!((e.task+' '+(r?r.name:'')+' '+e.id+' '+(e.instruction||'')).toLowerCase().includes(q)))return false;
     return true}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   t.textContent='';
   if(!rows.length){t.appendChild(h('div',{class:'empty',text:'没有符合条件的真机评测。'}));}
   else{
     const tb=h('table',{class:'runs'});
-    tb.appendChild(h('thead',null,[h('tr',null,['日期','模型（训练）','checkpoint','任务','机器人','成功率','试验','视频',''].map(x=>h('th',{text:x})))]));
+    tb.appendChild(h('thead',null,[h('tr',null,['日期','模型（训练）','checkpoint','任务','机器人','客户端（部署配置）','成功率','试验','视频',''].map(x=>h('th',{text:x})))]));
     tb.appendChild(h('tbody',null,rows.map(e=>{
       const r=RUNS[e.run_id],s=trialStats(e);
       return h('tr',{class:'row'},[h('td',{class:'num',text:e.date||'—'}),
         h('td',{class:'name'},r?[h('a',{href:hashFor(r.id),text:r.name}),r._pending?h('span',{class:'cell-sub',text:'待登记'}):null,h('span',{class:'cell-sub',text:KIND[r.kind]||r.kind})]:[document.createTextNode(e.run_id)]),
         h('td',{class:'num',text:fmtNum(e.checkpoint&&e.checkpoint.step)}),h('td',{text:e.task}),h('td',{text:(e.deployment&&e.deployment.robot)||'—'}),
+        h('td',null,[deployCell(e)]),
         h('td',null,[rateText(s)]),
         h('td',{class:'num',text:s.n+' 次'+(s.unlabeled&&s.labeled?'（'+s.unlabeled+' 未标注）':'')}),
         h('td',null,[s.videos?h('span',{class:'num',text:s.videos+' 段'}):h('span',{class:'missing',text:'无'})]),
@@ -490,9 +499,18 @@ function videoTile(t,v,ev){
   if(!v)return h('figure',null,[h('div',{class:'vph',text:'还没有视频。把视频上传到 HF 数据集后，在记录里填 url。'}),h('figcaption',{text:'第 '+t.n+' 次 · '+RESULT[t.result]})]);
   const vid=h('video',{controls:true,preload:'none',playsinline:true,src:v.url,'aria-label':'第 '+t.n+' 次 '+v.camera});
   return h('figure',null,[vid,h('figcaption',null,['第 '+t.n+' 次 · '+v.camera+' · '+RESULT[t.result]+' · ',h('a',{href:v.url,target:'_blank',rel:'noreferrer',text:'打开原文件'})])])}
+function deployCell(e){
+  const c=(e.deployment||{}).client||{};
+  if(c.config_id&&DC[c.config_id])return h('span',null,[linkTo(c.config_id,DC[c.config_id].name),c.config_variant?h('span',{class:'cell-sub',text:c.config_variant}):null]);
+  if(c.config_id)return h('span',{class:'hash',text:c.config_id});
+  return h('span',null,[h('span',{class:'missing',text:'未关联'}),c.name?h('span',{class:'cell-sub',text:c.name}):null])}
 function deployTable(e){
   const d=e.deployment||{},c=d.client||{},s=d.server||{};
-  const rows=[['机器',d.robot||'—'],['驱动',d.driver||'—'],['服务端口',s.port==null?'—':String(s.port)],['服务协议',s.protocol||'—'],
+  const rows=[['机器',d.robot||'—'],['驱动',d.driver||'—'],
+    ['部署配置',c.config_id&&DC[c.config_id]?linkTo(c.config_id,DC[c.config_id].name):(c.config_id?h('span',{class:'hash',text:c.config_id}):missing('未关联部署配置记录'))],
+    ['部署变体',c.config_variant||'—'],
+    ['配置哈希',c.config_sha256?h('span',{class:'hash',text:c.config_sha256}):'—'],
+    ['服务端口',s.port==null?'—':String(s.port)],['服务协议',s.protocol||'—'],
     ['服务启动',s.started||missing('缺，无法排除端口换了别的模型')],['模型目录',s.model_dir?h('span',{class:'hash',text:s.model_dir}):'—'],
     ['客户端',(c.name||'—')+(c.git_hash?' @'+c.git_hash.slice(0,8):'')],['控制循环（实测）',c.loop_hz==null?'—':c.loop_hz+' Hz']];
   Object.entries(c.args||{}).forEach(([k,x])=>{if(x!=null)rows.push(['参数 '+k,String(x)])});
@@ -562,17 +580,21 @@ function renderCmp(){
 /* ================= 启动 ================= */
 function render(){
   const r=route(),main=$('#main');main.textContent='';
-  renderTabs(r.v==='intro'?'intro':(r.v==='vendor'||r.v==='vtest')?'vendor':r.v==='compare'?'compare':r.v==='real'?'real':(r.v==='datasets'||r.v==='dataset')?'datasets':(r.v==='plans'||r.v==='plan')?'plans':(r.v==='stacks'||r.v==='stack')?'stacks':(r.v==='groups'||r.v==='group')?'groups':(r.v==='recipes'||r.v==='recipe')?'recipes':(r.v==='run'&&RUNS[r.id])?(GROUP.pre.includes(RUNS[r.id].kind)?'pre':'ft'):(r.v==='home'&&r.group)?r.group:(r.v==='home'?'all':'intro'));
+  renderTabs(r.v==='intro'?'intro':(r.v==='cseries'||r.v==='cseries1')?'cseries':(r.v==='vendor'||r.v==='vtest')?'vendor':r.v==='compare'?'compare':r.v==='real'?'real':(r.v==='datasets'||r.v==='dataset')?'datasets':(r.v==='plans'||r.v==='plan')?'plans':(r.v==='stacks'||r.v==='stack')?'stacks':(r.v==='deployments'||r.v==='deployment')?'deploy':(r.v==='groups'||r.v==='group')?'groups':(r.v==='recipes'||r.v==='recipe')?'recipes':(r.v==='run'&&RUNS[r.id])?(GROUP.pre.includes(RUNS[r.id].kind)?'pre':'ft'):(r.v==='home'&&r.group)?r.group:(r.v==='home'?'all':'intro'));
   let view;
-  if(r.v==='intro')view=viewIntro();else if(r.v==='vendor')view=viewVendor();else if(r.v==='vtest')view=viewVtest(r.id);else if(r.v==='run')view=viewRun(r.id);else if(r.v==='eval')view=viewEval(r.id);else if(r.v==='compare')view=viewCompare();else if(r.v==='recipes')view=viewRecipes();else if(r.v==='real')view=viewReal();else if(r.v==='datasets')view=viewDatasets();else if(r.v==='dataset')view=viewDataset(r.id);else if(r.v==='plans')view=viewPlans();else if(r.v==='plan')view=viewPlan(r.id);else if(r.v==='stacks')view=viewStacks();else if(r.v==='stack')view=viewStack(r.id);else if(r.v==='groups')view=viewGroups();else if(r.v==='group')view=viewGroup(r.id);else if(r.v==='recipe')view=viewRecipe(r.id);else view=viewHome(r.group||'');
+  if(r.v==='intro')view=viewIntro();else if(r.v==='cseries')view=viewCSeries();else if(r.v==='cseries1')view=viewCSeries1(r.id);else if(r.v==='vendor')view=viewVendor();else if(r.v==='vtest')view=viewVtest(r.id);else if(r.v==='run')view=viewRun(r.id);else if(r.v==='eval')view=viewEval(r.id);else if(r.v==='compare')view=viewCompare();else if(r.v==='recipes')view=viewRecipes();else if(r.v==='real')view=viewReal();else if(r.v==='datasets')view=viewDatasets();else if(r.v==='dataset')view=viewDataset(r.id);else if(r.v==='plans')view=viewPlans();else if(r.v==='plan')view=viewPlan(r.id);else if(r.v==='deployments')view=viewDeployments();else if(r.v==='deployment')view=viewDeployment(r.id);else if(r.v==='stacks')view=viewStacks();else if(r.v==='stack')view=viewStack(r.id);else if(r.v==='groups')view=viewGroups();else if(r.v==='group')view=viewGroup(r.id);else if(r.v==='recipe')view=viewRecipe(r.id);else view=viewHome(r.group||'');
   main.appendChild(adminBar());
   main.appendChild(view);
   if(r.v==='home')renderTable();if(r.v==='compare')renderCmp();
   window.scrollTo(0,0)}
 /* ================= 数据集 / 采集方案 / 训练栈 / 实验组 ================= */
-const DS={},CP={},ST={},XG={};
-(DATA.datasets||[]).forEach(x=>DS[x.id]=x);(DATA.plans||[]).forEach(x=>CP[x.id]=x);(DATA.stacks||[]).forEach(x=>ST[x.id]=x);(DATA.groups||[]).forEach(x=>XG[x.id]=x);
-function hashAny(id){const m={'ds-':'#d-','cp-':'#p-','st-':'#s-','xg-':'#x-','rc-':'#c-','tr-':'#r-','ev-':'#e-'};for(const k in m)if(id.startsWith(k))return m[k]+id.slice(3);return '#'}
+const DS={},CP={},ST={},XG={},DC={};
+/* ⑨ 采集系列用的常量必须在启动 render() 之前定义，否则直接打开 #cs 链接会白屏 */
+const CSTATUS={planned:'计划中',collecting:'采集中',done:'已完成',paused:'暂停'};
+const SPLITN={train:'训练',val:'验证',test:'测试'};
+const QLAB={Q1:'Q1 共享',Q2:'Q2 人手主导',Q3:'Q3 robot 主导',Q4:'Q4 未见'};
+(DATA.datasets||[]).forEach(x=>DS[x.id]=x);(DATA.plans||[]).forEach(x=>CP[x.id]=x);(DATA.stacks||[]).forEach(x=>ST[x.id]=x);(DATA.deployments||[]).forEach(x=>DC[x.id]=x);(DATA.groups||[]).forEach(x=>XG[x.id]=x);
+function hashAny(id){const m={'cs-':'#cs-','ds-':'#d-','cp-':'#p-','st-':'#s-','dc-':'#dc-','xg-':'#x-','rc-':'#c-','tr-':'#r-','ev-':'#e-'};for(const k in m)if(id.startsWith(k))return k==='cs-'?'#'+id:m[k]+id.slice(3);return '#'}
 function linkTo(id,label){return h('a',{href:hashAny(id),text:label||id})}
 function sec(title,kids,id){return h('section',{class:'sec',id:id||null},[h('h2',{text:title}),...kids])}
 function crumb(href,text){return h('div',{class:'crumb'},[h('a',{href,text:'← '+text})])}
@@ -719,6 +741,97 @@ function viewStack(id){
     h('tbody',null,s.known_issues.map(x=>h('tr',null,[h('td',{text:x.what}),h('td',{text:x.fix||'没有记录'}),h('td',{text:x.seen_in||'—'})])))])]):h('div',{class:'empty',text:'没有记录。'})]));
   v.appendChild(sec('用了这个训练栈的训练',[h('div',{class:'panel'},[(s.used_by_runs||[]).length?listOf(s.used_by_runs,i=>RUNS[i]?linkTo(i,RUNS[i].name):document.createTextNode(i)):h('p',{class:'sub',text:'还没有训练关联这个训练栈。'})])]));
   if(s.notes)v.appendChild(sec('备注',[h('div',{class:'panel'},[h('p',{text:s.notes})])]));
+  return v}
+
+/* ---- 部署配置 ---- */
+const DCKIND={unified:'统一客户端',native:'原生客户端',other:'其他'};
+const DCSCOPE={default:'默认值',profile:'profile',cli:'命令行',yaml:'execution.yaml',robot_config:'机器人配置'};
+function dcParams(x){return Object.entries(x.parameters||{}).map(([k,v])=>k+'='+(v==null?'—':v)).join('；')||'—'}
+function viewDeployments(){
+  const v=h('div',{style:'display:flex;flex-direction:column;gap:14px'});
+  v.appendChild(h('div',null,[h('h2',{text:'部署配置'}),
+    h('p',{style:'font-size:15px;max-width:860px;margin:6px 0 0',text:'RealRecord 是把我们在项目过程中的探索和实验群流程，结构化、数字化、统一记录下来的系统，方便随时查阅。仅作为项目进行过程中内部查阅参考。'}),
+    h('p',{class:'sub',style:'max-width:860px',text:'记录真机推理时机器人侧客户端的完整配置：入口、代码版本与文件哈希、协议、控制循环、安全层、夹爪策略、参数与变体。同一个 checkpoint 换了客户端或任一参数，就是另一个系统；每条真机评测都通过 deployment.client.config_id 关联到这里，并注明当次变体（统一客户端的 profile 名，或原生客户端的 execution.yaml 变体名）。训练怎么复现看“训练栈”，真机怎么跑看这一页。'})]));
+  const ds=DATA.deployments||[];
+  if(!ds.length){v.appendChild(h('div',{class:'empty',text:'还没有部署配置记录。'}));return v}
+  const dims=[];
+  ds.forEach(d=>Object.keys(d.comparison_dimensions||{}).forEach(k=>{if(!dims.includes(k))dims.push(k)}));
+  if(dims.length&&ds.length>1){
+    const t=h('table',{class:'t',style:'min-width:720px'});t.appendChild(h('thead',null,[h('tr',null,[h('th',{text:'对比维度'}),...ds.map(d=>h('th',{text:d.name}))])]));
+    const rows=dims.map(k=>h('tr',null,[h('td',{class:'k',text:k}),...ds.map(d=>h('td',{text:(d.comparison_dimensions||{})[k]||'—'}))]));
+    t.appendChild(h('tbody',null,rows));
+    v.appendChild(sec('两个客户端横向对比',[h('div',{class:'panel scroll'},[t]),
+      h('p',{class:'sub',style:'margin-top:8px',text:'底层守卫代码有重叠（墙、电流保护），但入口、模型绑定、循环节奏、夹爪门控、速度缩放和确认方式完全不同；比较真机成功率时，客户端本身就是要写明的变量。'})]));
+  }
+  const t=h('table',{class:'runs'});t.appendChild(h('thead',null,[h('tr',null,['部署配置','类型','机器人','代码版本','配置变体','已知问题','关联评测'].map(x=>h('th',{text:x})))]));
+  t.appendChild(h('tbody',null,ds.map(d=>{const ci=d.code_identity||{};return h('tr',{class:'row'},[h('td',{class:'name'},[linkTo(d.id,d.name),pendTag(d)?h('span',{style:'margin-left:6px'},[pendTag(d)]):null,h('span',{class:'cell-sub',text:d.id+(d.status?' · '+d.status:'')})]),h('td',{text:DCKIND[d.kind]||d.kind||'—'}),
+    h('td',{text:d.robot||'—'}),h('td',null,[ci.git_hash?h('span',{class:'hash',text:ci.git_hash.slice(0,10)}):'—',ci.git_dirty?' ':null,ci.git_dirty?h('span',{class:'warn',text:'工作区有未提交改动'}):null]),
+    h('td',{class:'num',text:(d.variants||[]).length+' 个'}),h('td',{class:'num',text:(d.known_issues||[]).length+' 条'}),h('td',{class:'num',text:(d.used_by_evals||[]).length+' 次'})])})));
+  v.appendChild(h('div',{class:'scroll'},[t]));
+  v.appendChild(h('div',{class:'panel'},[h('h3',{text:'关联规则'}),
+    h('ul',{style:'margin:6px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px'},[
+      h('li',{text:'新的真机评测导入时必须填 deployment.client.config_id（dc-*），并写 config_variant（统一客户端 profile 名 / 原生客户端 yaml 变体名）和 config_sha256（当次配置文件哈希）。'}),
+      h('li',{text:'历史上无法确认当次客户端版本时 config_id 留空，页面标“未关联”，不回填假版本——2026-11-17 四条评测就是这种情况，原因写在统一客户端记录的已知问题里。'}),
+      h('li',{text:'原生客户端轨迹不记录 execution.yaml 哈希，变体归属只能按文件时间与轨迹内监控值推断；导入器从现在起要求在草稿里补 config_sha256。'})])]));
+  return v}
+function viewDeployment(id){
+  const d=DC[id];if(!d)return viewMissing('找不到部署配置 '+id);
+  const v=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
+  v.appendChild(crumb('#deploy','全部部署配置'));
+  v.appendChild(h('div',null,[h('h2',{text:d.name,style:'font-size:20px'}),h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center'},[pendTag(d),h('span',{class:'pill',text:DCKIND[d.kind]||d.kind||'部署配置'}),h('span',{class:'sub num',text:d.id}),delBtn(d.id,'删除这个部署配置')]),
+    d.summary?h('p',{class:'sub',style:'max-width:900px',text:d.summary}):null]));
+  const ci=d.code_identity||{},e=d.entrypoints||{},pr=d.protocol||{},lp=d.loop||{},gp=d.gripper_policy||{};
+  const dims=Object.entries(d.comparison_dimensions||{});
+  if(dims.length)v.appendChild(sec('一句话对比要点',[h('div',{class:'panel'},[kvTable(dims)])]));
+  v.appendChild(sec('概览',[h('div',{class:'two'},[
+    h('div',{class:'panel'},[kvTable([['类型',DCKIND[d.kind]||d.kind||'—'],['状态',d.status||'—'],['机器人',d.robot||'—'],['核对日期',d.captured_at||'—']])]),
+    h('div',{class:'panel'},[kvTable([['代码仓库',ci.repo_label||'—'],['分支',ci.branch||'—'],['提交',ci.git_hash?h('span',{class:'hash',text:ci.git_hash}):'未记录'],['工作区',ci.git_dirty==null?'未记录':ci.git_dirty?'核对时有未提交改动':'干净'],['说明',ci.note||'—']])])])]));
+  if(e.command||e.dry_run||e.gate)v.appendChild(sec('入口与执行流程',[h('div',{class:'panel'},[kvTable([
+    ['怎么启动',e.command?h('span',{class:'hash',text:e.command}):'未记录'],['不发布怎么跑',e.dry_run?h('span',{class:'hash',text:e.dry_run}):'未记录'],['发布前确认',e.gate||'—'],['说明',e.note||'—']])]),
+    (d.workflow_steps||[]).length?h('ol',{style:'margin:10px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:5px'},d.workflow_steps.map(s=>h('li',{text:s}))):null]));
+  v.appendChild(sec('协议与控制循环',[h('div',{class:'two'},[
+    h('div',{class:'panel'},[h('h3',{text:'协议'}),kvTable([['线协议',pr.wire||'—'],['action 含义',pr.action_semantics||'—'],['horizon',pr.horizon==null?'—':pr.horizon],['action 维度',pr.action_dim==null?'—':pr.action_dim],['相对动作',pr.relative_handling||'—'],['服务端核对',pr.server_binding||'—']])]),
+    h('div',{class:'panel'},[h('h3',{text:'控制循环'}),kvTable([['目标频率',lp.nominal_hz==null?'未设目标（实测写在评测里）':lp.nominal_hz+' Hz'],['重规划',lp.replan_default==null?'—':lp.replan_default+' 步'],['混合',lp.blend_default==null?'无 blend':lp.blend_default+' 步'],['混合形状',lp.blend_shape||'—'],['时间缩放默认',lp.time_scale_default==null?'—':lp.time_scale_default],['请求线程',lp.request_thread==null?'未记录':lp.request_thread?'后台线程请求下一 chunk':'同步请求'],['说明',lp.note||'—']])])])]));
+  if(gp.control||gp.clamp||gp.contact_stop)v.appendChild(sec('夹爪策略',[h('div',{class:'panel'},[kvTable([['控制方式',gp.control||'—'],['钳制',gp.clamp||'—'],['限速',gp.rate||'—'],['审核区间',gp.reviewed_bounds||'—'],['接触/电流停',gp.contact_stop||'—'],['说明',gp.note||'—']])])]));
+  const dcTable=(heads,rows)=>{
+    const headRow=h('tr',null);
+    heads.forEach(x=>headRow.appendChild(h('th',{text:x})));
+    const tb=h('tbody',null);
+    rows.forEach(r=>tb.appendChild(r));
+    return h('table',{class:'t',style:'min-width:640px'},[h('thead',null,[headRow]),tb]);
+  };
+  if((d.safety_layers||[]).length){
+    const t=dcTable(['层','机制','触发后'],d.safety_layers.map(x=>h('tr',null,[h('td',{class:'k',text:x.name}),h('td',{text:x.mechanism||'—'}),h('td',{text:x.failure_behavior||'—'})])));
+    v.appendChild(sec('安全层',[h('div',{class:'panel scroll'},[t])]));
+  }
+  if((d.parameters||[]).length){
+    const t=dcTable(['参数','值','单位','作用域','说明'],d.parameters.map(x=>h('tr',null,[h('td',{class:'k',text:x.key}),h('td',{class:'n',text:x.value}),h('td',{text:x.unit||'—'}),h('td',{text:DCSCOPE[x.scope]||x.scope||'—'}),h('td',{text:x.note||'—'})])));
+    v.appendChild(sec('参数',[h('div',{class:'panel scroll'},[t])]));
+  }
+  if((d.variants||[]).length){
+    const rows=d.variants.map(x=>h('tr',null,[
+      h('td',{class:'k'},[h('span',{text:x.name}),x.status?h('span',{class:'cell-sub',text:' · '+x.status}):null]),
+      h('td',{text:x.applies_when||'—'}),
+      h('td',null,[x.model_id||'—',x.checkpoint_sha256?h('div',{class:'hash',text:x.checkpoint_sha256.slice(0,12)+'…',title:x.checkpoint_sha256}):null]),
+      h('td',{text:x.server_label||'—'}),
+      h('td',null,[x.protocol?h('span',{class:'pill',text:x.protocol}):null,h('div',{class:'n',text:dcParams(x)})]),
+      h('td',{text:x.differs||'—'}),
+      h('td',{text:x.evidence||'—'})]));
+    const t=dcTable(['变体','适用场景','模型 id','服务（脱敏）','协议 / 参数','差别','证据与状态'],rows);
+    v.appendChild(sec('配置变体',[h('div',{class:'panel scroll'},[t])]));
+  }
+  if((d.files||[]).length){
+    const t=dcTable(['文件','作用','sha256'],d.files.map(x=>h('tr',null,[h('td',{class:'hash',text:x.name}),h('td',{text:x.role||'—'}),h('td',null,[x.sha256?h('span',{class:'hash',text:x.sha256}):'—'])])));;
+    v.appendChild(sec('关键文件与哈希',[h('div',{class:'panel scroll'},[t])]));
+  }
+  {
+    const content=h('div',{class:'panel scroll'});
+    if((d.known_issues||[]).length)content.appendChild(dcTable(['问题','怎么处理','出现在'],d.known_issues.map(x=>h('tr',null,[h('td',{text:x.what}),h('td',{text:x.fix||'没有记录'}),h('td',{text:x.seen_in||'—'})]))));
+    else content.appendChild(h('div',{class:'empty',text:'没有记录。'}));
+    v.appendChild(sec('已知问题',[content]));
+  }
+  v.appendChild(sec('关联的真机评测',[h('div',{class:'panel'},[(d.used_by_evals||[]).length?listOf(d.used_by_evals,i=>EVALS[i]?linkTo(i,EVALS[i].task+' · '+EVALS[i].id):document.createTextNode(i)):h('p',{class:'sub',text:'还没有正式评测关联这个部署配置。新评测导入时在 deployment.client.config_id 里填本条 id，并写 config_variant 与 config_sha256。'})])]));
+  if(d.notes)v.appendChild(sec('备注 / 使用说明',[h('div',{class:'panel'},[h('p',{text:d.notes})])]));
   return v}
 
 /* ---- 实验组 ---- */
@@ -890,16 +1003,21 @@ function viewIntro(){
     stage('③','数据配方','#recipes',c(DATA.recipes),'个','训练到底用了什么：用哪些集、怎么筛、怎么截、怎么划分训练和验证、输入输出怎么定义。','筛选、截取、划分、锚点数、归一化'),
     stage('④','预训练','#pretrain',runsPre.length,'次','大规模混合数据上的预训练，以及随机初始化的从头训。','超参、loss 曲线、数据配比、实验组'),
     stage('⑤','微调 / 后训练','#train',runsFt.length,'次','从预训练基座出发，在目标任务数据上训练，或再加额外目标（如 RTC）。','超参、loss 曲线、checkpoint 哈希、训练栈'),
-    stage('⑥','真机测试','#real',real.length,'次评测','我们自己的模型在真机上跑：成功率和三路相机视频，成败由人看视频标注。',trials+' 次试验，其中 '+labeled+' 次已标注'),
-    stage('⑦','厂商 API 测试','#vendor',vtDone,'组已测','把各厂商的模型 API 接到同一台真机上，同一批任务和指令，比成功率，附三路视频。',(vtPlanned?vtPlanned+' 家待测，':'')+vtTrials+' 次试验')])]));
+    stage('⑥','部署配置','#deploy',c(DATA.deployments),'套','真机推理时机器人侧客户端的完整配置：统一客户端与 τ₀ 原生客户端逐维度对比，含入口、安全层、夹爪策略、参数与变体。','代码哈希、协议、控制循环、参数、变体、已知问题'),
+    stage('⑦','真机测试','#real',real.length,'次评测','我们自己的模型在真机上跑：成功率和三路相机视频，成败由人看视频标注。',trials+' 次试验，其中 '+labeled+' 次已标注'),
+    stage('⑧','厂商 API 测试','#vendor',vtDone,'组已测','把各厂商的模型 API 接到同一台真机上，同一批任务和指令，比成功率，附三路视频。',(vtPlanned?vtPlanned+' 家待测，':'')+vtTrials+' 次试验')])]));
+  (DATA.series||[]).forEach(x=>{const P=csProgress(x);v.appendChild(h('section',null,[h('h3',{text:'独立系列',style:'margin:0 0 8px'}),h('a',{class:'stage',href:'#'+x.id,style:'max-width:520px'},[h('div',{class:'sno',text:'⑨'}),h('div',{class:'stt',text:x.name}),
+    h('div',{class:'scnt'},[h('b',{text:P.scanned?fmtNum(P.kept):'未扫描'}),h('span',{text:P.scanned?' / '+fmtNum(P.target)+' 条已采':' · 目标 '+fmtNum(P.target)+' 条'})]),
+    h('p',{class:'sdesc',text:'和 ① 采集方案、② 数据集分开记：有任务清单、配额和进度台账的一次采集。'})])]))});
   v.appendChild(h('section',null,[h('h3',{text:'几条规则',style:'margin:0 0 8px'}),h('div',{class:'panel'},[h('ul',{style:'margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px'},[
     h('li',{text:'缺的字段在页面上标出来，不留空白，也不用 0 或“无”代替没读到的值。'}),
     h('li',{text:'真机成败只能由看视频的人标注，导入器和程序一律写“未标注”；成功率只统计已标注的试验。'}),
+    h('li',{text:'真机评测必须关联部署配置（dc-*）：同一 checkpoint 换客户端或换任一参数就是另一个系统，统一客户端与原生 τ₀ 客户端的完整配置对比见“部署配置”页。'}),
     h('li',{text:'记录由导入器从训练目录、日志、TensorBoard、真机运行目录读出，读不到的写空，类型（微调、后训练、预训练）由人确认。'}),
     h('li',{text:'数据本体和权重不进仓库，只记统计、校验结果、哈希和位置；公开页不显示服务器路径和同学姓名。'}),
     h('li',{text:'每条记录都带来源（读自哪里、什么时候、哪个版本的工具），校验器会拦下引用不存在的记录、超出范围的数值和内部路径。'})])])]));
   v.appendChild(h('section',null,[h('h3',{text:'其它',style:'margin:0 0 8px'}),h('div',{class:'panel'},[h('p',{class:'sub',style:'margin:0'},[
-    '训练栈（怎么复现一次训练）和实验组（共用基础配置的 ablation）是贯穿各段的辅助记录；',h('a',{href:'#all',text:'全部训练'}),'列出所有训练，',h('a',{href:'#compare',text:'对比'}),'沿链逐环比较两次训练。'])])]));
+    '训练栈（怎么复现一次训练）、实验组（共用基础配置的 ablation）和',h('a',{href:'#deploy',text:'部署配置'}),'（统一/原生客户端的完整配置对比）是贯穿各段的辅助记录；',h('a',{href:'#all',text:'全部训练'}),'列出所有训练，',h('a',{href:'#compare',text:'对比'}),'沿链逐环比较两次训练。'])])]));
   return v}
 
 /* ================= 三路视频：真机测试与厂商测试共用 ================= */
@@ -922,7 +1040,7 @@ function trialCard(t,evLabel){
     t.note?h('p',{class:'sub',style:'margin:6px 0 0',text:t.note}):null])}
 
 const VSTAT_TXT={planned:'待测',testing:'测试中',done:'已测完'};
-/* ================= ⑦ 厂商 API 测试 ================= */
+/* ================= ⑧ 厂商 API 测试 ================= */
 function vtStats(x){
   const c={success:0,fail:0,partial:0,invalid:0,unlabeled:0};x.trials.forEach(t=>c[t.result]++);
   const labeled=x.trials.length-c.unlabeled;
@@ -1005,4 +1123,71 @@ function vtPlanned(v,x){
     ['语言指令',x.instruction?h('span',{class:'mono',text:x.instruction}):missing('未定，要写发给 API 的原文')],['成功的判定标准',(x.protocol&&x.protocol.success_criterion)||missing('未定，标注前要先写')],
     ['每次试验的视频','头部、左腕、右腕三路，缺哪路都要标出来'],['成败','测完后由看视频的人标注']])])]));
   if(x.notes)v.appendChild(h('section',{class:'sec'},[h('h2',{text:'备注'}),h('div',{class:'panel'},[h('p',{text:x.notes})])]));
+  return v}
+
+/* ================= ⑨ RSS 数据采集（独立系列，不和 ①② 混用） ================= */
+function csLast(x){const a=x.snapshots||[];return a.length?a[a.length-1]:null}
+function csTaskStat(x,tid){
+  const sn=csLast(x),t=sn&&sn.tasks[tid],tg=x.targets,full=tg.train+tg.val+tg.test;
+  const per={train:0,val:0,test:0},cap={train:0,val:0,test:0};
+  x.session_plan.forEach(p=>{cap[p.split]+=p.episodes});
+  if(!t)return {scanned:!!sn,has:false,full,kept:0,disc:0,hours:0,per,cap,unmarked:0,orphan:0,warmup:0,over:0,t:null};
+  let kept=0,disc=0,hours=0,over=0;
+  Object.entries(t.sessions).forEach(([sk,sv])=>{const pl=x.session_plan.find(p=>p.session===sk);
+    const c=pl?Math.min(sv.kept,pl.episodes):0;kept+=c;over+=pl?Math.max(0,sv.kept-pl.episodes):sv.kept;disc+=sv.discarded;hours+=sv.hours_kept;if(pl)per[pl.split]+=c});
+  return {scanned:true,has:true,full,kept,disc,hours,per,cap,unmarked:t.unmarked||0,orphan:t.orphan_json||0,warmup:t.warmup||0,over,t}}
+function csProgress(x){const tg=x.targets,full=tg.train+tg.val+tg.test;let kept=0,sc=!!csLast(x);x.tasks.forEach(t=>{kept+=csTaskStat(x,t.id).kept});return {scanned:sc,kept,target:full*x.tasks.length}}
+function csBar(kept,total,cls){return h('div',{class:'funnel'},[h('div',{class:'bar',style:'grid-template-columns:1fr minmax(96px,auto)'},[h('div',{class:'track',role:'img','aria-label':kept+' / '+total},[h('div',{class:cls||'fill',style:'width:'+(total?Math.max(kept?0.8:0,100*kept/total):0)+'%'})]),h('span',{class:'num',text:fmtNum(kept)+' / '+fmtNum(total),style:'text-align:right;white-space:nowrap'})])])}
+function viewCSeries(){
+  const v=h('div',{style:'display:flex;flex-direction:column;gap:14px'});
+  v.appendChild(h('div',null,[h('h2',{text:'RSS 数据采集'}),h('p',{class:'sub',text:'为 RSS 论文做的 ARX 真机示范采集。这是一个独立系列，和 ① 采集方案、② 数据集分开记：这里有任务清单、每个任务的配额和进度台账；数据采完、校验后，再登记成 ② 里的数据集。'})]));
+  const xs=DATA.series||[];if(!xs.length){v.appendChild(h('div',{class:'empty',text:'还没有采集系列。'}));return v}
+  xs.forEach(x=>{const P=csProgress(x),sn=csLast(x);
+    v.appendChild(h('div',{class:'panel'},[h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline'},[h('a',{href:'#'+x.id,text:x.name,style:'font-weight:500'}),pendTag(x),h('span',{class:'pill',text:CSTATUS[x.status]}),h('span',{class:'sub num',text:x.id})]),
+      h('p',{class:'sub',text:x.project+' · '+x.window.start+' 至 '+x.window.end+' · 规格 '+x.spec.version+(x.spec.status==='draft'?'（草案）':'')}),
+      sn?csBar(P.kept,P.target):h('div',{class:'missing',text:'未扫描 · 目标 '+fmtNum(P.target)+' 条'}),h('p',{class:'sub',style:'margin-top:6px',text:sn?'最近一次扫描 '+sn.as_of.slice(0,16).replace('T',' ')+'（'+sn.root_label+'）':'还没有扫描过，进度未知；上面的 0 不代表没采，只代表没统计。'})]))});
+  return v}
+function viewCSeries1(id){
+  const x=(DATA.series||[]).find(y=>y.id===id);if(!x)return viewMissing('找不到采集系列 '+id);
+  const v=h('div',{style:'display:flex;flex-direction:column;gap:16px'}),sn=csLast(x),tg=x.targets,full=tg.train+tg.val+tg.test,P=csProgress(x);
+  v.appendChild(crumb('#cs','全部采集系列'));
+  v.appendChild(h('div',null,[h('h2',{text:x.name,style:'font-size:20px'}),h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center'},[pendTag(x),h('span',{class:'pill',text:CSTATUS[x.status]}),h('span',{class:'sub num',text:x.id}),delBtn(x.id,'删除这个系列')]),h('p',{class:'sub',text:x.project+' · '+x.robot})]));
+  if(x.spec.status==='draft')v.appendChild(h('div',{class:'banner'},[h('b',{text:'规格是草案： '}),'任务规格 '+x.spec.version+'（'+(x.spec.drafted||'')+' 起草）。'+(x.spec.note||'')]));
+  if(!sn)v.appendChild(h('div',{class:'banner'},[h('b',{text:'还没有扫描过： '}),'下面的进度全部是“未知”，不是 0。用 tools/scan_collection.py 扫描采集目录后才有数。']));
+  else{const er=sn.issues.filter(i=>i.level==='error'),wr=sn.issues.filter(i=>i.level==='warn');
+    if(sn.issues.length)v.appendChild(h('div',{class:'banner',style:er.length?'border-color:var(--bad)':null},[h('b',{text:'扫描发现的问题（'+er.length+' 个错误，'+wr.length+' 个提示）： '}),...sn.issues.map(i=>h('div',{text:'· '+(i.task?i.task+' ':'')+'['+(i.level==='error'?'错误':'提示')+'] '+i.text}))]))}
+  v.appendChild(sec('总进度',[h('div',{class:'panel'},[sn?csBar(P.kept,P.target):h('div',{class:'missing',text:'未扫描 · 目标 '+fmtNum(P.target)+' 条'}),
+    h('p',{class:'sub',style:'margin-top:6px',text:sn?'截至 '+sn.as_of.slice(0,16).replace('T',' ')+' · '+sn.root_label+' · 工具 '+sn.tool:'未扫描'}),
+    kvTable([['每任务目标',full+' 条 = 训练 '+tg.train+' + 验证 '+tg.val+' + 测试 '+tg.test],['任务数',x.tasks.length+' 个，共 '+fmtNum(full*x.tasks.length)+' 条'],['采集时段',x.window.start+' 至 '+x.window.end],['说明',x.window.note||'—']])])]));
+  // 任务进度表
+  const rows=x.tasks.map(t=>{const S=csTaskStat(x,t.id);
+    const bar=S.scanned?csBar(S.kept,S.full,S.kept>=S.full?'fill':'fill'):h('span',{class:'missing',text:'未扫描'});
+    const sp=k=>S.scanned?S.per[k]+' / '+S.cap[k]:'—';
+    return h('tr',{class:'row'},[h('td',{class:'num',text:t.id}),h('td',{class:'name'},[h('b',{text:t.name}),h('div',{class:'cell-sub sub',text:t.cells.map(c=>c.cell).join('；')})]),h('td',{text:QLAB[t.quadrant]}),h('td',{text:'工位 '+t.station}),
+      h('td',{style:'min-width:200px'},[bar]),h('td',{class:'num',style:'white-space:nowrap',text:sp('train')}),h('td',{class:'num',style:'white-space:nowrap',text:sp('val')}),h('td',{class:'num',style:'white-space:nowrap',text:sp('test')}),
+      h('td',{class:'num',text:S.scanned?String(S.disc):'—'}),h('td',{class:'num '+(S.unmarked||S.orphan?'bad':''),text:S.scanned?(S.unmarked+S.orphan)+(S.unmarked||S.orphan?'（'+S.unmarked+' 未标记 / '+S.orphan+' 缺文件）':''):'—'}),
+      h('td',{class:'num',text:S.scanned&&S.has?S.hours.toFixed(2):'—'}),h('td',{class:'num',text:fmtNum(S.full-S.kept)})])});
+  const t=h('table',{class:'runs',style:'min-width:1100px'});t.appendChild(h('thead',null,[h('tr',null,['#','任务','象限','工位','已采 / 目标','训练','验证','测试','弃用','待核对','已采小时','还差'].map(y=>h('th',{text:y})))]));t.appendChild(h('tbody',null,rows));
+  v.appendChild(sec('每个任务采了多少',[h('div',{class:'scroll'},[t]),h('p',{class:'sub',text:'“已采”只数 kept 为真、有数据文件、且在计划 session 配额内的条数；弃用、练习、未标记、缺文件都不计入。“待核对”是未标记或缺数据文件的条数，需要人看。'})]));
+  // 工位
+  v.appendChild(sec('三个工位',[h('div',{class:'panel scroll'},[h('table',{class:'t'},[h('thead',null,[h('tr',null,['工位','任务','已采 / 目标','产能说明'].map(y=>h('th',{text:y})))]),
+    h('tbody',null,x.stations.map(st=>{let k=0,tt=0;st.tasks.forEach(id=>{k+=csTaskStat(x,id).kept;tt+=full});
+      return h('tr',null,[h('td',{text:st.id+' '+st.name}),h('td',{text:st.tasks.map(id=>{const q=x.tasks.find(z=>z.id===id);return id+' '+(q?q.name:'')}).join('、')}),h('td',null,[sn?csBar(k,tt):h('span',{class:'missing',text:'未扫描'})]),h('td',{text:st.capacity_note||'—'})])}))])])]));
+  // 每个任务的 session 明细
+  v.appendChild(sec('session 明细',[h('p',{class:'sub',text:'每个任务 10 个 session，顺序和 split 在采集前冻结：s04 验证、s07 测试，其余训练；奇数 session 示范员 A，偶数 B。'}),
+    ...x.tasks.map(tk=>{const S=csTaskStat(x,tk.id),T=S.t;
+      return h('details',{class:'panel'},[h('summary',{style:'cursor:pointer'},[h('b',{text:tk.id+' '+tk.name}),h('span',{class:'sub',text:'  '+(S.scanned?S.kept+' / '+S.full+' 条':'未扫描')})]),
+        h('div',{class:'scroll',style:'margin-top:8px'},[h('table',{class:'t'},[h('thead',null,[h('tr',null,['session','split','示范员','已采 / 计划','弃用','小时','首条 UTC','末条 UTC'].map(y=>h('th',{text:y})))]),
+          h('tbody',null,x.session_plan.map(p=>{const s=T&&T.sessions[p.session];
+            return h('tr',null,[h('td',{class:'num',text:p.session}),h('td',{text:SPLITN[p.split]}),h('td',{text:p.operator_role}),
+              h('td',{class:'num '+(s&&s.kept>p.episodes?'bad':''),text:S.scanned?(s?s.kept:0)+' / '+p.episodes:'— / '+p.episodes}),h('td',{class:'num',text:S.scanned?String(s?s.discarded:0):'—'}),h('td',{class:'num',text:s?s.hours_kept.toFixed(2):'—'}),
+              h('td',{class:'num',text:s&&s.first_utc?s.first_utc.slice(0,16).replace('T',' '):'—'}),h('td',{class:'num',text:s&&s.last_utc?s.last_utc.slice(0,16).replace('T',' '):'—'})])}))])]),
+        T&&Object.keys(T.discard_reasons||{}).length?h('p',{class:'sub',style:'margin-top:6px',text:'弃用原因：'+Object.entries(T.discard_reasons).map(([k,n])=>k+' ×'+n).join('；')}):null])})]));
+  // 任务清单（来自规格）
+  v.appendChild(sec('任务清单（来自规格 '+x.spec.version+'）',[h('div',{class:'scroll'},[h('table',{class:'t'},[h('thead',null,[h('tr',null,['#','任务','cell 与预训练小时（R / H）','手臂','阶段','时限','单条周期','规格里的采集时段','待评审 / 风险'].map(y=>h('th',{text:y})))]),
+    h('tbody',null,x.tasks.map(t=>h('tr',null,[h('td',{class:'num',text:t.id}),h('td',null,[h('b',{text:t.name}),h('div',{class:'sub',text:'“'+t.instruction+'”'})]),
+      h('td',null,[listOf(t.cells,c=>h('span',{class:'num',text:c.cell+'  '+(c.total_h!=null?'R+H '+c.total_h+' h':fmtNum(c.robot_h,1)+' / '+fmtNum(c.human_h,1))+(c.note?'（'+c.note+'）':'')}))]),
+      h('td',{text:t.arms}),h('td',{class:'num',text:t.stages}),h('td',{class:'num',text:t.time_limit_s+' s'}),h('td',{class:'num',text:t.cycle_min+' min'}),h('td',{text:t.window||'—'}),h('td',null,[listOf(t.open_questions,q=>h('span',{text:q}))])])))])])]));
+  v.appendChild(sec('怎么数“已采”',[h('div',{class:'panel'},[listOf(x.counting_rules,r=>h('span',{text:r}))])]));
+  if(x.notes)v.appendChild(sec('备注',[h('div',{class:'panel'},[h('p',{text:x.notes})])]));
   return v}

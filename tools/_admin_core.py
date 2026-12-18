@@ -11,15 +11,15 @@ import json, os, re, shutil, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-KIND = {"tr-": "runs", "ev-": "evals", "rc-": "recipes", "ds-": "datasets", "cp-": "plans", "st-": "stacks", "xg-": "groups", "vt-": "vendor_tests"}
-TYPE = {"tr-": "run", "ev-": "eval", "rc-": "recipe", "ds-": "dataset", "cp-": "plan", "st-": "stack", "xg-": "group", "vt-": "vendor_test"}
+KIND = {"tr-": "runs", "ev-": "evals", "rc-": "recipes", "ds-": "datasets", "cp-": "plans", "st-": "stacks", "xg-": "groups", "vt-": "vendor_tests", "cs-": "series", "dc-": "deployments"}
+TYPE = {"tr-": "run", "ev-": "eval", "rc-": "recipe", "ds-": "dataset", "cp-": "plan", "st-": "stack", "xg-": "group", "vt-": "vendor_test", "cs-": "series", "dc-": "deployment"}
 BASES = [os.path.join(ROOT, "records"), os.path.join(ROOT, ".local")]
 CURVES = [os.path.join(ROOT, "curves"), os.path.join(ROOT, ".local", "curves")]
 TOMB = os.path.join(ROOT, "records", "_deleted.json")
 TRASH = os.path.join(ROOT, ".local", "trash")
 
 
-ID_RE = re.compile(r"^(tr|ev|rc|ds|cp|st|xg|vt)-[a-z0-9][a-z0-9-]{0,80}$")
+ID_RE = re.compile(r"^(tr|ev|rc|ds|cp|st|xg|vt|cs|dc)-[a-z0-9][a-z0-9-]{0,80}$")
 
 
 def _prefix(i):

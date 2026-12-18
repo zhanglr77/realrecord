@@ -1,0 +1,368 @@
+{
+ "id": "dc-unified-arx63",
+ "name": "统一客户端 · ARX63（policy_client_cmd + profile）",
+ "kind": "unified",
+ "status": "current",
+ "robot": "arx63",
+ "summary": "一个入口服务所有模型：模型之间唯一允许不同的东西是一个 profile JSON（模型 id、权重哈希、服务地址、任务、协议和 replan/blend/time_scale/RTC）。机器人侧的一切——虚拟墙与奇异点、限速、电流保护、READY 位姿、夹爪范围、相机检查、驱动 kd——全部共用，profile 不能改。2026-12-18 在 63 号机上按当前工作区实测记录。",
+ "captured_at": "2026-12-18",
+ "code_identity": {
+  "repo_label": "机器人本地工作区 arx_x5_lift_optimize_main_ready",
+  "branch": "硬件ready版本",
+  "git_hash": "117f8179aaf2f23d6077dd1f0ae75b6fbd81e180",
+  "git_dirty": true,
+  "note": "核对时工作区有未提交改动：robots/arx63/robot.yaml 已改（升降高度 12.5），pi05-insertpens 与 tau0-stackcups-native5090 两个 profile 未跟踪。复现时必须同时看下方文件哈希，不能只看 commit。"
+ },
+ "files": [
+  {
+   "name": "arx_collect_v2/client/run",
+   "role": "统一入口脚本：识别机器人、查相机与反馈、查 kd、回 READY、起记录器、调 policy_client_cmd",
+   "sha256": "b04628a5aa16eda7327c66f661917d46c6f9542ee586a5271cb93093c76486f1"
+  },
+  {
+   "name": "arx_collect_v2/common/tools/policy_client_cmd.py",
+   "role": "闭环控制主循环：请求 action chunk、blend、经安全层发布",
+   "sha256": "1ba277a456c8aba73887f62fe5918724353d0a6d88120b5f86676c927e2b7b37"
+  },
+  {
+   "name": "arx_collect_v2/common/tools/client_profile.py",
+   "role": "profile 读取与校验（允许键白名单、模型 id 与权重哈希核对、运行指纹）",
+   "sha256": "b393eeb8326176da669e017bbd62b05ef88abe40c60fa9072c32f650960a0584"
+  },
+  {
+   "name": "arx_collect_v2/common/teleop/vwall_teleop.py",
+   "role": "遥操作/推理共用安全层（IK、墙、限速）",
+   "sha256": "1600e83a3b11cff9758f0894fa00de723eacf9dc5f198cf27d92302bc669149e"
+  },
+  {
+   "name": "arx_collect_v2/common/teleop/current_guard.py",
+   "role": "电流保护（与原生客户端经 site 审核引用的同一份文件哈希一致）",
+   "sha256": "0384cef997f6a4cfe92db6ba3b1ec64b9fe5b75f95778b04c116066ff6576a22"
+  },
+  {
+   "name": "arx_collect_v2/robots/arx63/robot.yaml",
+   "role": "本机标定与安全参数（READY、限速、电流阈值、升降高度、kd）",
+   "sha256": "6e4d32b4e17be1fd676493987383087e0574bb8bf79618b98ca3d3f5863659fe"
+  }
+ ],
+ "entrypoints": {
+  "command": "PROFILE=<profile名或路径> arx_client/run <标签> <秒数> [客户端参数...]",
+  "dry_run": "PROFILE=<profile> arx_client/run <标签> <秒数> --dry-run（完整流程但不回 READY、不发布任何命令）",
+  "gate": "实际发布需要交互终端；先倒计时 3 秒（Ctrl+C 取消），再输入 EXECUTE。入口脚本还会先做机器人识别、相机帧率、驱动 kd 检查和 READY 路径预检，任一失败不起推理。",
+  "note": "命令行可覆盖 replan/blend/time_scale/seconds，覆盖值会写进运行指纹；做对比实验时不要覆盖，覆盖了就不是同一个部署配置。"
+ },
+ "workflow_steps": [
+  "选择 profile：模型 id、权重哈希、服务地址、任务文字、协议、replan/blend/time_scale/RTC 只写在 profile 里，出现白名单之外的键客户端直接拒绝启动。",
+  "入口脚本识别本机机器人；机器人标定未实测（UNMEASURED）时拒绝真实运行，只允许 --dry-run。",
+  "检查三路相机帧率与双臂反馈（指定的话题订阅者内 10 秒采样），不够会整组重启相机一次；再查驱动 kd 是否与配置一致。",
+  "把双臂经路径预检送到 READY；路径预检失败一次就不发任何命令。",
+  "起 1 kHz 实测记录器，倒计时 3 秒，操作员输入 EXECUTE 后才允许发布。",
+  "主循环以 200 Hz 目标周期运行：后台线程每 replan 步请求一个新 chunk，到达后按样本时间对齐（已执行步跳过）并用 blend 步混合；time_scale 决定读 chunk 的快慢。",
+  "每条命令先过 TeleopIK、RateLimiter、电流保护；发布前再检查命令话题的订阅者图，图变了就不发。"
+ ],
+ "protocol": {
+  "wire": "arx_lift2s_command_http_v1（普通）/ v2（train-time RTC，需要 rtc_delay）",
+  "action_semantics": "服务端返回绝对关节命令，客户端原样使用",
+  "horizon": 30,
+  "action_dim": 14,
+  "relative_handling": "相对动作由服务端加回当前 qpos 后再返回，客户端不做二次相对化",
+  "server_binding": "启动时核对服务端返回的 model_id 与 checkpoint_sha256 必须与 profile 一致，不一致拒绝启动；核对结果写进指纹"
+ },
+ "loop": {
+  "nominal_hz": 200,
+  "replan_default": 12,
+  "blend_default": 6,
+  "blend_shape": "linear",
+  "time_scale_default": 1.0,
+  "request_thread": true,
+  "note": "旧评测实测约 160 Hz（见对应 eval 的 loop_hz_per_trial），那是实测值不是配置值；200 Hz 是主循环目标周期。"
+ },
+ "gripper_policy": {
+  "control": "跟随模型输出：模型夹爪维命令不单独保持，经钳制和限速后直接发布",
+  "clamp": "钳制到 [--gripper-open, 0]，默认 --gripper-open = -3.3",
+  "rate": "--gripper-vmax 默认 2.0 rad/s，逐 tick 限速",
+  "reviewed_bounds": "没有原生客户端那种“初始反馈须在已审核区间”的门；READY 夹爪位在 robot.yaml（左 -2.9717 / 右 -2.9675）",
+  "contact_stop": "夹爪电流只记录不熔断（抓握本就需要保持电流，见 robot.yaml current_guard 注）；防护靠钳制+限速+臂的电流保护",
+  "note": "所以全开夹爪也能起跑——但这也意味着统一客户端不会替操作员判断夹爪是否在安全起点。"
+ },
+ "safety_layers": [
+  {
+   "name": "TeleopIK.ok（墙+奇异点）",
+   "mechanism": "每条命令先过与遥操作同一套代码：CAD 虚拟墙抵近硬停（8 mm）+奇异点禁区，不通过就不作为可发布命令",
+   "failure_behavior": "该步不发布（沿用上一命令/等待），不绕行"
+  },
+  {
+   "name": "RateLimiter",
+   "mechanism": "向量缩放的关节速度/加速度限制（不逐关节裁剪），走 robot.yaml 的 vmax/amax，--speed 再整体缩放",
+   "failure_behavior": "超限部分被缩放，不逐关节截断"
+  },
+  {
+   "name": "CurrentGuard",
+   "mechanism": "robot.yaml 里的逐电机电流阈值，分 SLOW/HOLD/LATCHED；肩肘 HOLD 或 LATCH 时停发",
+   "failure_behavior": "停发命令，等待操作员处置"
+  },
+  {
+   "name": "启动门",
+   "mechanism": "机器人识别、相机帧率、臂反馈、驱动 kd 检查、READY 路径预检，全部通过才进入推理",
+   "failure_behavior": "任一失败退出，手臂零命令"
+  },
+  {
+   "name": "命令图复核",
+   "mechanism": "倒计时结束后复核命令话题订阅者图，图被改变就拒绝发布",
+   "failure_behavior": "未确认前零发布"
+  }
+ ],
+ "parameters": [
+  {
+   "key": "replan",
+   "value": "12",
+   "scope": "default",
+   "unit": "步",
+   "note": "每执行多少步在后台请求下一个 chunk；profile 或命令行可改"
+  },
+  {
+   "key": "blend",
+   "value": "6",
+   "scope": "default",
+   "unit": "步",
+   "note": "新 chunk 用多少步混合进来；profile 或命令行可改"
+  },
+  {
+   "key": "blend_shape",
+   "value": "linear",
+   "scope": "default",
+   "note": "可选 linear / smooth"
+  },
+  {
+   "key": "time_scale",
+   "value": "1.0",
+   "scope": "default",
+   "note": "读 chunk 的快慢，1.3 = 快 30%；训练 RTC 评测用过 1.3"
+  },
+  {
+   "key": "speed",
+   "value": "1.0",
+   "scope": "cli",
+   "note": "对 vmax/amax 的整体缩放，如 0.75"
+  },
+  {
+   "key": "vmax",
+   "value": "robot.yaml teleop.vmax",
+   "scope": "robot_config",
+   "unit": "rad/s",
+   "note": "各关节上限在 robot.yaml（当前 [1.8,1.8,1.8,1.8,1.5,1.2]）"
+  },
+  {
+   "key": "amax",
+   "value": "10.0",
+   "scope": "robot_config",
+   "unit": "rad/s^2",
+   "note": "robot.yaml teleop.amax"
+  },
+  {
+   "key": "gripper-open",
+   "value": "-3.3",
+   "scope": "default",
+   "note": "夹爪命令最开钳位（0=闭，约 -3.4=全开）"
+  },
+  {
+   "key": "gripper-vmax",
+   "value": "2.0",
+   "scope": "default",
+   "unit": "rad/s",
+   "note": "夹爪命令变化限速"
+  },
+  {
+   "key": "countdown",
+   "value": "3",
+   "scope": "default",
+   "unit": "s",
+   "note": "开始发布前的倒计时，期间 Ctrl+C 取消"
+  },
+  {
+   "key": "loop target",
+   "value": "200",
+   "scope": "default",
+   "unit": "Hz",
+   "note": "主循环目标周期；实际由 tick 的真实 dt 积分"
+  },
+  {
+   "key": "lift height_command",
+   "value": "12.5",
+   "scope": "robot_config",
+   "unit": "cm",
+   "note": "升降固定高度（原生客户端的 expected_height_command 与此对应）"
+  },
+  {
+   "key": "kd_shoulder_elbow",
+   "value": "5",
+   "scope": "robot_config",
+   "note": "j1-j3 关节模式阻尼增益（协议最大值）"
+  },
+  {
+   "key": "ready_gripper_left/right",
+   "value": "-2.9717 / -2.9675",
+   "scope": "robot_config",
+   "note": "READY 时的夹爪关节位"
+  },
+  {
+   "key": "rtc_prefix",
+   "value": "0",
+   "scope": "default",
+   "unit": "步",
+   "note": "guided RTC 时从旧 chunk 带入的前缀步数；train 模式不需要"
+  },
+  {
+   "key": "rtc_margin",
+   "value": "1",
+   "scope": "default",
+   "unit": "步",
+   "note": "train RTC 冻结步数余量：d=ceil(往返×30×time_scale)+margin"
+  }
+ ],
+ "variants": [
+  {
+   "name": "tau0-fold-blue",
+   "applies_when": "τ₀ 叠毛巾 relative 基线（无 RTC）",
+   "model_id": "tau0-fold-blue-relative-20261115",
+   "checkpoint_sha256": "48bbc4d347619084c1c37991b522f760fa38efd0ccfc37615961ea8ebfac8f58",
+   "server_label": "机器人本机端口 10089（经转发连推理主机）",
+   "protocol": "v1",
+   "parameters": {
+    "replan": 12,
+    "blend": 6,
+    "time_scale": 1.3,
+    "rtc": "none"
+   },
+   "differs": "profile 基线版",
+   "evidence": "profile 原文",
+   "status": "current"
+  },
+  {
+   "name": "tau0-fold-blue-guided",
+   "applies_when": "同一权重 + 训练免费（guided）RTC 引导服务",
+   "model_id": "tau0-fold-blue-relative-20261115",
+   "checkpoint_sha256": "48bbc4d347619084c1c37991b522f760fa38efd0ccfc37615961ea8ebfac8f58",
+   "server_label": "机器人本机端口 10090（经转发）",
+   "protocol": "v1",
+   "parameters": {
+    "replan": 12,
+    "blend": 6,
+    "time_scale": 1.3,
+    "rtc": "guided",
+    "rtc_prefix": 12
+   },
+   "differs": "只比基线多了 guided RTC 前缀引导（注：同名权重在两个服务上）",
+   "evidence": "profile 原文",
+   "status": "current"
+  },
+  {
+   "name": "tau0-fold-blue-trainrtc",
+   "applies_when": "train-time RTC 训练的叠毛巾 checkpoint",
+   "model_id": "tau0-fold-blue-relative-20261117",
+   "checkpoint_sha256": "f16895c6a824de64bfbc86da0957d46625ea9c53625e6619c443cba1b41b421f",
+   "server_label": "机器人本机端口 10091（经转发）",
+   "protocol": "v2",
+   "parameters": {
+    "replan": 12,
+    "blend": 6,
+    "time_scale": 1.3,
+    "rtc": "train"
+   },
+   "differs": "协议升到 v2（rtc_delay），time_scale 沿用 1.3",
+   "evidence": "profile 原文；对应 2026-11-17 四条正式评测（但见已知问题）",
+   "status": "current"
+  },
+  {
+   "name": "lingbot-stackcups-step10000",
+   "applies_when": "LingBot 叠杯子（经 SSH 转发到本机端口）",
+   "model_id": "lingbot-arx-stackcups-step10000-bf16",
+   "checkpoint_sha256": "f99864d41409231b68f14c4cf77f1a1c076e76651b1370a8a0d0bce4fa666727",
+   "server_label": "机器人本机端口 10090（SSH 转发至推理主机）",
+   "protocol": "v1",
+   "parameters": {
+    "replan": 12,
+    "blend": 6,
+    "time_scale": 1.0,
+    "rtc": "none"
+   },
+   "differs": "time_scale 回到 1.0",
+   "evidence": "profile 原文自注：未经真机验证",
+   "status": "experimental"
+  },
+  {
+   "name": "pi05-insertpens",
+   "applies_when": "π0.5 插笔（5090 v1 adapter）",
+   "model_id": "pi05-put-the-pen-into-the-pen-mem6s10-rel-step10000",
+   "checkpoint_sha256": "d69387e64dee2cf164e2a2ed8d057e5c3b36b013ca6eb5817c9ab2a74c00ce1d",
+   "server_label": "推理主机 5090 端口 10092（v1 adapter）",
+   "protocol": "v1",
+   "parameters": {
+    "replan": 10,
+    "blend": 6,
+    "time_scale": 1.0,
+    "rtc": "none"
+   },
+   "differs": "replan 改 10，对齐 6 帧记忆历史的步长；服务端返回 50 步 chunk 的前 30 步",
+   "evidence": "profile 原文（工作区未跟踪文件）",
+   "status": "experimental"
+  },
+  {
+   "name": "tau0-stackcups-native5090",
+   "applies_when": "τ₀ 原生运行时 v1 服务的叠杯子 checkpoint（接口冒烟）",
+   "model_id": "tau0-stackcups-start03-abs",
+   "checkpoint_sha256": "682fa048409008c4d8ab32e96ea90a8fc114e9704abf014c3a54eba9c08fa918",
+   "server_label": "推理主机 5090 端口 10089（原生 τ₀ v1 服务）",
+   "protocol": "v1",
+   "parameters": {
+    "replan": 12,
+    "blend": 6,
+    "time_scale": 1.0,
+    "rtc": "none"
+   },
+   "differs": "只换模型与服务，机器人侧与其它 profile 完全相同",
+   "evidence": "profile 原文（工作区未跟踪文件）；仅接口冒烟，未做正式评测",
+   "status": "experimental"
+  }
+ ],
+ "comparison_dimensions": {
+  "入口": "arx_client/run <标签> <秒数>，PROFILE 选模型",
+  "模型绑定": "profile 写死 model_id+权重哈希，启动时与服务端核对",
+  "协议": "v1 普通 / v2 train-time RTC",
+  "重规划与混合": "replan 12 步请求新 chunk，blend 6 步混合（可调）",
+  "时间缩放": "time_scale 默认 1.0，profile 可改（叠毛巾用 1.3）",
+  "控制频率": "目标 200 Hz，实测约 160 Hz（旧评测）",
+  "回 READY": "启动时自动回 READY（路径预检后经 IK 安全层移动）",
+  "夹爪": "跟随模型，钳制 [-3.3,0] + 限速 2.0 rad/s，无初始区间门",
+  "安全层": "TeleopIK 墙+奇异点、RateLimiter、电流 SLOW/HOLD/LATCHED",
+  "速度": "robot.yaml 的 vmax/amax，--speed 默认 1.0",
+  "执行确认": "倒计时 3 s + 输入 EXECUTE；--dry-run 全程不发布",
+  "失败停发": "电流 HOLD/LATCH、命令图变化、启动门失败均停发/退出",
+  "运行记录": "每次运行目录存参数指纹（profile 哈希、覆盖项）、实测记录、每次请求的帧可离线重放"
+ },
+ "known_issues": [
+  {
+   "what": "2026-11-17 的四条正式评测（ev-63-trainrtc-*）用的是 policy_client_cmd.py，但当前工作区里这个文件的首次提交是 2026-11-19（ab9bbc5），时间对不上，无法把当前 commit 117f817 回填给它们。",
+   "fix": "四条旧评测故意不关联到本条配置（config_id 留空），只保留文件名和参数；以后的统一客户端评测必须在导入时填 config_id。",
+   "seen_in": "ev-63-trainrtc-ts10-60s 等四条"
+  },
+  {
+   "what": "当前工作区是 dirty 的：robot.yaml 有未提交修改、两个 profile 未跟踪，所以只看 commit 无法复现这次实际运行的配置。",
+   "fix": "本条用文件哈希锁定关键文件；profile 变体里标注了未跟踪的两个。",
+   "seen_in": "2026-12-18 核对"
+  },
+  {
+   "what": "多个 profile 的服务端在别的机器上、靠 SSH 转发映射到机器人本机端口；端口若被别的服务占用，靠 model_id+哈希核对拦截，但评测仍必须记 server.started，否则事后分不清端口当时是谁。",
+   "fix": "导入器要求填 server.started；开环冒烟不等于真机评测。",
+   "seen_in": "lingbot / tau0-fold-blue 系 profile"
+  }
+ ],
+ "used_by_evals": [],
+ "notes": "统一客户端怎么用（操作顺序）：① 先选 profile（只写模型差异，机器人侧参数一律不许在 profile 里改）；② 先跑 --dry-run 看完整流程和指纹，确认开关/参数；③ 正式跑：清场、手扶急停、入口脚本回 READY 后倒计时，输入 EXECUTE；④ 评测记录里抄下 profile 名、被命令行覆盖的参数、服务端启动时间、实测 loop_hz，并用 config_id 关联到本条（变体名写 profile 名）；⑤ 对比实验不要临时改 replan/blend/time_scale，改了就等于换了部署配置，要在记录里写清。注意：统一客户端与原生客户端共用了同一套底层安全代码（墙/电流保护），但循环、夹爪门控、速度缩放和确认方式完全不同，不能只按“同一个模型”比较成功率。",
+ "source": {
+  "kind": "manual",
+  "path": "arx63 unified client (arx_client/run + policy_client_cmd.py)",
+  "imported_at": "2026-12-18",
+  "importer_version": null
+ }
+}

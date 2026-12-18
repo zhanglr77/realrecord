@@ -51,6 +51,9 @@
           "properties": {
             "name": {"type": ["string", "null"]},
             "git_hash": {"type": ["string", "null"]},
+            "config_id": {"type": ["string", "null"], "pattern": "^dc-[a-z0-9][a-z0-9-]*$", "description": "关联的部署配置记录（records/deployments）。真机评测应填写；历史评测在无法确认当时版本时留空，页面会标出未关联"},
+            "config_variant": {"type": ["string", "null"], "description": "该部署配置下的具体变体名，如统一客户端的 profile 名、原生客户端的 execution.yaml 变体名"},
+            "config_sha256": {"type": ["string", "null"], "description": "当次配置文件的哈希（原生客户端为 execution.yaml，统一客户端为 profile 文件），用来区分同名变体被改过的情况"},
             "args": {"type": "object", "description": "客户端参数原样，例如 replan、blend、time_scale、rtc_mode"},
             "loop_hz": {"type": ["number", "null"], "description": "实测控制循环频率，不是配置值"}
           }

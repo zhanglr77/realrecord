@@ -51,17 +51,19 @@ def main():
     stv = Draft202012Validator(load_schema("stack.schema.json"))
     xgv = Draft202012Validator(load_schema("experiment_group.schema.json"))
     vtv = Draft202012Validator(load_schema("vendor_test.schema.json"))
+    csv_ = Draft202012Validator(load_schema("collection_series.schema.json"))
+    dcv = Draft202012Validator(load_schema("deployment_config.schema.json"))
     evv = Draft202012Validator(load_schema("eval.schema.json"))
     errs, warns = [], []
     runs, evals, recipes = {}, {}, {}
-    datasets, plans, stacks, groups, vtests = {}, {}, {}, {}, {}
+    datasets, plans, stacks, groups, vtests, series, deployments = {}, {}, {}, {}, {}, {}, {}
     seen_r, seen_e, seen_c, seen_x = {}, {}, {}, {}
     dirs = [("records/runs", "records/evals", "records/recipes", "records")]
     if a.include_local:
         dirs.append((".local/runs", ".local/evals", ".local/recipes", ".local"))
     for rd, ed, cd, base in dirs:
         pub = base == "records"
-        for tbl, sub, val in ((datasets, "datasets", dsv), (plans, "plans", cpv), (stacks, "stacks", stv), (groups, "groups", xgv), (vtests, "vendor_tests", vtv)):
+        for tbl, sub, val in ((datasets, "datasets", dsv), (plans, "plans", cpv), (stacks, "stacks", stv), (groups, "groups", xgv), (vtests, "vendor_tests", vtv), (series, "series", csv_), (deployments, "deployments", dcv)):
             for f, x in check_dir(os.path.join(ROOT, base, sub), val, sub, errs, warns, seen_x, public=pub):
                 tbl[x["id"]] = x
         for f, r in check_dir(os.path.join(ROOT, rd), runv, "run", errs, warns, seen_r, public=rd.startswith("records")):
@@ -75,7 +77,7 @@ def main():
     sys.path.insert(0, HERE)
     from _admin_core import tombstones
     gone = {e["id"]: e["state"] for e in tombstones()["entries"]}
-    for table in (runs, evals, recipes, datasets, plans, stacks, groups, vtests):
+    for table in (runs, evals, recipes, datasets, plans, stacks, groups, vtests, series, deployments):
         for rid in table:
             if rid in gone and not rid.endswith("-sample") and "sample" not in rid:
                 errs.append(f"{rid}: 在 records/_deleted.json 里标为 {gone[rid]}，不应再出现在记录里")
@@ -130,6 +132,13 @@ def main():
     for sid, s_ in stacks.items():
         if not s_.get("known_issues"):
             warns.append(f"{sid}: 没有记录已知问题")
+    for did, d_ in deployments.items():
+        if not d_.get("known_issues"):
+            warns.append(f"{did}: 没有记录已知问题")
+        if not d_.get("files"):
+            warns.append(f"{did}: 没有记录关键文件哈希，之后无法确认当时跑的是哪版客户端")
+        if not d_.get("comparison_dimensions"):
+            warns.append(f"{did}: 没有填写横向对比维度")
     for vid, v_ in vtests.items():
         if v_["status"] == "planned":
             warns.append(f"{vid}: 待测，还没有开始（厂商 {v_['vendor']}）")
@@ -169,6 +178,51 @@ def main():
                     errs.append(f"{xid}: 数据源 {s_['name']} 引用了不存在的数据集 {ds_id}")
         for m in g_.get("missing", []):
             warns.append(f"{xid}: 缺信息：{m}")
+    # 采集系列：计划自洽 + 台账不越界
+    for sid, s_ in series.items():
+        tk = s_["targets"]
+        for sp in ("train", "val", "test"):
+            n = sum(x["episodes"] for x in s_["session_plan"] if x["split"] == sp)
+            if n != tk[sp]:
+                errs.append(f"{sid}: session_plan 里 {sp} 合计 {n} 条，和 targets.{sp}={tk[sp]} 不一致")
+        ses = [x["session"] for x in s_["session_plan"]]
+        if len(ses) != len(set(ses)):
+            errs.append(f"{sid}: session_plan 里 session 编号重复")
+        ids = [t["id"] for t in s_["tasks"]]
+        if len(ids) != len(set(ids)):
+            errs.append(f"{sid}: 任务编号重复")
+        st_of = {}
+        for st in s_["stations"]:
+            for t in st["tasks"]:
+                if t in st_of:
+                    errs.append(f"{sid}: 任务 {t} 同时在工位 {st_of[t]} 和 {st['id']}（一个任务只能在一个工位采集）")
+                st_of[t] = st["id"]
+        for t in s_["tasks"]:
+            if st_of.get(t["id"]) != t["station"]:
+                errs.append(f"{sid}: 任务 {t['id']} 的 station={t['station']}，和 stations 里的分配 {st_of.get(t['id'])} 不一致")
+        plan = {x["session"]: x for x in s_["session_plan"]}
+        prev = None
+        for sn in s_["snapshots"]:
+            if prev and sn["as_of"] < prev:
+                errs.append(f"{sid}: snapshots 不是按时间升序（{sn['as_of']} 在 {prev} 之后）")
+            prev = sn["as_of"]
+            for tid, td in sn["tasks"].items():
+                if tid not in ids:
+                    errs.append(f"{sid}: 台账 {sn['as_of']} 里有计划外的任务 {tid}")
+                for sk, sv in td["sessions"].items():
+                    if sk not in plan:
+                        errs.append(f"{sid}: 台账 {sn['as_of']} {tid} 有计划外的 session {sk}")
+                    elif sv["split"] is not None and sv["split"] != plan[sk]["split"]:
+                        errs.append(f"{sid}: 台账 {sn['as_of']} {tid} {sk} 的 split={sv['split']}，计划是 {plan[sk]['split']}")
+                    elif sk in plan and sv["kept"] > plan[sk]["episodes"]:
+                        warns.append(f"{sid}: {tid} {sk} 已采 {sv['kept']} 条，超过计划 {plan[sk]['episodes']} 条")
+            for it in sn["issues"]:
+                if sn is s_["snapshots"][-1]:   # 只提示最新一次扫描的问题；它们是数据事实，不拦发布，页面标红
+                    warns.append(f"{sid} 扫描 {sn['as_of']}: {it.get('task') or ''} [{it['level']}] {it['text']}")
+        if not s_["snapshots"]:
+            warns.append(f"{sid}: 还没有扫描过，进度未知")
+        if s_["spec"]["status"] == "draft":
+            warns.append(f"{sid}: 任务规格 {s_['spec']['version']} 是草案，定稿后要更新任务清单和配额")
     # 交叉检查
     for rid, r in runs.items():
         if r.get("stack_id") and r["stack_id"] not in stacks:
@@ -242,11 +296,21 @@ def main():
                     warns.append(f"{eid} 第 {t['n']} 次: 没有视频")
             if not e.get("deployment", {}).get("server", {}).get("started"):
                 warns.append(f"{eid}: 没记录服务启动时间，之后分不清端口上是哪个模型")
+            client = e.get("deployment", {}).get("client", {}) or {}
+            cfg = client.get("config_id")
+            if cfg and cfg not in deployments:
+                errs.append(f"{eid}: 引用了不存在的部署配置 {cfg}")
+            if not cfg:
+                warns.append(f"{eid}: 真机评测未关联部署配置（不知道用的哪个客户端），新评测应在 deployment.client.config_id 里填 dc-*")
+            elif client.get("config_variant"):
+                variants = {v.get("name") for v in deployments[cfg].get("variants", [])}
+                if variants and client["config_variant"] not in variants:
+                    warns.append(f"{eid}: config_variant {client['config_variant']} 不在部署配置 {cfg} 的变体列表里")
 
     for cid, c in recipes.items():
         c["used_by"] = sorted(rid for rid, r in runs.items() if r.get("recipe_id") == cid)
     if not a.quiet:
-        print(f"数据集 {len(datasets)}、采集方案 {len(plans)}、训练栈 {len(stacks)}、实验组 {len(groups)}、厂商测试 {len(vtests)}；配方 {len(recipes)}、训练 {len(runs)}、评测 {len(evals)}")
+        print(f"数据集 {len(datasets)}、采集方案 {len(plans)}、训练栈 {len(stacks)}、部署配置 {len(deployments)}、实验组 {len(groups)}、厂商测试 {len(vtests)}、采集系列 {len(series)}；配方 {len(recipes)}、训练 {len(runs)}、评测 {len(evals)}")
         for w in warns:
             print("警告:", w)
     for e in errs:

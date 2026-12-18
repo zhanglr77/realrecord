@@ -1,0 +1,337 @@
+{
+ "id": "dc-native-tau0-arx63",
+ "name": "τ₀ 原生客户端 · ARX63（stackcups_execute，T07 拷贝）",
+ "kind": "native",
+ "status": "current",
+ "robot": "arx63",
+ "summary": "同事的原生 stackcups 执行器：模型 id、权重哈希、任务文字写死在 shadow 模块常量里，机器人侧限制逐项写在 execution.yaml 并带审核标记，安全层独立实现（MotionGuard/ProcessGuard+本机 site 哈希校验）。为 T07 插笔测试把源目录复制到机器人本地 t07_native_client，只改 shadow 的三行常量，execute/guard/gripper 代码与原件哈希一致；execution.yaml 的夹爪审核项几经放宽，当前盘上版本比原件宽松，尚无执行轨迹用过它。",
+ "captured_at": "2026-12-18",
+ "code_identity": {
+  "repo_label": "机器人本地目录 ROS2_LIFT_Play（main 分支）；stackcups_* 文件未被 git 跟踪",
+  "branch": "main",
+  "git_hash": "14701a74fdfd483161561df3408d668d4dcebc38",
+  "git_dirty": true,
+  "note": "stackcups_execute.py / stackcups_guard.py / stackcups_shadow.py / stackcups_execution.yaml 全部是未跟踪文件，git 历史里没有它们，所以光看 commit 无法复现——必须看下方逐文件哈希。T07 测试用的是复制目录 t07_native_client（含自带 site 子目录），实际执行 --site-root 指向那份自带 site。"
+ },
+ "files": [
+  {
+   "name": "t07_native_client/stackcups_shadow.py",
+   "role": "线协议客户端 + 模型绑定常量（T07 版：model_id / 权重哈希 / 任务三行改过，与原件不同）",
+   "sha256": "79106b1937f2d5bd60c5d8e99413d9e8f9527a8804fd321de24c2af81a41b037"
+  },
+  {
+   "name": "t07_native_client/stackcups_execute.py",
+   "role": "执行主程序（与源目录原件哈希一致，未改代码）",
+   "sha256": "4f9793aa8b4c6e9873e8e8b134a22803cd186882404d3f52be155aee4f038b9e"
+  },
+  {
+   "name": "t07_native_client/stackcups_guard.py",
+   "role": "运动守卫与夹爪监控故障判定",
+   "sha256": "51aaf0364d6707247e45eec188653afc2f25c768aa2518c13551ebe199edb272"
+  },
+  {
+   "name": "t07_native_client/stackcups_gripper_safety.py",
+   "role": "夹爪接触/电流停机判定",
+   "sha256": "d834476a9705890355fc790ff5e986d6876e9cdabc28b370b4e44334c69e222e"
+  },
+  {
+   "name": "t07_native_client/stackcups_execution.yaml",
+   "role": "执行策略（速度缩放、墙下限、超时、夹爪审核区间，当前盘上版）",
+   "sha256": "30220a54ebcf973137b2059a3a5f4bc0a815f1b3c3c7d47bb9fc43a8eaedfa2b"
+  },
+  {
+   "name": "ROS2_LIFT_Play/act/stackcups_execution.yaml",
+   "role": "源目录原件（审核最严版本，与 bak_before_relax 哈希相同）",
+   "sha256": "a8907824dac236700eac8044ce88b249f894538cc157786418e96826da41049b"
+  }
+ ],
+ "entrypoints": {
+  "command": "stackcups_execute.py --server-url <推理服务地址> --site-root <site目录> --arm right --grippers model --seconds <秒数> --execute",
+  "dry_run": "不加 --execute 时默认只做 shadow/预检不发布；显式 --check-only 做完整预检（校验 site 哈希、高度、夹爪区间、相机新鲜度）且 commands_published=0",
+  "gate": "--execute 必须在交互终端输入整句确认：EXECUTE STACKCUPS <臂> <秒数>S（--prepare-ready 时为 RESTORE STACKCUPS READY <臂>）；确认后会重新读一遍全部状态才开始。程序只允许在主机名 ark-2 上运行。",
+  "note": "--grippers 默认 hold：只动臂、夹爪保持并恢复到 READY 夹爪位；model 才让模型控制夹爪（且要过审核区间与接触保护）。"
+ },
+ "workflow_steps": [
+  "预检：按 execution.yaml 的 site_sha256 校验自带 site（robot.yaml、current_guard.py、armkin.py、walls.py、sdf_body4.npz），校验高度命令值与反馈窗口，检查关节反馈/力矩反馈新鲜度、相机新鲜度与三路时间 skew。",
+  "向推理服务预热 3 次请求（不发布任何命令），并核对返回的 model_id 与常量一致。",
+  "若 --execute：打印整句确认短语，操作员在交互终端输入后才继续；随后重新快照全部状态并复核控制器身份与命令话题图（防确认期间状态被改）。",
+  "主循环按 execution.yaml 节拍执行：到达 replan_at_step 后在空闲时请求下一 chunk（无 blend，直接换后续步）；速度按 robot.yaml 的 vmax/amax 乘 speed_scale=0.1 再执行。",
+  "每拍复核反馈新鲜度、guard 状态、夹爪监控；任一故障即锁存 fault 并停止，停止时不自动回 HOME。"
+ ],
+ "protocol": {
+  "wire": "arx_lift2s_command_http_v1（会话制：建会话后逐请求 action-chunks）",
+  "action_semantics": "joint_position_command（绝对关节命令，含夹爪维）",
+  "horizon": 30,
+  "action_dim": 14,
+  "relative_handling": "服务端处理；客户端只认合同里的 joint_position_command",
+  "server_binding": "shadow 常量写死 model_id 与 checkpoint_sha256，每次响应都核对 model_id；预热阶段先对齐合同再发命令"
+ },
+ "loop": {
+  "nominal_hz": null,
+  "replan_default": 12,
+  "blend_default": null,
+  "blend_shape": null,
+  "time_scale_default": null,
+  "request_thread": false,
+  "note": "yaml 里只有 replan_at_step=12，没有 blend、没有 time_scale 概念；控制周期由 max_tick_s=0.1 上限约束，实测频率逐轨迹从 tick 时间戳算（导入器给出 median loop_hz），不要拿统一客户端的 200 Hz 去套。"
+ },
+ "gripper_policy": {
+  "control": "hold（默认）：夹爪不动，结束时恢复到 READY 夹爪位（gripper_restoration_pending）；model：模型控制，每拍检查反馈是否在审核区间内、监控是否触发",
+  "clamp": "clamp_model_targets=true：模型夹爪目标被钳到 [lower, upper]（upper=0）",
+  "rate": "vmax=0.5 rad/s（yaml 每侧夹爪项）",
+  "reviewed_bounds": "原件：左 [-2.9717, 0]、右 [-2.9675, 0]（即 READY 夹爪位，容差 feedback_tolerance_raw=0.1）；T07 拷贝当前盘上版放宽到两边 [-3.45, 0]",
+  "contact_stop": "probe_current_stop 电流停 + stall 检测（stall_window_s=0.3、stall_motion_raw=0.01）；原件 1.2 / stall_error_raw=0.2，当前盘上版 3.0 / 1.0",
+  "note": "reviewed 与 contact_stop_reviewed 任一为 false 时，model 模式直接报“接触保护未审核”拒绝运行——这是原生客户端刻意的门，不是 bug。"
+ },
+ "safety_layers": [
+  {
+   "name": "site 哈希校验",
+   "mechanism": "启动时按 execution.yaml 的 site_sha256 逐个校验 site 文件（robot.yaml/current_guard/armkin/walls/SDF），与签核版本不一致直接拒绝",
+   "failure_behavior": "预检失败，零发布"
+  },
+  {
+   "name": "MotionGuard / ProcessGuard",
+   "mechanism": "独立实现：墙下限 wall_floor_m=0.012、奇异点下限 singularity_floor=0.03、跟踪误差上限 max_tracking_error_rad=0.15；电流保护取 site 的 CurrentGuard 状态，speed_scale 取各臂最小值缩放 vmax/amax",
+   "failure_behavior": "触发即 fault 锁存并停发，不自动回零"
+  },
+  {
+   "name": "反馈与相机新鲜度",
+   "mechanism": "关节反馈超时 0.1 s、相机超时 0.5 s、三路 skew 上限 0.15 s、响应年龄上限 0.5 s、网络超时 5 s，全部逐拍检查",
+   "failure_behavior": "超时即 fault：如 initial gripper feedback outside reviewed range 同类预检故障"
+  },
+  {
+   "name": "高度门",
+   "mechanism": "expected_height_command 须等于升降配置（12.5），反馈在 height_window_s=2 s 内稳定在容差 0.05 内",
+   "failure_behavior": "预检失败，零发布"
+  },
+  {
+   "name": "夹爪审核门",
+   "mechanism": "model 模式先查 reviewed/contact_stop_reviewed，再查初始反馈落入 [lower-tol, upper+tol]，随后逐拍监控电流停与堵转",
+   "failure_behavior": "未审核或越界即 fault（预检阶段 published=0）"
+  },
+  {
+   "name": "主机与单实例门",
+   "mechanism": "只允许在 ark-2 上执行 execute；执行锁文件防双开；确认短语后复核控制器身份与命令图",
+   "failure_behavior": "拒绝启动或停发"
+  }
+ ],
+ "parameters": [
+  {
+   "key": "speed_scale",
+   "value": "0.1",
+   "scope": "yaml",
+   "note": "对 robot.yaml vmax/amax 的总缩放：实际 vmax 约为配置的 1/10（五档关节约 0.18 rad/s 量级）"
+  },
+  {
+   "key": "replan_at_step",
+   "value": "12",
+   "scope": "yaml",
+   "unit": "步",
+   "note": "执行到第 12 步后请求下一 chunk，无 blend"
+  },
+  {
+   "key": "max_tracking_error_rad",
+   "value": "0.15",
+   "scope": "yaml",
+   "unit": "rad",
+   "note": "命令与实测跟踪误差上限"
+  },
+  {
+   "key": "max_tick_s",
+   "value": "0.1",
+   "scope": "yaml",
+   "unit": "s",
+   "note": "单拍时长上限"
+  },
+  {
+   "key": "wall_floor_m",
+   "value": "0.012",
+   "scope": "yaml",
+   "unit": "m",
+   "note": "墙下限：命令不允许进入距墙小于此距离的区域"
+  },
+  {
+   "key": "singularity_floor",
+   "value": "0.03",
+   "scope": "yaml",
+   "note": "奇异度下限 sigma"
+  },
+  {
+   "key": "feedback_timeout_s",
+   "value": "0.1",
+   "scope": "yaml",
+   "unit": "s",
+   "note": "关节反馈新鲜度上限"
+  },
+  {
+   "key": "camera_timeout_s / camera_skew_s",
+   "value": "0.5 / 0.15",
+   "scope": "yaml",
+   "unit": "s",
+   "note": "相机帧年龄与三路时间偏差上限"
+  },
+  {
+   "key": "height_window_s / tolerance",
+   "value": "2.0 / 0.05",
+   "scope": "yaml",
+   "unit": "s",
+   "note": "高度稳定窗口与容差"
+  },
+  {
+   "key": "expected_height_command",
+   "value": "12.5",
+   "scope": "yaml",
+   "unit": "cm",
+   "note": "期望升降命令值，须与 robot.yaml 一致"
+  },
+  {
+   "key": "max_response_age_s",
+   "value": "0.5",
+   "scope": "yaml",
+   "unit": "s",
+   "note": "推理响应年龄上限"
+  },
+  {
+   "key": "network_timeout_s",
+   "value": "5.0",
+   "scope": "yaml",
+   "unit": "s",
+   "note": "网络请求超时"
+  },
+  {
+   "key": "grippers.left/right clamp",
+   "value": "clamp_model_targets=true",
+   "scope": "yaml",
+   "note": "模型夹爪目标钳到审核区间内"
+  },
+  {
+   "key": "seconds",
+   "value": "3",
+   "scope": "cli",
+   "unit": "s",
+   "note": "默认运行时长（execute 时须显式给足任务时长）"
+  },
+  {
+   "key": "arm",
+   "value": "right",
+   "scope": "cli",
+   "note": "默认只驱动右臂；可选 left/right/both"
+  },
+  {
+   "key": "grippers",
+   "value": "hold",
+   "scope": "cli",
+   "note": "默认不动夹爪；model 才允许模型控制夹爪"
+  }
+ ],
+ "variants": [
+  {
+   "name": "原件审核版",
+   "applies_when": "源目录 ROS2_LIFT_Play/act/stackcups_execution.yaml 原样（T07 拷贝的 bak_before_relax 与其哈希相同）",
+   "server_label": "不限（由 --server-url 传入）",
+   "protocol": "v1",
+   "parameters": {
+    "gripper_lower_left": -2.9717,
+    "gripper_lower_right": -2.9675,
+    "probe_current_stop": 1.2,
+    "stall_error_raw": 0.2
+   },
+   "differs": "夹爪下限=READY 夹爪位，电流停 1.2、堵转误差 0.2——最严版本",
+   "sha256": "a8907824dac236700eac8044ce88b249f894538cc157786418e96826da41049b",
+   "evidence": "原件与备份哈希一致（记录自带）",
+   "status": "legacy"
+  },
+  {
+   "name": "T07 中间版（放宽下限）",
+   "applies_when": "T07 拷贝里 bak_before_contact 对应的版本：仅把两边夹爪下限放宽到 -3.45，电流停仍 1.2",
+   "server_label": "不限（由 --server-url 传入）",
+   "protocol": "v1",
+   "parameters": {
+    "gripper_lower_left": -3.45,
+    "gripper_lower_right": -3.45,
+    "probe_current_stop": 1.2,
+    "stall_error_raw": 0.2
+   },
+   "differs": "相对原件只改 lower 两处",
+   "sha256": "19dd3f147b15015e31002f029d0d3606eea1b59cada9489a804afae7e15a02b4",
+   "evidence": "按文件时间与轨迹推断：2026-12-18 00:57 备份原件后改下限；00:59–01:05 三条执行轨迹里监控的 current_stop 仍为 1.2，故当时用的是本版（轨迹本身未记录 yaml 哈希）",
+   "status": "experimental"
+  },
+  {
+   "name": "T07 当前盘上版（再放宽电流/堵转）",
+   "applies_when": "T07 拷贝当前 stackcups_execution.yaml（01:09 落盘）",
+   "server_label": "不限（由 --server-url 传入）",
+   "protocol": "v1",
+   "parameters": {
+    "gripper_lower_left": -3.45,
+    "gripper_lower_right": -3.45,
+    "probe_current_stop": 3.0,
+    "stall_error_raw": 1.0
+   },
+   "differs": "相对中间版再把 probe_current_stop 1.2→3.0、stall_error_raw 0.2→1.0",
+   "sha256": "30220a54ebcf973137b2059a3a5f4bc0a815f1b3c3c7d47bb9fc43a8eaedfa2b",
+   "evidence": "当前文件哈希（记录自带）；落盘后尚无执行轨迹使用它，未验证",
+   "status": "current"
+  },
+  {
+   "name": "T07 R1000 模型绑定",
+   "applies_when": "对 T07 插笔 R1000 checkpoint 做真机测试时（shadow 常量）",
+   "model_id": "tau0-t07-r1000",
+   "checkpoint_sha256": "5784e178158038a671b22c4b3dd59dedc525cf80df141fb62bdfd8e5c657befa",
+   "server_label": "推理主机 5090 端口 10089（原生 τ₀ v1 服务，经 --server-url 传入）",
+   "protocol": "v1",
+   "parameters": {
+    "task": "Put the pen into the pen holder."
+   },
+   "differs": "相对源目录 shadow 只改 MODEL_ID / SHA256 / TASK 三行",
+   "sha256": "79106b1937f2d5bd60c5d8e99413d9e8f9527a8804fd321de24c2af81a41b037",
+   "evidence": "拷贝与原件逐文件比对（记录自带）",
+   "status": "current"
+  }
+ ],
+ "comparison_dimensions": {
+  "入口": "stackcups_execute.py 直调，模型写死在 shadow 常量",
+  "模型绑定": "常量里写死 model_id+权重哈希，换模型要改代码文件",
+  "协议": "v1 会话制（与统一客户端同一线协议）",
+  "重规划与混合": "replan_at_step=12，无 blend、直接换 chunk",
+  "时间缩放": "无 time_scale 概念",
+  "控制频率": "无目标 Hz（max_tick 0.1 s 上限），实测以轨迹 tick 时间戳为准",
+  "回 READY": "不自动回 READY 流程；--prepare-ready 才恢复采集 READY，停机不自动 HOME",
+  "夹爪": "默认 hold 不动；model 要过审核区间+电流停/堵转监控，钳制且限速 0.5 rad/s",
+  "安全层": "独立 MotionGuard/ProcessGuard + site 哈希校验（墙 0.012 m/奇异 0.03）",
+  "速度": "robot.yaml vmax/amax × speed_scale=0.1（约十分之一速）",
+  "执行确认": "整句确认 EXECUTE STACKCUPS <臂> <秒>S；--check-only 零发布预检",
+  "失败停发": "任一 guard/夹爪监控触发即 fault 锁存停发，不自动回零",
+  "运行记录": "jsonl 轨迹（事件+逐拍 tick），不记 yaml 哈希——变体归属事后只能推断"
+ },
+ "known_issues": [
+  {
+   "what": "原件夹爪下限正好是 READY 夹爪位，夹爪稍开就触发 Initial gripper feedback outside reviewed range（2026-12-18 00:44 一条预检轨迹 commands_published=0，成因不在模型）。",
+   "fix": "T07 拷贝把两边下限放宽到 -3.45（见变体）；但放宽本参不是默认行为，评测必须记所用 yaml 的哈希。",
+   "seen_in": "ev-t07-r1000-native-fault-gripper 及 00:44 轨迹"
+  },
+  {
+   "what": "2026-12-18 00:59 与 01:05 两条 --execute 轨迹都在右夹爪电流停 1.2 触发 fault（右夹爪位置约 -0.607），失败前已分别发布 437 / 463 条命令；01:03 一条 completed（发布 301 条）。三条结果均未看视频标注成败，不能算成功率。",
+   "fix": "当前盘上版把电流停放宽到 3.0、堵转误差放宽到 1.0，但尚无轨迹验证；正式评测前先用 --check-only 与短时 execute 验证并写 prediction。",
+   "seen_in": "dc-native-tau0-arx63 变体证据（轨迹只作证据，不作正式 eval）"
+  },
+  {
+   "what": "轨迹不记录 execution.yaml 哈希或客户端文件哈希，事后只能按文件时间推断当时用哪个变体（中间版的归属就是推断）。",
+   "fix": "新评测导入时在 client.config_sha256 里填当次 yaml 哈希；本条变体表给出各版哈希供回溯。",
+   "seen_in": "tools/import_native_eval.py（后续导入须填 config_sha256）"
+  },
+  {
+   "what": "speed_scale=0.1 让实际速度只有统一客户端默认（speed=1.0）的约十分之一，同一模型在两个客户端上的动作节奏不可直接比。",
+   "fix": "对比成功率时把客户端当作部署配置的一部分、必须同维度引用各自的 dc 记录，速度差异要在结论里注明。",
+   "seen_in": "全部原生客户端评测"
+  }
+ ],
+ "used_by_evals": [],
+ "notes": "原生客户端怎么用（操作顺序）：① 先核对 shadow 三常量（model_id/权重哈希/任务）与要测的 checkpoint 一致，别直接拿叠杯子的常量跑别的模型；② 先 --check-only 预检（零发布）：看 blockers 为空、fault_latched 为空、高度与夹爪区间都过；③ 短时 --grippers hold 先看臂的节奏与安全（夹爪不动），正常后再 --grippers model；④ 正式跑：清场、手扶急停、在交互终端运行并输入确认整句，T07 测试里确认句形如 EXECUTE STACKCUPS RIGHT <秒>S；⑤ 跑完用 import_native_eval.py 把轨迹导成评测草稿，填 config_id 本条、config_variant 写当次 yaml 变体名、config_sha256 写该 yaml 哈希，成败由看视频的人标注。切记：停机不自动 HOME，故障锁存要用 --reset-fault（要求反馈新鲜且电流平静）或重启流程清，不要绕过。",
+ "source": {
+  "kind": "manual",
+  "path": "arx63 native client (t07_native_client/stackcups_execute.py)",
+  "imported_at": "2026-12-18",
+  "importer_version": null
+ }
+}

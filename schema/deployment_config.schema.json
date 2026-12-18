@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://realrecord.local/schema/deployment_config.schema.json",
+  "title": "部署配置 (deployment config)",
+  "description": "真机推理时机器人侧的客户端配置：入口、代码版本与文件哈希、协议、控制循环、安全层、夹爪策略、参数、配置变体。同一 checkpoint 换了这里任何一项，就是另一个系统；评测记录通过 deployment.client.config_id 关联到这里。",
+  "type": "object",
+  "required": ["id", "name", "kind", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^dc-[a-z0-9][a-z0-9-]*$"},
+    "name": {"type": "string"},
+    "kind": {"type": "string", "enum": ["unified", "native", "other"], "description": "unified=统一客户端（一个入口+profile），native=模型原生客户端（如 τ₀ stackcups_execute）"},
+    "status": {"type": ["string", "null"], "description": "current / legacy / experimental 等，按记录内容自述"},
+    "robot": {"type": ["string", "null"]},
+    "summary": {"type": ["string", "null"]},
+    "captured_at": {"type": ["string", "null"], "description": "本条配置在机器人上核对的日期"},
+    "code_identity": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "repo_label": {"type": ["string", "null"]},
+        "branch": {"type": ["string", "null"]},
+        "git_hash": {"type": ["string", "null"]},
+        "git_dirty": {"type": ["boolean", "null"]},
+        "note": {"type": ["string", "null"]}
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "description": "相对路径或文件名，不写机器绝对路径"},
+          "role": {"type": ["string", "null"]},
+          "sha256": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "entrypoints": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "command": {"type": ["string", "null"]},
+        "dry_run": {"type": ["string", "null"]},
+        "gate": {"type": ["string", "null"], "description": "实际发布前的操作员确认方式"},
+        "note": {"type": ["string", "null"]}
+      }
+    },
+    "workflow_steps": {"type": "array", "items": {"type": "string"}},
+    "protocol": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "wire": {"type": ["string", "null"]},
+        "action_semantics": {"type": ["string", "null"]},
+        "horizon": {"type": ["integer", "null"]},
+        "action_dim": {"type": ["integer", "null"]},
+        "relative_handling": {"type": ["string", "null"]},
+        "server_binding": {"type": ["string", "null"], "description": "如何确认服务端加载的就是目标权重"}
+      }
+    },
+    "loop": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "nominal_hz": {"type": ["number", "null"], "description": "配置的目标控制频率；实测值写在评测记录里"},
+        "replan_default": {"type": ["integer", "null"]},
+        "blend_default": {"type": ["integer", "null"]},
+        "blend_shape": {"type": ["string", "null"]},
+        "time_scale_default": {"type": ["number", "null"]},
+        "request_thread": {"type": ["boolean", "null"]},
+        "note": {"type": ["string", "null"]}
+      }
+    },
+    "gripper_policy": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "control": {"type": ["string", "null"]},
+        "clamp": {"type": ["string", "null"]},
+        "rate": {"type": ["string", "null"]},
+        "reviewed_bounds": {"type": ["string", "null"]},
+        "contact_stop": {"type": ["string", "null"]},
+        "note": {"type": ["string", "null"]}
+      }
+    },
+    "safety_layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "mechanism": {"type": ["string", "null"]},
+          "failure_behavior": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {"type": "string"},
+          "value": {"type": "string"},
+          "unit": {"type": ["string", "null"]},
+          "scope": {"type": ["string", "null"], "enum": ["default", "profile", "cli", "yaml", "robot_config", null]},
+          "note": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "applies_when": {"type": ["string", "null"]},
+          "model_id": {"type": ["string", "null"]},
+          "checkpoint_sha256": {"type": ["string", "null"]},
+          "server_label": {"type": ["string", "null"], "description": "只写主机标签和端口，不写内网地址"},
+          "protocol": {"type": ["string", "null"]},
+          "parameters": {"type": ["object", "null"], "additionalProperties": {"type": ["string", "number", "boolean", "null"]}},
+          "differs": {"type": ["string", "null"]},
+          "sha256": {"type": ["string", "null"], "description": "该变体对应的配置文件哈希（如 profile 或 execution.yaml）"},
+          "evidence": {"type": ["string", "null"], "description": "变体归属的证据强度：记录自带 / 按时间推断等"},
+          "status": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "comparison_dimensions": {
+      "type": ["object", "null"],
+      "description": "横向对比表：维度名到一句话取值。同一批部署配置应使用相同的维度名。",
+      "additionalProperties": {"type": "string"}
+    },
+    "known_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["what"],
+        "additionalProperties": false,
+        "properties": {
+          "what": {"type": "string"},
+          "fix": {"type": ["string", "null"]},
+          "seen_in": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "used_by_evals": {"type": "array", "items": {"type": "string"}, "description": "构建时由评测记录反推填入"},
+    "notes": {"type": ["string", "null"]},
+    "source": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string", "enum": ["auto-import", "manual"]},
+        "path": {"type": ["string", "null"]},
+        "imported_at": {"type": ["string", "null"]},
+        "importer_version": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

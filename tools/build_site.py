@@ -29,7 +29,7 @@ def main():
     a = ap.parse_args()
 
     runs, evals, curves, recipes = [], [], {}, []
-    extra = {"datasets": [], "plans": [], "stacks": [], "groups": [], "vendor_tests": []}
+    extra = {"datasets": [], "plans": [], "stacks": [], "deployments": [], "groups": [], "vendor_tests": [], "series": []}
     srcs = [(os.path.join(ROOT, "records", "runs"), os.path.join(ROOT, "records", "evals"), os.path.join(ROOT, "curves"), False, os.path.join(ROOT, "records", "recipes"))]
     if a.include_local:
         srcs.append((os.path.join(ROOT, ".local", "runs"), os.path.join(ROOT, ".local", "evals"), os.path.join(ROOT, ".local", "curves"), True, os.path.join(ROOT, ".local", "recipes")))
@@ -59,6 +59,8 @@ def main():
         p["used_by_datasets"] = sorted(d["id"] for d in extra["datasets"] if d.get("collection_plan_id") == p["id"])
     for s in extra["stacks"]:
         s["used_by_runs"] = sorted(r["id"] for r in runs if r.get("stack_id") == s["id"])
+    for s in extra["deployments"]:
+        s["used_by_evals"] = sorted(e["id"] for e in evals if ((e.get("deployment") or {}).get("client") or {}).get("config_id") == s["id"])
 
     try:
         ver = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()

@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://realbench.local/schema/collection_series.schema.json",
+  "title": "采集系列 (collection series)",
+  "description": "一次有任务清单、配额和进度台账的数据采集（如 RSS 的 ARX 12 任务）。独立于 ① 采集方案 和 ② 数据集，不和它们混用。计划部分手写，进度（snapshots）只能由 tools/scan_collection.py 从采集目录的 sidecar json 统计，不手填。",
+  "type": "object",
+  "required": ["id", "name", "status", "spec", "robot", "window", "targets", "session_plan", "stations", "tasks", "counting_rules", "snapshots", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^cs-[a-z0-9][a-z0-9-]*$"},
+    "name": {"type": "string"},
+    "project": {"type": "string", "description": "所属课题，如 RSS 论文"},
+    "owner": {"type": "string"},
+    "status": {"type": "string", "enum": ["planned", "collecting", "done", "paused"]},
+    "spec": {
+      "type": "object",
+      "required": ["version", "status", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"type": "string"},
+        "status": {"type": "string", "enum": ["draft", "final"]},
+        "drafted": {"type": ["string", "null"]},
+        "label": {"type": "string", "description": "规格文件名，不写路径"},
+        "sha256": {"type": ["string", "null"]},
+        "note": {"type": "string"}
+      }
+    },
+    "robot": {"type": "string"},
+    "window": {
+      "type": "object",
+      "required": ["start", "end"],
+      "properties": {"start": {"type": "string"}, "end": {"type": "string"}, "note": {"type": "string"}}
+    },
+    "targets": {
+      "type": "object",
+      "description": "每个任务的目标条数，必须等于 session_plan 按 split 的合计",
+      "required": ["train", "val", "test"],
+      "additionalProperties": false,
+      "properties": {"train": {"type": "integer", "minimum": 0}, "val": {"type": "integer", "minimum": 0}, "test": {"type": "integer", "minimum": 0}}
+    },
+    "session_plan": {
+      "type": "array",
+      "minItems": 1,
+      "description": "每个任务的 session 顺序、所属 split 和条数；采集前冻结，不按质量事后调整",
+      "items": {
+        "type": "object",
+        "required": ["session", "split", "episodes", "operator_role"],
+        "additionalProperties": false,
+        "properties": {
+          "session": {"type": "string", "pattern": "^s\\d{2}$"},
+          "split": {"type": "string", "enum": ["train", "val", "test"]},
+          "episodes": {"type": "integer", "minimum": 1},
+          "operator_role": {"type": "string", "enum": ["A", "B"]}
+        }
+      }
+    },
+    "stations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "tasks"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "tasks": {"type": "array", "items": {"type": "string", "pattern": "^T\\d{2}$"}},
+          "capacity_note": {"type": "string"}
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "slug", "name", "quadrant", "station", "cells", "instruction", "arms", "stages", "time_limit_s", "cycle_min"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^T\\d{2}$"},
+          "slug": {"type": "string"},
+          "name": {"type": "string"},
+          "quadrant": {"type": "string", "enum": ["Q1", "Q2", "Q3", "Q4"]},
+          "station": {"type": "string"},
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["cell"],
+              "additionalProperties": false,
+              "properties": {
+                "cell": {"type": "string"},
+                "robot_h": {"type": ["number", "null"]},
+                "human_h": {"type": ["number", "null"]},
+                "total_h": {"type": ["number", "null"], "description": "只有跨动词合计时用（Q4 未见物体）"},
+                "note": {"type": "string"}
+              }
+            }
+          },
+          "instruction": {"type": "string"},
+          "arms": {"type": "string"},
+          "stages": {"type": "integer", "minimum": 1},
+          "time_limit_s": {"type": "integer", "minimum": 1},
+          "cycle_min": {"type": "number", "exclusiveMinimum": 0, "description": "单条周期（分钟），含示范、复位、存盘和休息摊销"},
+          "window": {"type": "string", "description": "规格里的计划采集时段"},
+          "open_questions": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "counting_rules": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "“采了多少”按什么口径数，写明，扫描器按这些规则实现"
+    },
+    "snapshots": {
+      "type": "array",
+      "description": "扫描台账，按时间升序。空数组表示还没扫描过，页面显示“未扫描”，不显示 0",
+      "items": {
+        "type": "object",
+        "required": ["as_of", "tool", "root_label", "tasks", "issues"],
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {"type": "string"},
+          "tool": {"type": "string"},
+          "root_label": {"type": "string"},
+          "tasks": {
+            "type": "object",
+            "propertyNames": {"pattern": "^T\\d{2}$"},
+            "additionalProperties": {
+              "type": "object",
+              "required": ["sessions"],
+              "additionalProperties": false,
+              "properties": {
+                "sessions_csv_sha256": {"type": ["string", "null"]},
+                "warmup": {"type": "integer", "minimum": 0},
+                "unmarked": {"type": "integer", "minimum": 0, "description": "sidecar 里既没有 kept 也没有 discard_reason 的条数，不计入已采"},
+                "orphan_json": {"type": "integer", "minimum": 0, "description": "有 sidecar 但找不到数据文件"},
+                "discard_reasons": {"type": "object", "additionalProperties": {"type": "integer"}},
+                "sessions": {
+                  "type": "object",
+                  "propertyNames": {"pattern": "^s\\d{2}$"},
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["split", "kept", "discarded", "hours_kept"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "split": {"type": ["string", "null"], "enum": ["train", "val", "test", null]},
+                      "kept": {"type": "integer", "minimum": 0},
+                      "discarded": {"type": "integer", "minimum": 0},
+                      "hours_kept": {"type": "number", "minimum": 0},
+                      "operators": {"type": "integer", "minimum": 0, "description": "出现的示范员人数，不记姓名"},
+                      "first_utc": {"type": ["string", "null"]},
+                      "last_utc": {"type": ["string", "null"]}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["level", "text"],
+              "additionalProperties": false,
+              "properties": {"level": {"type": "string", "enum": ["error", "warn"]}, "task": {"type": ["string", "null"]}, "text": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "docs": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "url": {"type": ["string", "null"]}}}},
+    "notes": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {"type": "string", "enum": ["auto-import", "manual"]},
+        "path": {"type": "string"},
+        "imported_at": {"type": ["string", "null"]},
+        "importer_version": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

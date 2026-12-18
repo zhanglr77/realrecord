@@ -1,0 +1,150 @@
+<title>RoboPretrain 权重总览</title>
+<第三方 name="claude:viewport-fit-sides" content="cover">
+<第三方 name="claude:search" content="启智 robopretrain 预训练与 T07 插笔微调权重总览：先试哪个、各自配比与开环验证误差、5090 落位路径，以及 63 号机统一 client 的推理接入步骤。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: single-column report, tables in scroll containers, max width 1080px */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef2f5; --fg:#17202a; --muted:#5b6a77;
+  --accent:#0b6e4f; --accent-soft:#e2f0e9; --warn:#9a5b00; --warn-soft:#fdf0dd;
+  --bad:#b3261e; --bad-soft:#fdeceb; --line:#d7dee5; --code:#e8edf1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151b; --surface:#171e26; --surface2:#1d2631; --fg:#e6edf3; --muted:#9fb0bf;
+    --accent:#4cc38a; --accent-soft:#123527; --warn:#f5b14c; --warn-soft:#3a2a10;
+    --bad:#ff7a72; --bad-soft:#3d1714; --line:#2b3745; --code:#232f3c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151b; --surface:#171e26; --surface2:#1d2631; --fg:#e6edf3; --muted:#9fb0bf;
+  --accent:#4cc38a; --accent-soft:#123527; --warn:#f5b14c; --warn-soft:#3a2a10;
+  --bad:#ff7a72; --bad-soft:#3d1714; --line:#2b3745; --code:#232f3c; color-scheme:dark;
+}
+body{background:var(--bg); color:var(--fg); font-family:Inter,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+.wrap{
+  max-width:1080px; margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:28px 48px;
+  display:flex; flex-direction:column; gap:22px;
+}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"PingFang SC","Microsoft YaHei",sans-serif; text-wrap:balance; margin:0;}
+h1{font-size:clamp(24px,4.5vw,34px); line-height:1.15;}
+h2{font-size:19px; margin-bottom:10px;}
+h3{font-size:15px; margin:14px 0 6px;}
+p{margin:6px 0; line-height:1.65; max-width:65ch;}
+.lead{color:var(--muted); font-size:15px;}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px;}
+.verdict{background:var(--accent-soft); border:1px solid var(--accent); border-radius:12px; padding:18px 20px;}
+.verdict strong{color:var(--accent);}
+.warn{background:var(--warn-soft); border:1px solid var(--warn); border-radius:12px; padding:14px 18px;}
+.warn strong{color:var(--warn);}
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface);}
+table{border-collapse:collapse; width:100%; font-size:13.5px; font-variant-numeric:tabular-nums;}
+th,td{padding:9px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); min-width:0;}
+th{background:var(--surface2); font-weight:600; white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+td.best{background:var(--accent-soft); font-weight:600;}
+.pill{display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; background:var(--accent-soft); color:var(--accent); white-space:nowrap;}
+.pill.warnp{background:var(--warn-soft); color:var(--warn);}
+.pill.badp{background:var(--bad-soft); color:var(--bad);}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; background:var(--code); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere;}
+pre{background:var(--code); border:1px solid var(--line); border-radius:10px; padding:12px 14px; overflow-x:auto; font-size:12.5px; line-height:1.55;}
+pre code{background:none; padding:0;}
+ol,ul{margin:6px 0; padding-left:22px; line-height:1.7;}
+.第三方{color:var(--muted); font-size:13px;}
+.small{font-size:13px; color:var(--muted); line-height:1.6;}
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:720px){ .grid{grid-template-columns:1fr;} }
+.kv{display:flex; flex-direction:column; gap:4px;}
+.kv .k{font-size:12px; color:var(--muted); letter-spacing:.04em;}
+.kv .v{font-weight:600;}
+hr{border:none; border-top:1px solid var(--line); margin:0;}
+</style>
+<div class="wrap">
+
+  <header>
+    <h1>RoboPretrain 权重总览：先试哪个</h1>
+    <p class="lead">启智共享盘 <code>robopretrain/</code> 下的 5 份 Stage-1 v4 预训练权重和 6 组 T07 插笔微调。已拷到 5090（路径见下）。结论先行，细节在表里。</p>
+  </header>
+
+  <section class="verdict">
+    <h2>一句话结论</h2>
+    <p><strong>先试 <code>t07_n110__v4_R_h1000/checkpoint-10000</code></strong>：110 条 T07 数据微调、10000 步、验证集开环 arm MAE <strong>0.0525 rad</strong>，6 组里最好。纯机器人 1000h 预训练（R1000）略优于官方 tau-0-vla-base（0.0543），差距约 3%，但验证集只有 12 条，<strong>1–4% 的差距还不能算显著</strong>；v4 的主要收益是早期收敛更快（4000 步时约低 4%）。</p>
+    <p>预训练权重本身没有针对 T07 微调，<strong>zero-shot 直接上真机会很难</strong>，只能作对照或微调起点。</p>
+  </section>
+
+  <section>
+    <h2>T07 微调 6 组（n110，统一配方，10000 步）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>模型目录</th><th>初始化 base</th><th>验证 arm MAE</th><th>相对对照</th><th>建议</th></tr>
+      <tr><td class="best"><code>t07_n110__v4_R_h1000</code></td><td>R1000（1000h 纯机器人）</td><td class="best">0.0525</td><td>最好</td><td><span class="pill">先试</span></td></tr>
+      <tr><td><code>t07_n110__v4_R_h500</code></td><td>R500（500h 纯机器人）</td><td>0.0533</td><td>−1.8%</td><td>次选</td></tr>
+      <tr><td><code>t07_n110__v4_C_r0p5_39546</code></td><td>Cr0p5（人机 1:2，中间 ckpt）</td><td>0.0533</td><td>−1.8%</td><td>对比人机配比</td></tr>
+      <tr><td><code>t07_n110__v4_J_h1000</code></td><td>J1000（人机各半）</td><td>0.0535</td><td>−1.5%</td><td>对比</td></tr>
+      <tr><td><code>t07_n110__tau0_base</code></td><td>官方 tau-0-vla-base（约 4 万小时）</td><td>0.0543</td><td>对照</td><td>基线</td></tr>
+      <tr><td><code>t07_n110__v4_M_h1000_46137</code></td><td>M1000（人类只取重叠，中间 ckpt）</td><td>0.0546</td><td>+0.6%</td><td>最后</td></tr>
+    </table></div>
+    <p class="small">数据档：训练 110 条、验证 12 条（63 号机 T07 插笔真机数据）。每组原有 checkpoint-1000…10000 共 10 个，5090 上只拷了 checkpoint-10000（每组约 5.7G）；其余 9 个中间 ckpt 未拷，需要时从启智补。</p>
+  </section>
+
+  <section>
+    <h2>预训练 5 份（Stage-1 v4）</h2>
+    <div class="tablewrap"><table>
+      <tr><th>权重</th><th>配比一句话</th><th>步数</th><th>大小</th><th>用途</th></tr>
+      <tr><td><code>s1_v4_R_h1000/checkpoint-52720</code></td><td>1000h <strong>纯机器人</strong>（R_ov 500 + R_only 500）</td><td>52720</td><td>5.7G</td><td>R1000 微调的起点</td></tr>
+      <tr><td><code>s1_v4_R_h500/checkpoint-26352</code></td><td>500h 纯机器人</td><td>26352</td><td>5.7G</td><td>R500 的起点</td></tr>
+      <tr><td><code>s1_v4_C_r0p5_b0p5-0p5/checkpoint-39546</code></td><td>1000h，机器人:人类 = 2:1（中间 6/8）</td><td>39546</td><td>5.7G</td><td>Cr0p5 的起点</td></tr>
+      <tr><td><code>s1_v4_J_h1000/checkpoint-52728</code></td><td>1000h，人机各半</td><td>52728</td><td>5.7G</td><td>J1000 的起点</td></tr>
+      <tr><td><code>s1_v4_M_h1000/checkpoint-46137</code></td><td>1000h，人机各半、人类只取重叠（中间 7/8）</td><td>46137</td><td>5.7G</td><td>M1000 的起点</td></tr>
+    </table></div>
+    <p class="small">另有对照 <code>tau-0-vla-base</code>（软链接到官方原位置，未拷到 5090）。预训练设置：Qwen3.5-2B + MoT action expert，flow matching，全局 batch 4096，lr 2e-5，warmup 1000 后恒定，bf16，一次预测 30 步（H30）。每份不含优化器状态，全量原始 ckpt 在启智项目盘。</p>
+    <h3>配比字母怎么读</h3>
+    <div class="grid">
+      <div class="card kv"><span class="k">四个子集</span><span><strong>E_only</strong> 人类独有任务 · <strong>E_ov</strong> 人类重叠任务 · <strong>R_ov</strong> 机器人重叠任务 · <strong>R_only</strong> 机器人独有任务</span></div>
+      <div class="card kv"><span class="k">参数</span><span><strong>H</strong> 总小时数 · <strong>α</strong> 人类占比 · <strong>β_E / β_R</strong> 人类/机器人数据里重叠部分的占比</span></div>
+      <div class="card kv"><span class="k">字母</span><span><strong>R</strong> 纯机器人 · <strong>J</strong> joint 人机各半 · <strong>M</strong> 人类只取重叠 · <strong>C_r0.5</strong> 人机 = 0.5（α=1/3）</span></div>
+      <div class="card kv"><span class="k">数据源大头</span><span>机器人：AgiBot World Beta、ABC-130k、OXE、RoboMIND；人类：EgoSuite、Human-1M。</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>在 5090 上的位置</h2>
+    <div class="tablewrap"><table>
+      <tr><th>内容</th><th>5090 路径</th><th>状态</th></tr>
+      <tr><td>预训练 5 份（全量）</td><td><code>~/robot_inference/robopretrain/stage1_v4_pretrain/</code></td><td><span class="pill">已拷完并验数</span></td></tr>
+      <tr><td>T07 微调 checkpoint-10000 ×6 + 说明/代码快照</td><td><code>~/robot_inference/robopretrain/t07_insertpen_ft_n110/</code></td><td><span class="pill">已拷完并验数</span></td></tr>
+      <tr><td>T07 微调中间 ckpt（每组 9 个，约 300G）</td><td>未拷，仍在启智共享盘</td><td>需要时补拷</td></tr>
+      <tr><td>PI0.5 插笔（已在服务，pi05_insertpens/n30）</td><td><code>~/robot_inference/model_service_dev/models/pi05_insertpens/</code></td><td>manager 正在服务（8000 端口）</td></tr>
+    </table></div>
+    <p class="small">5090 磁盘 937G，已用约 13%。传输路径：启智共享盘 → GPU 卡 → 本机流式转发 → 5090（本机不落盘）。</p>
+  </section>
+
+  <section>
+    <h2>怎么推理（63 统一 client）</h2>
+    <p>63 上的统一客户端是 <code>~/arx_client/run</code>，所有模型共用一个入口，只换 profile：</p>
+    <pre><code># 先查服务是否对上协议（不动机器人）
+python3 common/tools/check_service.py --profile &lt;name&gt;
+
+# 空跑（不发布、不去 READY）
+PROFILE=&lt;name&gt; ~/arx_client/run &lt;标签&gt; 30 --dry-run
+
+# 真机（必须在机器人旁边、清空工作区、急停在手）
+PROFILE=&lt;name&gt; ~/arx_client/run &lt;标签&gt; 60</code></pre>
+    <ol>
+      <li>在 5090 上把目标 checkpoint 挂成服务：现有 manager（<code>model_service_dev</code>）走 <code>/predict</code> 接口（3090/5090 的 8000 端口正在服务 pi05）。T07 的 tau0 权重部署合同已声明 <code>joint_position_command</code>、30 步 chunk、14 维，与 63 的 v1 客户端（horizon 30、dim 14）对齐，但 runtime 里还缺 <code>configs/arx_t07_insertpen_abs</code> 数据模块——从微调代码快照 <code>code/configs/</code> 补进 runtime 后，新建一个模型实例指向 checkpoint-10000。</li>
+      <li>63 与服务的接口要对齐：manager 的 <code>/predict</code>（JSON）与 63 v1 客户端（health + contract + sessions + multipart action-chunks）不是同一个协议，需要像 pi05 那样加一层 v1 适配，或直接在 5090 起 v1 服务端。</li>
+      <li>在 63 的 <code>common/profiles/</code> 写新 profile：<code>model_id</code>、<code>checkpoint_sha256</code>（权重文件哈希）、<code>server_url</code>、<code>task="Put the pen into the pen holder."</code>、<code>protocol="v1"</code>。</li>
+      <li>先 <code>check_service.py</code>，再 <code>--dry-run</code>，最后才允许真机闭环；预训练 base 做 zero-shot 时尤其要慢速、人在旁边。</li>
+    </ol>
+    <div class="warn"><p style="margin:0"><strong>还没打通的环节（如实标注）：</strong>T07 的 runtime 配置模块未补入、v1 适配服务未建、63 端 profile 未写。所以现在还不能直接真机跑这 6 组微调；上面是打通的顺序。部署合同里 <code>hardware_validated=false</code>，开环验证之外的真机效果未知。</p></div>
+  </section>
+
+  <section>
+    <h2>登记情况</h2>
+    <p>这 11 份权重已登记进 <strong>RealRecord</strong>（原 RealBench，已改名；GitHub：<code>zhanglr77/realrecord</code>）：预训练 5 条为 <code>tr-robopretrain-v4-*</code>，T07 微调 6 条为 <code>tr-t07-n110-*</code>，状态均为已训练完成、待真机测试。T07 采集数据（63 机 122 集快照）登记为 <code>ds-t07-insert-pen-v1</code>。</p>
+    <p class="第三方">来源：启智共享盘 <code>robopretrain/</code> 两份 README（2026-12-17，负责人 zhangjinyu）与各模型 <code>openloop_val_curve.json</code>。验证集仅 12 条，组间差距未做显著性检验。</p>
+  </section>
+
+</div>
