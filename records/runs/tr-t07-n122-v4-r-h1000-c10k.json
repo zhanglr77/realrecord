@@ -1,0 +1,151 @@
+{
+ "id": "tr-t07-n122-v4-r-h1000-c10k",
+ "name": "T07 插笔 n122 全量部署续训 R1000（累计 20000 步，推荐真机）",
+ "owner": "zhangjinyu",
+ "family": "tau0",
+ "kind": "finetune",
+ "kind_note": "待真机测试（README 标注）。续训终态 checkpoint-10000（累计 20000 步）。训练集内 12 集复核 arm MAE 0.00998 rad，不能与 n110 留出验证 0.0525 对比。权重文件已落位推理主机 5090 对应目录（sha256 3997889e…dfca6fe5）；小文件已就位。数据配方见 rc-t07-insertpen-n122。",
+ "kind_suggested": "finetune",
+ "baseline_id": "tr-t07-n110-tau0-base",
+ "recipe_id": "rc-t07-insertpen-n122",
+ "stack_id": "st-tau0-h100",
+ "base": {
+  "model_path": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_R_h1000/checkpoint-10000",
+  "base_run_id": "tr-t07-n110-v4-r-h1000"
+ },
+ "data": {
+  "sources": [
+   {
+    "name": "T07 插笔真机数据（63 号机采集，n122 全量部署档）",
+    "episodes": 122,
+    "weight": 1.0,
+    "kind": "success"
+   }
+  ],
+  "train_episodes": 122,
+  "val_episodes": 0,
+  "train_anchors": null,
+  "split_file": null,
+  "split_sha256": null,
+  "config_name": "arx_t07_insertpen_abs_n122"
+ },
+ "hparams": {
+  "max_steps": 10000,
+  "per_device_batch": 16,
+  "grad_accum": 1,
+  "global_batch": 128,
+  "learning_rate": 1e-05,
+  "scheduler": "cosine",
+  "warmup_steps": 100,
+  "weight_decay": null,
+  "seed": 42,
+  "trainable": [],
+  "extra": {
+   "continuation": "从对应 n110 checkpoint-10000 加载权重，优化器重新初始化；续训 10000 步，累计 20000 步",
+   "lr_peak": 1e-05,
+   "cosine_to": 0
+  }
+ },
+ "hardware": {
+  "machine": "启智",
+  "gpus": 8,
+  "gpu_type": null,
+  "gpu_indices": null
+ },
+ "code": {
+  "repo": "tau0vla-arx-t07（启智项目盘 zhangjinyu-253108120325/code/tau0vla-arx-t07；导出/推理复用 5090 n110 code 快照）",
+  "git_hash": "38fc049177ac65c4ccc9e050b39c06cc81a5cdd3",
+  "dirty": null,
+  "command": null,
+  "config_yaml_sha256": null
+ },
+ "time": {
+  "start": null,
+  "end": null,
+  "status_reason": null
+ },
+ "status": "finished",
+ "loss": {
+  "first": 0.013217926025390625,
+  "final": 0.004223,
+  "final_window": 100,
+  "curve_file": "curves/tr-t07-n122-v4-r-h1000-c10k.json",
+  "summary_bad": false
+ },
+ "checkpoints": [
+  {
+   "step": 10000,
+   "path": "robopretrain/t07_insertpen_ft_n122/t07_n122__v4_R_h1000_c10k/checkpoint-10000",
+   "sha256": "3997889ebeee180091a39a8ddbcc5c5173204b4ad83514e4cd73fbb3dfca6fe5",
+   "hf_repo": null,
+   "hf_revision": null,
+   "kept": true
+  }
+ ],
+ "deployed_as": [],
+ "evals_offline": [],
+ "evals_closed": [],
+ "notes": "待真机测试（README 标注）。续训终态 checkpoint-10000（累计 20000 步）。训练集内 12 集复核 arm MAE 0.00998 rad，不能与 n110 留出验证 0.0525 对比。权重文件已落位推理主机 5090 对应目录（sha256 3997889e…dfca6fe5，6,030,951,200 字节）；小文件已就位。loss.final 取末 100 个记录点均值（window=100）；末单点 loss 单独放在设计指标。数据配方见 rc-t07-insertpen-n122。",
+ "source": {
+  "kind": "manual",
+  "path": "启智共享盘 robopretrain/t07_insertpen_ft_n122/README.md + t07_run.json + trainer_state.json + openloop_val/report.json",
+  "imported_at": "2026-12-18T17:20:00+08:00",
+  "importer_version": "hand-0.1"
+ },
+ "highlight_new": true,
+ "artifacts": [
+  {
+   "label": "最终 checkpoint",
+   "path": "robopretrain/t07_insertpen_ft_n122/t07_n122__v4_R_h1000_c10k/checkpoint-10000",
+   "kind": "checkpoint",
+   "note": "model.safetensors sha256 3997889e…dfca6fe5（6,030,951,200 字节，已落位 5090 副本）；其余小文件已同步"
+  },
+  {
+   "label": "训练曲线来源",
+   "path": "robopretrain/t07_insertpen_ft_n122/t07_n122__v4_R_h1000_c10k/checkpoint-10000/trainer_state.json",
+   "kind": "curve-source",
+   "note": "log_history 共 1001 点，已导入 curves/tr-t07-n122-v4-r-h1000-c10k.json（降采样 240 点）"
+  },
+  {
+   "label": "开环训练集内复核报告",
+   "path": "robopretrain/t07_insertpen_ft_n122/t07_n122__v4_R_h1000_c10k/checkpoint-10000/openloop_val/report.json",
+   "kind": "openloop",
+   "note": "样本内复核：arm MAE 0.0100 rad，12 集/192 样本；不是独立验证"
+  },
+  {
+   "label": "开环曲线",
+   "path": "robopretrain/t07_insertpen_ft_n122/t07_n122__v4_R_h1000_c10k/openloop_val_curve.json",
+   "kind": "openloop",
+   "note": "10 个 ckpt 的训练集内复核 arm MAE"
+  },
+  {
+   "label": "运行配置",
+   "path": "robopretrain/t07_insertpen_ft_n122/t07_n122__v4_R_h1000_c10k/resolved_config_full.yaml",
+   "kind": "config",
+   "note": "同目录另有 t07_run.json / train.yaml；t07_run.json 记录 base=对应 n110 ckpt、git 38fc049"
+  }
+ ],
+ "design": {
+  "summary": "T07 插笔部署推荐模型：n110 R1000 在全部 122 条真机数据上续训 10000 步（累计 20000 步），把原 12 条留出数据也用于训练。",
+  "bullets": [
+   "初始化：n110 R1000（1000h 纯机器人预训练 + n110 微调）checkpoint-10000；续训再跑 10000 步。",
+   "lr 峰值 1e-5（n110 微调为 2e-5），warmup 100，cosine 衰减到 0；优化器重新初始化。",
+   "末 100 个记录点 loss 均值约 0.00422（README 末 100 步口径约 0.0044）。",
+   "开环复核 MAE 0.0100（左 0.0129 / 右 0.0070 / 夹爪 0.0056），192 样本，均在训练集内。"
+  ],
+  "metrics": {
+   "val_arm_mae_rad": 0.009979738853871822,
+   "val_arm_rmse_rad": 0.06004508584737778,
+   "val_left_arm_mae_rad": 0.012912251986563206,
+   "val_right_arm_mae_rad": 0.007047224789857864,
+   "val_gripper_mae_raw": 0.005629498511552811,
+   "val_first_step_mae_rad": 0.008755316026508808,
+   "val_episodes": 12,
+   "val_samples": 192,
+   "checkpoint_step": 10000,
+   "in_sample_recheck": true,
+   "last100_loss_mean": 0.004223,
+   "last_step_loss": 0.006432867050170899
+  }
+ }
+}
