@@ -1,207 +1,239 @@
 {
- "id": "dc-guided-rtc-arx63",
- "name": "Train-free RTC guided 引导 · τ₀叠毛巾（4090引导服务+统一客户端）",
- "kind": "unified",
- "status": "experimental",
- "robot": "arx63",
- "summary": "免训练 RTC（train-free guided）：不重训模型，服务端在生成新 chunk 时用客户端送来的已执行前缀做 VJP guidance，把新块前段对齐到旧块承诺的轨迹，消除块间接缝。模型仍是原来的 τ₀ 叠毛巾 relative 权重（与 10089 原服务同一份 checkpoint 的第二副本加载）；63 号机侧仍是统一客户端 policy_client_cmd.py，只需 profile 里 rtc=guided 并带 rtc_prefix。2026-11-16 离线回放与真机 dry-run（静止于 READY）验证通过、接缝差由约 7 mrad 降到约 2 mrad；未找到真实 guided 叠毛巾执行跑的归档（63 上无该 profile 的真实运行目录），故本条只记录配置与已验证范围，不冒充真机评测。",
- "captured_at": "2026-11-16",
- "code_identity": {
-  "repo_label": "机器人本地工作区 arx_x5_lift_optimize_main_ready（客户端）；4090 引导服务代码在 pc_eval_claude/rtc/（子类/monkeypatch 扩展 tau0_vla 类，不改源文件）",
-  "branch": "硬件ready版本",
-  "git_hash": "117f8179aaf2f23d6077dd1f0ae75b6fbd81e180",
-  "git_dirty": true,
-  "note": "客户端代码版本以 dc-unified-arx63 的文件哈希为准（policy_client_cmd.py 1ba277a4…）；guided 服务端代码在 4090 上，2026-12-18 从本机已连不上核对（该机地址/主机密钥已变化），其文件哈希未记录。"
- },
- "files": [
-  {
-   "name": "机器人本机 common/profiles/tau0-fold-blue-guided.json",
-   "role": "guided 专用 profile（模型 id、权重哈希、服务端端口、rtc_prefix=12）",
-   "sha256": "07ecd1c48c3ffaf08a6d53646e7755d9f101f39b1fefe9ff58718cf2d9e7b67e"
+  "id": "dc-guided-rtc-arx63",
+  "name": "Train-free RTC guided 引导 · τ₀叠毛巾（4090引导服务+统一客户端）",
+  "kind": "unified",
+  "status": "experimental",
+  "robot": "arx63",
+  "summary": "免训练 RTC（train-free guided）：不重训模型，服务端在生成新 chunk 时用客户端送来的已执行前缀做 VJP guidance，把新块前段对齐到旧块承诺的轨迹，消除块间接缝。模型仍是原来的 τ₀ 叠毛巾 relative 权重（与 10089 原服务同一份 checkpoint 的第二副本加载）；63 号机侧仍是统一客户端 policy_client_cmd.py，只需 profile 里 rtc=guided 并带 rtc_prefix。2026-11-16 离线回放与真机 dry-run（静止于 READY）验证通过、接缝差由约 7 mrad 降到约 2 mrad；未找到真实 guided 叠毛巾执行跑的归档（63 上无该 profile 的真实运行目录），故本条只记录配置与已验证范围，不冒充真机评测。",
+  "captured_at": "2026-11-16",
+  "code_identity": {
+    "repo_label": "机器人本地工作区 arx_x5_lift_optimize_main_ready（客户端）；4090 引导服务代码在 pc_eval_claude/rtc/（子类/monkeypatch 扩展 tau0_vla 类，不改源文件）",
+    "branch": "硬件ready版本",
+    "git_hash": "117f8179aaf2f23d6077dd1f0ae75b6fbd81e180",
+    "git_dirty": true,
+    "note": "客户端代码版本以 dc-unified-arx63 的文件哈希为准（policy_client_cmd.py 1ba277a4…）；guided 服务端代码在 4090 上，2026-12-18 从本机已连不上核对（该机地址/主机密钥已变化），其文件哈希未记录。"
   },
-  {
-   "name": "机器人本机 common/tools/policy_client_cmd.py",
-   "role": "统一客户端主循环：--rtc-prefix 把旧 chunk 已执行前缀随请求发出",
-   "sha256": "1ba277a456c8aba73887f62fe5918724353d0a6d88120b5f86676c927e2b7b37"
+  "files": [
+    {
+      "name": "机器人本机 common/profiles/tau0-fold-blue-guided.json",
+      "role": "guided 专用 profile（模型 id、权重哈希、服务端端口、rtc_prefix=12）",
+      "sha256": "07ecd1c48c3ffaf08a6d53646e7755d9f101f39b1fefe9ff58718cf2d9e7b67e"
+    },
+    {
+      "name": "机器人本机 common/tools/policy_client_cmd.py",
+      "role": "统一客户端主循环：--rtc-prefix 把旧 chunk 已执行前缀随请求发出",
+      "sha256": "1ba277a456c8aba73887f62fe5918724353d0a6d88120b5f86676c927e2b7b37"
+    },
+    {
+      "name": "推理主机5090 models/tau0_foldblue_guided/guided_server.py",
+      "role": "复原版guided服务端（线协议guided_rtc_v1，前缀条件注入）；本机备份在 guided_rtc_service/",
+      "sha256": "c246bdd3f07b97a38c7be34ab88a00ab1e5a3788b37446c7f34bf22fa4eaa37a"
+    },
+    {
+      "name": "推理主机5090 models/tau0_foldblue_guided/start_guided_10090.sh",
+      "role": "复原服务启动脚本（先cd到tau0_runtime根再起10090，含IP白名单）",
+      "sha256": "9bbdb1c811a9c60440d78330d282d52c15dfc293ed1c98fa0493f0a63fbaefa1"
+    }
+  ],
+  "entrypoints": {
+    "command": "PROFILE=tau0-fold-blue-guided arx_client/run <标签> <秒数>（profile 已带 rtc_prefix=12；guided 服务须经 SSH 转发到机器人本机 10090）",
+    "dry_run": "PROFILE=tau0-fold-blue-guided arx_client/run <标签> <秒数> --dry-run（2026-11-16 已验证：10090+rtc-prefix=12 与 10089+rtc-prefix=0 均 server ok）",
+    "gate": "与统一客户端相同：入口脚本检查后回 READY，倒计时 3 秒并输入 EXECUTE 才发布。",
+    "note": "显存约束：4090 只有约 24.6GB，10089 原服务、10090 guided（第二副本约 5.7GB）、10091 train-time 模型不能同时开；guided 后来被停掉（见已知问题）。"
+  },
+  "workflow_steps": [
+    "在 4090 上用 ~/pc_eval_claude/rtc/start-rtc.sh 启动引导服务（端口 10090，只监听本机）：它加载与 10089 完全相同的叠毛巾 relative 权重副本（~5.7GB），不改原服务；没有 action_prefix 时输出与原服务逐元素一致（已验证）。",
+    "写好并验证逆变换：服务端把模型输出的完整变换（归一化/相对量/40维映射）逆转，把客户端送来的绝对前缀 (D,14) 转回模型空间 [1,30,40]，正逆往返误差约 1e-5。",
+    "推理时客户端每请求带上 action_prefix（旧 chunk 从当前样本时刻起将执行的 N 步绝对指令，N≤12）与可选 rtc_weight；服务端以 VJP guidance 把新 chunk 前 D 步对齐到前缀，并把前缀逐位保留在返回块前段，响应回显 rtc_delay 与实际权重、prefix_error。",
+    "客户端按统一客户端的 replan/blend/time_scale 执行返回块（guided 版 profile：replan 12、blend 6、time_scale 1.3）。"
+  ],
+  "protocol": {
+    "wire": "arx_lift2s_command_http_v1 + 请求扩展字段 action_prefix / rtc_weight（无前缀时与原 v1 完全兼容）",
+    "action_semantics": "服务端返回绝对关节命令；前缀为绝对关节指令，服务端内部转回模型空间做 guidance",
+    "horizon": 30,
+    "action_dim": 14,
+    "relative_handling": "模型内部相对量由服务端处理；guidance 在模型空间做，返回前还原为绝对 14 维",
+    "server_binding": "profile 写死 model_id 与 checkpoint_sha256，统一客户端启动时核对；guided 与原服务加载同一权重副本，哈希必须一致"
+  },
+  "loop": {
+    "nominal_hz": 200,
+    "replan_default": 12,
+    "blend_default": 6,
+    "blend_shape": "linear",
+    "time_scale_default": 1.3,
+    "request_thread": true,
+    "note": "time_scale 1.3 沿用叠毛巾 relative 的 profile 口径；原服务推理约 145ms，guided 的额外开销在离线验证中测量（见会话报告口径，未做成常驻对比表）。"
+  },
+  "gripper_policy": {
+    "control": "与统一客户端完全相同（跟随模型输出、钳制+限速），guidance 只改 chunk 生成、不改夹爪门控",
+    "clamp": "钳制到 [--gripper-open, 0]，默认 -3.3",
+    "rate": "--gripper-vmax 默认 2.0 rad/s",
+    "reviewed_bounds": "无原生客户端式审核区间门；READY 夹爪位在 robot.yaml",
+    "contact_stop": "夹爪电流只记录；臂的电流保护与墙/限速仍走统一客户端安全层",
+    "note": "guided 服务端不做任何机器人侧安全判断，安全全在 63 号机统一客户端。"
+  },
+  "safety_layers": [
+    {
+      "name": "统一客户端安全层（TeleopIK/RateLimiter/CurrentGuard）",
+      "mechanism": "与 dc-unified-arx63 完全相同，guided 不改变机器人侧任何安全逻辑",
+      "failure_behavior": "与统一客户端相同：停发/退出"
+    },
+    {
+      "name": "服务端无前缀等价性",
+      "mechanism": "无 action_prefix 时引导服务输出与原 10089 服务逐元素相同（固定种子已验证），可随时切回原服务对比",
+      "failure_behavior": "异常时改用原 profile tau0-fold-blue（10089）"
+    },
+    {
+      "name": "前缀校验",
+      "mechanism": "action_prefix 长度 D≤12，超限拒绝；响应回显 rtc_prefix_max_abs_error（前缀保留误差）",
+      "failure_behavior": "请求被拒，客户端按无 guidance 处理/报错退出"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "rtc_prefix",
+      "value": "12",
+      "unit": "步",
+      "scope": "profile",
+      "note": "从旧 chunk 带入的前缀长度（≤12）；profile 已写死，命令行 --rtc-prefix 可覆盖并记入指纹"
+    },
+    {
+      "key": "rtc_weight",
+      "value": "10.0",
+      "unit": null,
+      "scope": "default",
+      "note": "guidance 权重 β；离线验证 ≥10 后饱和，客户端默认值即 10"
+    },
+    {
+      "key": "rtc_mask",
+      "value": "linear",
+      "unit": null,
+      "scope": "default",
+      "note": "前缀权重掩码形状，可选 linear/exp"
+    },
+    {
+      "key": "replan",
+      "value": "12",
+      "unit": "步",
+      "scope": "profile",
+      "note": "与叠毛巾其它 profile 一致"
+    },
+    {
+      "key": "blend",
+      "value": "6",
+      "unit": "步",
+      "scope": "profile",
+      "note": "新块混合步数"
+    },
+    {
+      "key": "time_scale",
+      "value": "1.3",
+      "unit": null,
+      "scope": "profile",
+      "note": "沿用叠毛巾 relative 口径：读 chunk 快 30%"
+    },
+    {
+      "key": "server port (guided)",
+      "value": "10090",
+      "unit": null,
+      "scope": "profile",
+      "note": "4090 本机端口，经 SSH 转发映射到机器人本机 10090；原服务为 10089、train-time 为 10091"
+    }
+  ],
+  "variants": [
+    {
+      "name": "tau0-fold-blue-guided",
+      "applies_when": "τ₀ 叠毛巾 relative + train-free RTC 引导（本机三份叠毛巾 profile 之一）",
+      "model_id": "tau0-fold-blue-relative-20261115",
+      "checkpoint_sha256": "48bbc4d347619084c1c37991b522f760fa38efd0ccfc37615961ea8ebfac8f58",
+      "server_label": "4090 端口 10090 的 guided 服务（权重为 10089 同一份叠毛巾 relative 副本）",
+      "protocol": "v1+action_prefix",
+      "parameters": {
+        "replan": 12,
+        "blend": 6,
+        "time_scale": 1.3,
+        "rtc": "guided",
+        "rtc_prefix": 12
+      },
+      "differs": "只比 tau0-fold-blue 基线多了服务端 guidance：请求带旧块前缀 12 步，服务端 VJP 对齐新块前段",
+      "sha256": "07ecd1c48c3ffaf08a6d53646e7755d9f101f39b1fefe9ff58718cf2d9e7b67e",
+      "evidence": "profile 原文 + 2026-11-16 离线回放（replay_fold episode_48）与真机 dry-run 验证；无真实执行跑的归档",
+      "status": "experimental"
+    },
+    {
+      "name": "tau0-guided-rtc-20261117（精确VJP版）",
+      "applies_when": "4090 上 2026-11-17 出现的 train-free 精确 VJP 版本（仍是同一叠毛巾权重）",
+      "model_id": "tau0-fold-blue-relative-20261115",
+      "checkpoint_sha256": "48bbc4d347619084c1c37991b522f760fa38efd0ccfc37615961ea8ebfac8f58",
+      "server_label": "4090 上 tau0-guided-rtc-20261117 目录（deployment.json 标注 gpu_validation=pending）",
+      "protocol": "v1+action_prefix",
+      "parameters": {},
+      "differs": "与上一变体是否为同一实现未核实（另一个会话放入，未经本记录核对）",
+      "sha256": null,
+      "evidence": "会话记录：该目录不是当时会话所建，deployment.json 写 gpu_validation pending，未验证",
+      "status": "experimental"
+    },
+    {
+      "name": "5090复原服务（2026-12-18，guided_rtc_v1 前缀条件注入）",
+      "applies_when": "原4090引导服务下线后在5090上重写复原的train-free RTC服务；线协议为63原生客户端 stackcups_guided_rtc.py 的 arx_lift2s_command_guided_rtc_v1，与上面历史4090服务（统一客户端v1+action_prefix扩展）不是同一线协议，不要混用",
+      "model_id": "tau0-fold-blue-relative-20261115",
+      "checkpoint_sha256": "48bbc4d347619084c1c37991b522f760fa38efd0ccfc37615961ea8ebfac8f58",
+      "server_label": "推理主机5090 端口10090",
+      "protocol": "arx_lift2s_command_guided_rtc_v1",
+      "parameters": {
+        "inference_delay_max": 12,
+        "mode": "guided",
+        "replan": 12
+      },
+      "differs": "机制与历史4090版不同：进程内打开training_time_rtc门（rtc_max_delay=12），用模型自带action_prefix前缀条件注入（前缀token时间步置0），不是历史版的VJP guidance（无rtc_weight）；权重与runtime源文件不改；与10089原生v1服务可同时驻留",
+      "sha256": "c246bdd3f07b97a38c7be34ab88a00ab1e5a3788b37446c7f34bf22fa4eaa37a",
+      "evidence": "2026-12-18冒烟通过：health/contract/会话、delay=0与delay=12两段chunk，回显guided_rtc正确，前12步与送入前缀逐位一致（rtc_prefix_max_abs_error约7.4e-09）；未做真机闭环验证",
+      "status": "experimental"
+    }
+  ],
+  "comparison_dimensions": {
+    "入口": "arx_client/run + PROFILE=tau0-fold-blue-guided（服务端在4090另起10090）",
+    "模型绑定": "与10089基线同一权重同一哈希，第二副本加载",
+    "协议": "v1 + action_prefix 扩展（无前缀时与原v1等价）",
+    "重规划与混合": "replan 12；blend 6 步客户端混合仍在；区别在服务端生成时已对齐前缀",
+    "时间缩放": "time_scale 1.3（沿用叠毛巾口径）",
+    "控制频率": "客户端目标200Hz，实测以各次运行为准",
+    "回 READY": "统一客户端启动时回READY，与基线相同",
+    "夹爪": "与统一客户端相同（钳制+限速，无审核区间门）",
+    "安全层": "统一客户端安全层不变；服务端不做机器人安全判断",
+    "速度": "robot.yaml vmax/amax，--speed 默认1.0",
+    "执行确认": "倒计时3s + EXECUTE；--dry-run不发布",
+    "失败停发": "电流HOLD/LATCH、命令图变化、启动门失败均停发/退出",
+    "运行记录": "统一客户端运行目录（指纹含profile哈希与rtc参数）；离线验证报告在会话记录中"
+  },
+  "known_issues": [
+    {
+      "what": "4090 显存约24.6GB：10089原服务+10090 guided副本+10091 train-time模型不能同时开，guided 后来被停掉（无 action_prefix 时10090与10089等价，对比时可只留10090）。",
+      "fix": "三选二启动；需要 guided 对比时停10089只留10090，或停其它服务腾显存（需机主同意）。",
+      "seen_in": "2026-11-16~17 会话验证记录"
+    },
+    {
+      "what": "截至2026-12-18未找到 guided 叠毛巾的真实执行跑（63号机运行目录中无 tau0-fold-blue-guided 的真实运行，只有离线回放与dry-run验证）；本条不作为真机评测证据。",
+      "fix": "真机验证时按统一客户端流程跑并把运行目录（npz+req帧）建成⑦评测，config_id 指向本条、变体填 tau0-fold-blue-guided。",
+      "seen_in": "2026-12-18 盘点63号机 arx_runs / inference-client-data"
+    },
+    {
+      "what": "4090引导机现在从本机连不上复核（地址/主机密钥已变化，疑似机器已变更用途），服务端代码哈希与当前是否还在运行未核实。",
+      "fix": "需要复验时先确认4090现址与登录方式，再核对 ~/pc_eval_claude/rtc/start-rtc.sh 与进程。",
+      "seen_in": "2026-12-18 只读探测"
+    },
+    {
+      "what": "原4090引导服务（pc_eval_claude/rtc/）已下线不可达，代码原件已丢失；2026-12-18在5090端口10090以重写版复原（guided_rtc_v1协议+前缀条件注入；与历史VJP guidance机制不同，数值行为不保证一致）。",
+      "fix": "真机使用走63原生guided客户端指向5090:10090，真机前先--check-only；若要与历史4090版做严格对比需另行复刻VJP guidance。5090可与10089同时驻留（显存足够）。",
+      "seen_in": "2026-12-18复原与冒烟验收（weights为fold-blue-relative-20261115，sha同上）"
+    }
+  ],
+  "used_by_evals": [],
+  "notes": "模型位置（脱敏）：导出包在4090的 deployment-staging/fold-blue-relative-20261115/tau0-relative（软链接到 snapshot/releases 同名发布），原服务10089与guided服务10090加载的是同一份权重；对应训练记录 tr-tau0-foldblue-rel-1115（checkpoint-10000）。与 train-time RTC（dc-unified 的 tau0-fold-blue-trainrtc 变体、协议v2、不同权重）不是一回事，比较时不能混。客户端用法细节见 dc-unified-arx63 的入口与流程章节。 归档约定：每次真机试验把关节曲线图（命令 vs 实测，tools/archive_trial_curves.py 生成）与视频一起回填到评测记录 trials[].curves/videos，仅预检/零发布不建试验。 2026-12-18复原版（5090:10090，guided_rtc_v1）见本条 variants 末项与 known_issues 末项；客户端是63原生 stackcups_guided_rtc.py 而非统一客户端 profile，两条线不可混用。",
+  "source": {
+    "kind": "manual",
+    "path": "ARX采集会话记录（2026-11-16 guided离线验证与dry-run）+ 63号机profile原文",
+    "imported_at": "2026-12-18T16:40:00+08:00",
+    "importer_version": "hand-0.1"
   }
- ],
- "entrypoints": {
-  "command": "PROFILE=tau0-fold-blue-guided arx_client/run <标签> <秒数>（profile 已带 rtc_prefix=12；guided 服务须经 SSH 转发到机器人本机 10090）",
-  "dry_run": "PROFILE=tau0-fold-blue-guided arx_client/run <标签> <秒数> --dry-run（2026-11-16 已验证：10090+rtc-prefix=12 与 10089+rtc-prefix=0 均 server ok）",
-  "gate": "与统一客户端相同：入口脚本检查后回 READY，倒计时 3 秒并输入 EXECUTE 才发布。",
-  "note": "显存约束：4090 只有约 24.6GB，10089 原服务、10090 guided（第二副本约 5.7GB）、10091 train-time 模型不能同时开；guided 后来被停掉（见已知问题）。"
- },
- "workflow_steps": [
-  "在 4090 上用 ~/pc_eval_claude/rtc/start-rtc.sh 启动引导服务（端口 10090，只监听本机）：它加载与 10089 完全相同的叠毛巾 relative 权重副本（~5.7GB），不改原服务；没有 action_prefix 时输出与原服务逐元素一致（已验证）。",
-  "写好并验证逆变换：服务端把模型输出的完整变换（归一化/相对量/40维映射）逆转，把客户端送来的绝对前缀 (D,14) 转回模型空间 [1,30,40]，正逆往返误差约 1e-5。",
-  "推理时客户端每请求带上 action_prefix（旧 chunk 从当前样本时刻起将执行的 N 步绝对指令，N≤12）与可选 rtc_weight；服务端以 VJP guidance 把新 chunk 前 D 步对齐到前缀，并把前缀逐位保留在返回块前段，响应回显 rtc_delay 与实际权重、prefix_error。",
-  "客户端按统一客户端的 replan/blend/time_scale 执行返回块（guided 版 profile：replan 12、blend 6、time_scale 1.3）。"
- ],
- "protocol": {
-  "wire": "arx_lift2s_command_http_v1 + 请求扩展字段 action_prefix / rtc_weight（无前缀时与原 v1 完全兼容）",
-  "action_semantics": "服务端返回绝对关节命令；前缀为绝对关节指令，服务端内部转回模型空间做 guidance",
-  "horizon": 30,
-  "action_dim": 14,
-  "relative_handling": "模型内部相对量由服务端处理；guidance 在模型空间做，返回前还原为绝对 14 维",
-  "server_binding": "profile 写死 model_id 与 checkpoint_sha256，统一客户端启动时核对；guided 与原服务加载同一权重副本，哈希必须一致"
- },
- "loop": {
-  "nominal_hz": 200,
-  "replan_default": 12,
-  "blend_default": 6,
-  "blend_shape": "linear",
-  "time_scale_default": 1.3,
-  "request_thread": true,
-  "note": "time_scale 1.3 沿用叠毛巾 relative 的 profile 口径；原服务推理约 145ms，guided 的额外开销在离线验证中测量（见会话报告口径，未做成常驻对比表）。"
- },
- "gripper_policy": {
-  "control": "与统一客户端完全相同（跟随模型输出、钳制+限速），guidance 只改 chunk 生成、不改夹爪门控",
-  "clamp": "钳制到 [--gripper-open, 0]，默认 -3.3",
-  "rate": "--gripper-vmax 默认 2.0 rad/s",
-  "reviewed_bounds": "无原生客户端式审核区间门；READY 夹爪位在 robot.yaml",
-  "contact_stop": "夹爪电流只记录；臂的电流保护与墙/限速仍走统一客户端安全层",
-  "note": "guided 服务端不做任何机器人侧安全判断，安全全在 63 号机统一客户端。"
- },
- "safety_layers": [
-  {
-   "name": "统一客户端安全层（TeleopIK/RateLimiter/CurrentGuard）",
-   "mechanism": "与 dc-unified-arx63 完全相同，guided 不改变机器人侧任何安全逻辑",
-   "failure_behavior": "与统一客户端相同：停发/退出"
-  },
-  {
-   "name": "服务端无前缀等价性",
-   "mechanism": "无 action_prefix 时引导服务输出与原 10089 服务逐元素相同（固定种子已验证），可随时切回原服务对比",
-   "failure_behavior": "异常时改用原 profile tau0-fold-blue（10089）"
-  },
-  {
-   "name": "前缀校验",
-   "mechanism": "action_prefix 长度 D≤12，超限拒绝；响应回显 rtc_prefix_max_abs_error（前缀保留误差）",
-   "failure_behavior": "请求被拒，客户端按无 guidance 处理/报错退出"
-  }
- ],
- "parameters": [
-  {
-   "key": "rtc_prefix",
-   "value": "12",
-   "unit": "步",
-   "scope": "profile",
-   "note": "从旧 chunk 带入的前缀长度（≤12）；profile 已写死，命令行 --rtc-prefix 可覆盖并记入指纹"
-  },
-  {
-   "key": "rtc_weight",
-   "value": "10.0",
-   "unit": null,
-   "scope": "default",
-   "note": "guidance 权重 β；离线验证 ≥10 后饱和，客户端默认值即 10"
-  },
-  {
-   "key": "rtc_mask",
-   "value": "linear",
-   "unit": null,
-   "scope": "default",
-   "note": "前缀权重掩码形状，可选 linear/exp"
-  },
-  {
-   "key": "replan",
-   "value": "12",
-   "unit": "步",
-   "scope": "profile",
-   "note": "与叠毛巾其它 profile 一致"
-  },
-  {
-   "key": "blend",
-   "value": "6",
-   "unit": "步",
-   "scope": "profile",
-   "note": "新块混合步数"
-  },
-  {
-   "key": "time_scale",
-   "value": "1.3",
-   "unit": null,
-   "scope": "profile",
-   "note": "沿用叠毛巾 relative 口径：读 chunk 快 30%"
-  },
-  {
-   "key": "server port (guided)",
-   "value": "10090",
-   "unit": null,
-   "scope": "profile",
-   "note": "4090 本机端口，经 SSH 转发映射到机器人本机 10090；原服务为 10089、train-time 为 10091"
-  }
- ],
- "variants": [
-  {
-   "name": "tau0-fold-blue-guided",
-   "applies_when": "τ₀ 叠毛巾 relative + train-free RTC 引导（本机三份叠毛巾 profile 之一）",
-   "model_id": "tau0-fold-blue-relative-20261115",
-   "checkpoint_sha256": "48bbc4d347619084c1c37991b522f760fa38efd0ccfc37615961ea8ebfac8f58",
-   "server_label": "4090 端口 10090 的 guided 服务（权重为 10089 同一份叠毛巾 relative 副本）",
-   "protocol": "v1+action_prefix",
-   "parameters": {
-    "replan": 12,
-    "blend": 6,
-    "time_scale": 1.3,
-    "rtc": "guided",
-    "rtc_prefix": 12
-   },
-   "differs": "只比 tau0-fold-blue 基线多了服务端 guidance：请求带旧块前缀 12 步，服务端 VJP 对齐新块前段",
-   "sha256": "07ecd1c48c3ffaf08a6d53646e7755d9f101f39b1fefe9ff58718cf2d9e7b67e",
-   "evidence": "profile 原文 + 2026-11-16 离线回放（replay_fold episode_48）与真机 dry-run 验证；无真实执行跑的归档",
-   "status": "experimental"
-  },
-  {
-   "name": "tau0-guided-rtc-20261117（精确VJP版）",
-   "applies_when": "4090 上 2026-11-17 出现的 train-free 精确 VJP 版本（仍是同一叠毛巾权重）",
-   "model_id": "tau0-fold-blue-relative-20261115",
-   "checkpoint_sha256": "48bbc4d347619084c1c37991b522f760fa38efd0ccfc37615961ea8ebfac8f58",
-   "server_label": "4090 上 tau0-guided-rtc-20261117 目录（deployment.json 标注 gpu_validation=pending）",
-   "protocol": "v1+action_prefix",
-   "parameters": {},
-   "differs": "与上一变体是否为同一实现未核实（另一个会话放入，未经本记录核对）",
-   "sha256": null,
-   "evidence": "会话记录：该目录不是当时会话所建，deployment.json 写 gpu_validation pending，未验证",
-   "status": "experimental"
-  }
- ],
- "comparison_dimensions": {
-  "入口": "arx_client/run + PROFILE=tau0-fold-blue-guided（服务端在4090另起10090）",
-  "模型绑定": "与10089基线同一权重同一哈希，第二副本加载",
-  "协议": "v1 + action_prefix 扩展（无前缀时与原v1等价）",
-  "重规划与混合": "replan 12；blend 6 步客户端混合仍在；区别在服务端生成时已对齐前缀",
-  "时间缩放": "time_scale 1.3（沿用叠毛巾口径）",
-  "控制频率": "客户端目标200Hz，实测以各次运行为准",
-  "回 READY": "统一客户端启动时回READY，与基线相同",
-  "夹爪": "与统一客户端相同（钳制+限速，无审核区间门）",
-  "安全层": "统一客户端安全层不变；服务端不做机器人安全判断",
-  "速度": "robot.yaml vmax/amax，--speed 默认1.0",
-  "执行确认": "倒计时3s + EXECUTE；--dry-run不发布",
-  "失败停发": "电流HOLD/LATCH、命令图变化、启动门失败均停发/退出",
-  "运行记录": "统一客户端运行目录（指纹含profile哈希与rtc参数）；离线验证报告在会话记录中"
- },
- "known_issues": [
-  {
-   "what": "4090 显存约24.6GB：10089原服务+10090 guided副本+10091 train-time模型不能同时开，guided 后来被停掉（无 action_prefix 时10090与10089等价，对比时可只留10090）。",
-   "fix": "三选二启动；需要 guided 对比时停10089只留10090，或停其它服务腾显存（需机主同意）。",
-   "seen_in": "2026-11-16~17 会话验证记录"
-  },
-  {
-   "what": "截至2026-12-18未找到 guided 叠毛巾的真实执行跑（63号机运行目录中无 tau0-fold-blue-guided 的真实运行，只有离线回放与dry-run验证）；本条不作为真机评测证据。",
-   "fix": "真机验证时按统一客户端流程跑并把运行目录（npz+req帧）建成⑦评测，config_id 指向本条、变体填 tau0-fold-blue-guided。",
-   "seen_in": "2026-12-18 盘点63号机 arx_runs / inference-client-data"
-  },
-  {
-   "what": "4090引导机现在从本机连不上复核（地址/主机密钥已变化，疑似机器已变更用途），服务端代码哈希与当前是否还在运行未核实。",
-   "fix": "需要复验时先确认4090现址与登录方式，再核对 ~/pc_eval_claude/rtc/start-rtc.sh 与进程。",
-   "seen_in": "2026-12-18 只读探测"
-  }
- ],
- "used_by_evals": [],
- "notes": "模型位置（脱敏）：导出包在4090的 deployment-staging/fold-blue-relative-20261115/tau0-relative（软链接到 snapshot/releases 同名发布），原服务10089与guided服务10090加载的是同一份权重；对应训练记录 tr-tau0-foldblue-rel-1115（checkpoint-10000）。与 train-time RTC（dc-unified 的 tau0-fold-blue-trainrtc 变体、协议v2、不同权重）不是一回事，比较时不能混。客户端用法细节见 dc-unified-arx63 的入口与流程章节。 归档约定：每次真机试验把关节曲线图（命令 vs 实测，tools/archive_trial_curves.py 生成）与视频一起回填到评测记录 trials[].curves/videos，仅预检/零发布不建试验。",
- "source": {
-  "kind": "manual",
-  "path": "ARX采集会话记录（2026-11-16 guided离线验证与dry-run）+ 63号机profile原文",
-  "imported_at": "2026-12-18T16:40:00+08:00",
-  "importer_version": "hand-0.1"
- }
 }
