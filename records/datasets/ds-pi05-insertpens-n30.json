@@ -65,5 +65,35 @@
   "path": "5090 pi05_insertpens/weights/n30 train_config.json + README.md；HF arx_lift2s/insertpens 查询（404）",
   "imported_at": "2026-12-18T13:20:00+08:00",
   "importer_version": "hand-0.1"
+ },
+ "preview": {
+  "sha256": "7c9d8490a16a2a685cf421f5d762746e8699f3d22d413771acb4af61c0b70a23",
+  "bytes": 292625,
+  "duration_s": 11.97,
+  "width": 480,
+  "height": 360,
+  "codec": "h264",
+  "pix_fmt": "yuvj420p",
+  "views": [
+   "head"
+  ],
+  "episodes_total": 122,
+  "episodes": [
+   {
+    "episode_index": 61,
+    "frames": 1433,
+    "seconds": 47.77,
+    "speed": 3.98
+   }
+  ],
+  "selection": "本转换版数据本体未核实到副本，本预览取自同任务63号机T07原始采集122条按顺序排列后的正中间一集（全局第61集，s03 e022），只取遥操作生效区间（第0到1433帧），这一集采集时标为成功；并非本转换版（42条）内的同一episode文件。",
+  "max_clip_s": 12.0,
+  "shared_with": [
+   "ds-t07-insert-pen-v1"
+  ],
+  "owner": "ds-pi05-insertpens-n30",
+  "tool": "hdf5-preview-0.1",
+  "file": "ds-pi05-insertpens-n30.mp4",
+  "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/dataset-previews/ds-pi05-insertpens-n30.mp4"
  }
 }
