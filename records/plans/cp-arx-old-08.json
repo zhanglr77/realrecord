@@ -1,0 +1,42 @@
+{
+ "id": "cp-arx-old-08",
+ "name": "原方案（ROS2_LIFT_Play 08 采集，旧格式）",
+ "robot_family": "ARX LIFT2s",
+ "teleop": "VR 手柄经厂家 vr_slave 发末端位姿，SDK 内部 IK（END_CONTROL，闭源不可调）；串口 → serial_port_node → /ARX_VR_{L,R} → vr_pose_filter → X5Controller(vr_slave)",
+ "action_recorded": "原始 hdf5 的 action[t] = 同一帧实测 observations/qpos[t]（夹爪做阈值）；训练读取时再错开：state=qpos[t]、action=qpos[t+k]。本方案下的数据在启智目录里的转换口径有 state_t_plus_1（下一帧实测）与 calibrated_*（校准后的反馈关节 / VR 位姿）等",
+ "state_recorded": "实测关节位置 observations/qpos（及 qvel、effort、eef）；action_poscmd 为 VR 位姿",
+ "sampling": {
+  "fps": 60,
+  "timestamps": "无时间戳（名义 60 Hz）",
+  "image_format": "三路相机 JPEG q50，补零到统一长度 41377 uint8/帧；转换到 lerobot v3 后为 30 fps",
+  "note": "旧格式 attrs: task、frame_rate=60、height_command、sim、action_poscmd_layout；无 format_version"
+ },
+ "safety": [],
+ "client": {
+  "name": "ROS2_LIFT_Play act/collect.py（08 采集）",
+  "repo": null,
+  "branch": null,
+  "commit": null,
+  "entry": "act/collect.py（厂家 ROS2_LIFT_Play 采集程序）"
+ },
+ "differs_from": [
+  {
+   "plan_id": "cp-arx-collect-v2",
+   "what": "新方案的 action 是真正下发的关节指令（vwall_teleop 自研 IK 发出，200 Hz），本方案 action 是同一帧实测值、训练读取时错开 1 帧；新方案 30 Hz 每帧带时间戳与数据年龄，旧方案名义 60 Hz 无时间戳"
+  },
+  {
+   "plan_id": "cp-arx-feedback-v4",
+   "what": "0909 混合数据在其 第三方 里自报 protocol_version=arx-feedback-v4、action=下一帧实测反馈（feedback_open_joint_feedback），与本方案同属“action 取实测反馈”家族；本方案的目录批次（0902–0907）以转换口径命名（state_t_plus_1 / calibrated_*），0909 是多批合并后的混合集，两者记录分开"
+  }
+ ],
+ "mixing_note": "action 是实测反馈不是指令，与 cp-arx-collect-v2 的数据混用时必须先统一动作定义（偏移帧数、夹爪口径都要一致），不能直接合并训练。",
+ "used_by_datasets": [],
+ "documents": [],
+ "notes": "依据 63 号机 arx_collect_v2/README 第 3.1 节（原方案 action 与 qpos 逐位相等、训练读取错开）与第 4.1 节（旧格式字段）整理。本方案关联的是启智目录里 0902–0907 批次的 lerobot v3 转换版（state_t_plus_1 与 calibrated_eef_vr / calibrated_joint_feedback / calibrated_joint_vr 三种口径），原始采集人/指令未记录在目录清单中。",
+ "source": {
+  "kind": "manual",
+  "path": "63号机 arx_collect_v2/README.md 第3.1/4.1节 + DATA_CATALOG.json（启智共享盘）",
+  "imported_at": "2026-12-18T12:00:00+08:00",
+  "importer_version": "hand-0.1"
+ }
+}
