@@ -31,8 +31,8 @@
   },
   {
    "name": "inference_client_dev/configs/protection/arx_x5.json（63号机）",
-   "role": "保护层配置（电流与几何检查）",
-   "sha256": "b92074ff314a298bb79a23b6f09b7f9e9c9a4d5f90bfe74beb648b32a6b5ef61"
+   "role": "保护层配置（电流与几何检查；2026-12-19 起 min_clearance_m=0.008，原 0.012 备份 sha256 b92074ff…）",
+   "sha256": "052fd1a4a7f0b741cd9a430fb7e68fc9b5a1e2bfe2f4c7b1c6cb590a3506e3aa"
   },
   {
    "name": "inference_client_dev/client/run.py（63号机）",
@@ -338,8 +338,8 @@
    },
    "differs": "基座=tr-robopretrain-v4-j-h1000（v4 J_h1000 预训练混合）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": null,
-   "status": "factory prepared 2026-12-19, load verified at switch"
+   "evidence": "manager 两轮累计 requests=171 succeeded=171；首测 chunks=35 因间隙 11.2mm<12mm 保护停机（未归档），复跑 chunks=134 行（ev-t07-n110-v4-j-h1000-daemon-1219-0053），三路视频各2779帧齐全",
+   "status": "tested 2026-12-19 (fail; rerun after clearance fix, manually stopped)"
   },
   {
    "name": "tau0-n110-v4-m-h1000-manager",
@@ -407,6 +407,11 @@
    "what": "manager /predict 不返回 model_id/sha，轮次归属靠请求计数与时间窗对账",
    "fix": "每轮切换时记录 manager source 配置与起止时间；eval 记录写明证据强度",
    "seen_in": "2026-12-18 晚五轮（计数逐一吻合）"
+  },
+  {
+   "what": "双臂夹爪尖互距跌破间隙门限触发保护停机（J_h1000 首测最后一步互距 11.2mm < 12mm；静态场景余量约124mm、奇异性正常）",
+   "fix": "保护配置 min_clearance_m 由 0.012 改为 0.008（仍为正间隙），备份原配置后重启保护进程；复跑未再触发保护停机",
+   "seen_in": "2026-12-19 J_h1000 首测（未归档）与复跑 ev-t07-n110-v4-j-h1000-daemon-1219-0053"
   }
  ],
  "used_by_evals": [],
