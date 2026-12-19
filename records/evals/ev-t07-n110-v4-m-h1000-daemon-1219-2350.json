@@ -1,0 +1,105 @@
+{
+  "id": "ev-t07-n110-v4-m-h1000-daemon-1219-2350",
+  "type": "closed_loop",
+  "date": "2026-12-19",
+  "owner": "",
+  "run_id": "tr-t07-n110-m-h1000-46137",
+  "checkpoint": {
+    "step": 10000,
+    "sha256": "34d1d3f54b55e2f9515d712f8cbd1d02f82627dc32d281bfee532a475aaa71b0"
+  },
+  "task": "insert-pen",
+  "instruction": "Put the pen into the pen holder.",
+  "protocol": {
+    "name": "closed-loop-v0",
+    "version": "draft"
+  },
+  "deployment": {
+    "robot": "arx63",
+    "driver": null,
+    "server": {
+      "host": "推理主机5090（manager）",
+      "port": 8000,
+      "protocol": "manager /predict（非v1）",
+      "started": "2026-12-19T23:50:27.778893+08:00",
+      "model_dir": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000"
+    },
+    "client": {
+      "name": "inference_client_dev daemon",
+      "git_hash": null,
+      "config_id": "dc-daemon-manager-arx63",
+      "config_variant": "tau0-n110-v4-m-h1000-manager",
+      "config_sha256": "540a9e64be4a0965c699ad3cb9951c1b6dd1572b4947b670021089fc8d81e1d7",
+      "args": {
+        "plan": "rtc",
+        "control_hz": 30.0,
+        "inference_every": 20,
+        "ensemble_decay": 0.01,
+        "mode": "live",
+        "recording_video": true
+      },
+      "loop_hz": null
+    },
+    "extra": {
+      "note": "部署对应（严格）：基座预训练混合 tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）→ 本轮 checkpoint。部署方案 dc-daemon-manager-arx63 的变体 tau0-n110-v4-m-h1000-manager；实验配置 insertpens-rtc.json（录像打开版）sha256 540a9e64…81e1d7。归属证据：daemon chunks=107、actions=1387；manager 累计 requests=325 succeeded=325、failed=0（归档核对时）；三路视频各2232帧。本轮 end_reason=stopped by user，运行 74.6 秒后由现场手动停止。成败未标，待现场确认后补充判定；该轮计入新基线第 1 次常规试验。"
+    }
+  },
+  "prediction": {
+    "text": "",
+    "falsified_if": null,
+    "written_at": null,
+    "after_the_fact": true
+  },
+  "closed_loop": {
+    "trials": [
+      {
+        "n": 1,
+        "result": "unlabeled",
+        "duration_s": 74.6,
+        "failure_mode": "stopped by user",
+        "label_by": null,
+        "run_dir": "2026-12-19_23-50-27.778893_insertpens-rtc_071b829b",
+        "videos": [
+          {
+            "camera": "head",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1219-2350/trial_1.head.mp4",
+            "sha256": "c6b17d0608e422c7fe0349829d2e71b27a040c4eb6f978355d30a0d80a49efbc"
+          },
+          {
+            "camera": "left_wrist",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1219-2350/trial_1.left_wrist.mp4",
+            "sha256": "227eb219ad9efb22bdf0fbc26503cacbd6a21d6a7258ba14a6dd906a4ef0a30b"
+          },
+          {
+            "camera": "right_wrist",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1219-2350/trial_1.right_wrist.mp4",
+            "sha256": "b196966b6cd7c27821b423263dd1545e83223292ac1f988bf676e36e27f63fcc"
+          }
+        ],
+        "curves": [
+          {
+            "kind": "joint_curves",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1219-2350/trial_1.joints.png",
+            "sha256": "563a2f6fcb9e17e50147809deeee944ce3888f0af8de446515d66ff0ef859f82"
+          }
+        ],
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=107、actions=1387；recording.video=true，三路视频齐全（各2232帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，成败待现场确认。该轮计入新基线第 1 次常规试验。本记录只有1次试验，不能当结论。"
+      }
+    ],
+    "min_trials_required": 3
+  },
+  "conclusion": "",
+  "tags": [
+    "tau0-t07-n110-m-h1000",
+    "daemon-client",
+    "manager-predict",
+    "63-realrobot",
+    "2026-12-19"
+  ],
+  "source": {
+    "kind": "auto-import",
+    "path": "63号机 inference-client-data/runs/2026-12-19_23-50-27.778893_insertpens-rtc_071b829b（metadata/chunks/actions/states/videos）",
+    "imported_at": "2026-12-20T00:00:29+08:00",
+    "importer_version": "hand-0.1"
+  }
+}
