@@ -393,8 +393,8 @@
    },
    "differs": "基座=tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": "manager requests=7 succeeded=7，与 daemon chunks=7 行一致；actions=93；三路视频各139帧齐全；4.8秒后 robot FAULT 电流限值停机（index 7: -5.8388，限值 5.8）。复跑（2026-12-19 23:05，ev-t07-n110-v4-m-h1000-daemon-1219-2305）：chunks=43、actions=551，三路各891帧，29.9秒后奇异点保护停机（sigma 跌破 0.030），记 invalid 不计入统计；manager 累计 requests=162 succeeded=162。23:47 轮（ev-t07-n110-v4-m-h1000-daemon-1219-2347）：chunks=55、actions=692，三路各1193帧，40.0秒后左 j4 限位保护停机（目标 1.299 超 ±1.29），记 invalid 不计入统计。23:50 轮（ev-t07-n110-v4-m-h1000-daemon-1219-2350）：chunks=107、actions=1387，三路各2232帧，74.6秒手动停止，结果未标注，计为新基线第 1 次；manager 累计 requests=325 succeeded=325",
-   "status": "tested 2026-12-19 (baseline run 1/10 unlabeled; protection-invalid runs not counted)"
+   "evidence": "manager requests=7 succeeded=7，与 daemon chunks=7 行一致；actions=93；三路视频各139帧齐全；4.8秒后 robot FAULT 电流限值停机（index 7: -5.8388，限值 5.8）。复跑（2026-12-19 23:05，ev-t07-n110-v4-m-h1000-daemon-1219-2305）：chunks=43、actions=551，三路各891帧，29.9秒后奇异点保护停机（sigma 跌破 0.030），记 invalid 不计入统计；manager 累计 requests=162 succeeded=162。23:47 轮（ev-t07-n110-v4-m-h1000-daemon-1219-2347）：chunks=55、actions=692，三路各1193帧，40.0秒后左 j4 限位保护停机（目标 1.299 超 ±1.29），记 invalid 不计入统计。23:50 轮（ev-t07-n110-v4-m-h1000-daemon-1219-2350）：chunks=107、actions=1387，三路各2232帧，74.6秒手动停止，结果未标注，计为新基线第 1 次；manager 累计 requests=325 succeeded=325。00:08 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0008）：chunks=89、actions=1148，三路各1864帧，62.3秒手动停止，现场判定失败，计为新基线第 2 次；其前 00:06 启动失败轮 0 chunks 不建评测、不计数；manager 累计 requests=415 succeeded=415。00:15 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0015）：chunks=72、actions=912，三路各1512/1511帧，50.6秒手动停止，现场判定失败，计为新基线第 3 次。00:17 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0017）：chunks=104、actions=1351，三路各2178帧，72.8秒手动停止，现场判定失败（第 8 次实际执行），计为新基线第 4 次；manager 累计 requests=593 succeeded=593。00:22 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0022）：chunks=92、actions=1195，三路各1927/1926帧，64.4秒手动停止，现场判定失败（第 9 次实际执行；右夹爪曾闭合至 -0.07 但末段重新张开至 -3.29），计为新基线第 5 次；manager 累计 requests=686 succeeded=686。00:29 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0029）：chunks=102、actions=1386，三路各2112/2112/2113帧，70.7秒手动停止，现场判定失败（备注：左侧笔难成功），计为新基线第 6 次；manager 累计 requests=788 succeeded=788。00:32 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0032）：chunks=124、actions=1737，三路各2578帧，86.1秒手动停止，现场判定失败（第 11 次实际执行），计为新基线第 7 次；manager 累计 requests=913 succeeded=913。00:37 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0037）：chunks=62、actions=854，三路各1299帧，43.5秒手动停止，现场判定失败（第 12 次实际执行），计为新基线第 8 次；manager 累计 requests=977 succeeded=977。00:39 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0039）：chunks=80、actions=1117，三路各1666/1665帧，55.7秒手动停止，现场判定失败（第 13 次实际执行），计为新基线第 9 次。00:41 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0041）：chunks=75、actions=1017，三路各1559/1560帧，52.2秒手动停止，现场判定失败（第 14 次实际执行），计为新基线第 10 次；manager 累计 requests=1132 succeeded=1132。00:45 轮（ev-t07-n110-v4-m-h1000-daemon-1220-0045，协议外补充尝试 supplemental）：chunks=91、actions=1257，三路各1882帧，62.9秒手动停止，现场判定失败（第 15 次实际执行；黑帽笔入筒，蓝、红帽笔未入），不计入 10 次统计；manager 累计 requests=1223 succeeded=1223",
+   "status": "tested 2026-12-20 (baseline 10/10 complete: 1 unlabeled + 8 fail; protection-invalid runs not counted; further runs are protocol-external supplements)"
   },
   {
    "name": "tau0-n110-tau0-base-manager",
@@ -412,8 +412,8 @@
    },
    "differs": "基座=官方 tau-0-vla-base（无 robopretrain 预训练混合）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": "manager requests=81 succeeded=81，与 daemon chunks=81 行一致；actions=1220；三路视频各1668帧齐全；end_reason=stopped by user",
-   "status": "tested 2026-12-19 (result unlabeled; stopped by user after 55.8s)"
+   "evidence": "manager requests=81 succeeded=81，与 daemon chunks=81 行一致；actions=1220；三路视频各1668帧齐全；end_reason=stopped by user；用户已判定成功，记录 ev-t07-n110-tau0-base-daemon-1219-0100 已标 success",
+   "status": "tested 2026-12-19 (success; stopped by user after 55.8s)"
   }
  ],
  "comparison_dimensions": {

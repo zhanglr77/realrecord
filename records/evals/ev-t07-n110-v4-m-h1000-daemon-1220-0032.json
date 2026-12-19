@@ -1,0 +1,105 @@
+{
+  "id": "ev-t07-n110-v4-m-h1000-daemon-1220-0032",
+  "type": "closed_loop",
+  "date": "2026-12-20",
+  "owner": "",
+  "run_id": "tr-t07-n110-m-h1000-46137",
+  "checkpoint": {
+    "step": 10000,
+    "sha256": "34d1d3f54b55e2f9515d712f8cbd1d02f82627dc32d281bfee532a475aaa71b0"
+  },
+  "task": "insert-pen",
+  "instruction": "Put the pen into the pen holder.",
+  "protocol": {
+    "name": "closed-loop-v0",
+    "version": "draft"
+  },
+  "deployment": {
+    "robot": "arx63",
+    "driver": null,
+    "server": {
+      "host": "推理主机5090（manager）",
+      "port": 8000,
+      "protocol": "manager /predict（非v1）",
+      "started": "2026-12-20T00:32:20.024571+08:00",
+      "model_dir": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000"
+    },
+    "client": {
+      "name": "inference_client_dev daemon",
+      "git_hash": null,
+      "config_id": "dc-daemon-manager-arx63",
+      "config_variant": "tau0-n110-v4-m-h1000-manager",
+      "config_sha256": "540a9e64be4a0965c699ad3cb9951c1b6dd1572b4947b670021089fc8d81e1d7",
+      "args": {
+        "plan": "rtc",
+        "control_hz": 30.0,
+        "inference_every": 20,
+        "ensemble_decay": 0.01,
+        "mode": "live",
+        "recording_video": true
+      },
+      "loop_hz": null
+    },
+    "extra": {
+      "note": "部署对应（严格）：基座预训练混合 tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）→ 本轮 checkpoint。部署方案 dc-daemon-manager-arx63 的变体 tau0-n110-v4-m-h1000-manager；实验配置 insertpens-rtc.json（录像打开版）sha256 540a9e64…81e1d7。归属证据：daemon chunks=124、actions=1737；manager 累计 requests=913 succeeded=913、failed=0（归档核对时）；三路视频各2578帧。计数口径：本轮为第 11 次实际执行（chunks>0），按 2026-12-19 21:38 基线计为第 7 次有效试验。本轮 end_reason=stopped by user，运行 86.1 秒后由现场手动停止，现场判定失败；计为新基线第 7 次常规试验。"
+    }
+  },
+  "prediction": {
+    "text": "",
+    "falsified_if": null,
+    "written_at": null,
+    "after_the_fact": true
+  },
+  "closed_loop": {
+    "trials": [
+      {
+        "n": 1,
+        "result": "fail",
+        "duration_s": 86.1,
+        "failure_mode": "stopped by user（现场判定失败；双夹爪均曾闭合但末段重新张开，未保持抓取）",
+        "label_by": "Lerong Zhang",
+        "run_dir": "2026-12-20_00-32-20.024571_insertpens-rtc_ba738aa7",
+        "videos": [
+          {
+            "camera": "head",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1220-0032/trial_1.head.mp4",
+            "sha256": "d271abceb702b1ab817f64ce276f59f89aa3578ff628fe0c48730939cb39a9c7"
+          },
+          {
+            "camera": "left_wrist",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1220-0032/trial_1.left_wrist.mp4",
+            "sha256": "ae7a651f011f29c28b92ff0f0968edac377d6f6235b6461d48a5297adcbafcd0"
+          },
+          {
+            "camera": "right_wrist",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1220-0032/trial_1.right_wrist.mp4",
+            "sha256": "9abc89e1c340782b8250dcc6f2ac587ddb572e2305f952aee69b9383009e1d6c"
+          }
+        ],
+        "curves": [
+          {
+            "kind": "joint_curves",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1220-0032/trial_1.joints.png",
+            "sha256": "f62e0a4b42f0607aa2f2e913912beb5eeaa0b4afd8d74045e170c566bb33191e"
+          }
+        ],
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=124、actions=1737；recording.video=true，三路视频齐全（各2578帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。计数：第 11 次实际执行 / 基线后第 7 次有效试验。失败分析：end_reason=stopped by user、metadata.error=None，非保护停机；左夹爪曾闭合到 -0.31、右夹爪曾闭合到 -0.52，但末段双夹爪都已重新张开（左 -3.28、右 -3.05），右臂回落近 READY，未保持抓取。该轮计入新基线第 7 次常规试验。视频复核（头部）：红帽笔入筒，蓝帽笔在筒前桌面未入，黑帽笔在画面左缘未见入筒。本记录只有1次试验，不能当结论。"
+      }
+    ],
+    "min_trials_required": 3
+  },
+  "conclusion": "",
+  "tags": [
+    "tau0-t07-n110-m-h1000",
+    "daemon-client",
+    "manager-predict",
+    "63-realrobot",
+    "2026-12-19"
+  ],
+  "source": {
+    "kind": "auto-import",
+    "path": "63号机 inference-client-data/runs/2026-12-20_00-32-20.024571_insertpens-rtc_ba738aa7（metadata/chunks/actions/states/videos）",
+    "imported_at": "2026-12-20T00:35:27+08:00",
+    "importer_version": "hand-0.1"
+  }
+}

@@ -54,10 +54,10 @@
     "trials": [
       {
         "n": 1,
-        "result": "unlabeled",
+        "result": "invalid",
         "duration_s": 4.8,
-        "failure_mode": "robot FAULT: current limit exceeded at index 7: -5.838827133178711 (limit 5.8)",
-        "label_by": null,
+        "failure_mode": "保护停机：电流限值（robot FAULT index 7: -5.8388，限值 5.8），记 invalid 不计统计",
+        "label_by": "Lerong Zhang",
         "run_dir": "2026-12-19_01-03-51.536151_insertpens-rtc_edab3878",
         "videos": [
           {

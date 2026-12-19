@@ -113,12 +113,13 @@ function expTrialTime(e,t){
   if(s){const d=new Date(s);if(!isNaN(d))return d}
   return e.date?new Date(e.date+'T00:00:00+08:00'):null}
 function sinceValidation(e){
+  if((e.closed_loop||{}).supplemental)return null;
   const trials=((e.closed_loop||{}).trials||[]).filter(t=>{if(t.result==='invalid')return false;const tm=expTrialTime(e,t);return tm&&tm>=new Date(VALIDATION_START)});
   if(!trials.length)return null;
   return {...e,closed_loop:{...(e.closed_loop||{}),trials}}}
 function validationStatsForRun(runId){
   let n=0,succ=0,lab=0,durSum=0,durN=0,vids=0,latest='';
-  (DATA.evals||[]).filter(e=>e.type==='closed_loop'&&e.run_id===runId&&testTypeOf(e)==='regular').forEach(e=>{
+  (DATA.evals||[]).filter(e=>e.type==='closed_loop'&&e.run_id===runId&&testTypeOf(e)==='regular'&&!((e.closed_loop||{}).supplemental)).forEach(e=>{
     ((e.closed_loop||{}).trials||[]).forEach(t=>{
       if(t.result==='invalid')return;
       const tm=expTrialTime(e,t);if(!tm||tm<new Date(VALIDATION_START))return;

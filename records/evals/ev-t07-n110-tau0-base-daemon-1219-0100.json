@@ -41,7 +41,7 @@
       "loop_hz": null
     },
     "extra": {
-      "note": "部署对应（严格）：基座=官方 tau-0-vla-base（无 robopretrain 预训练混合）→ n110 微调（110训练/12留出，10000步）→ 本轮 checkpoint。部署方案 dc-daemon-manager-arx63 的变体 tau0-n110-tau0-base-manager；实验配置 insertpens-rtc.json（录像打开版）sha256 540a9e64…81e1d7。归属证据：manager requests=81 succeeded=81，与 daemon chunks=81 行一致；actions=1220；三路视频各1668帧。本轮 end_reason=stopped by user、metadata.error=None。成败未标，待看视频后补充判定。"
+      "note": "部署对应（严格）：基座=官方 tau-0-vla-base（无 robopretrain 预训练混合）→ n110 微调（110训练/12留出，10000步）→ 本轮 checkpoint。部署方案 dc-daemon-manager-arx63 的变体 tau0-n110-tau0-base-manager；实验配置 insertpens-rtc.json（录像打开版）sha256 540a9e64…81e1d7。归属证据：manager requests=81 succeeded=81，与 daemon chunks=81 行一致；actions=1220；三路视频各1668帧。本轮 end_reason=stopped by user、metadata.error=None。用户已判定成功（2026-12-20 同步）。"
     }
   },
   "prediction": {
@@ -54,10 +54,10 @@
     "trials": [
       {
         "n": 1,
-        "result": "unlabeled",
+        "result": "success",
         "duration_s": 55.8,
-        "failure_mode": "stopped by user",
-        "label_by": null,
+        "failure_mode": null,
+        "label_by": "Lerong Zhang",
         "run_dir": "2026-12-19_01-00-52.273225_insertpens-rtc_ceab11ac",
         "videos": [
           {
@@ -83,7 +83,7 @@
             "sha256": "45dd00b63775da364235d40c6ff191b572e62fbfdfeb544d104948bb380da6b3"
           }
         ],
-        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__tau0_base/checkpoint-10000）；chunks=81、actions=1220；recording.video=true，三路视频齐全（各1668帧）。基座链：官方 tau-0-vla-base（无 robopretrain 预训练混合）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，metadata.error=None。成败未标，待看视频后补充判定。本记录只有1次试验，不能当结论。"
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__tau0_base/checkpoint-10000）；chunks=81、actions=1220；recording.video=true，三路视频齐全（各1668帧）。基座链：官方 tau-0-vla-base（无 robopretrain 预训练混合）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，metadata.error=None。用户已判定成功。视频复核（头部）：结束时黑帽、蓝帽、红帽三支笔均在筒内，与成功判定一致。本记录只有1次试验，不能当结论。"
       }
     ],
     "min_trials_required": 3

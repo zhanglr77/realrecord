@@ -84,6 +84,7 @@
       "type": "object",
       "properties": {
         "test_type": {"type": "string", "enum": ["regular", "perturbation", "stability"], "description": "这次测试的维度：regular 常规任务，perturbation 扰动，stability 长时连续无干预稳定性。缺省（旧记录）按 regular 处理。"},
+        "supplemental": {"type": "boolean", "description": "该模型已完成10次基线后的协议外补充尝试：只归档留痕，不计入次数、成功率、耗时和视频统计。"},
         "perturbation": {
           "type": ["object", "null"],
           "description": "test_type=perturbation 时必填，说明施加了什么扰动。",
