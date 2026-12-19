@@ -1,0 +1,105 @@
+{
+  "id": "ev-t07-n110-tau0-base-daemon-1219-0100",
+  "type": "closed_loop",
+  "date": "2026-12-19",
+  "owner": "",
+  "run_id": "tr-t07-n110-tau0-base",
+  "checkpoint": {
+    "step": 10000,
+    "sha256": "3c3c16ca35907bddc216cd1a6f4d7d4fb6ac75083523144d296ad1b4c0eb2bb0"
+  },
+  "task": "insert-pen",
+  "instruction": "Put the pen into the pen holder.",
+  "protocol": {
+    "name": "closed-loop-v0",
+    "version": "draft"
+  },
+  "deployment": {
+    "robot": "arx63",
+    "driver": null,
+    "server": {
+      "host": "推理主机5090（manager）",
+      "port": 8000,
+      "protocol": "manager /predict（非v1）",
+      "started": "2026-12-19T01:00:52.273225+08:00",
+      "model_dir": "robopretrain/t07_insertpen_ft_n110/t07_n110__tau0_base/checkpoint-10000"
+    },
+    "client": {
+      "name": "inference_client_dev daemon",
+      "git_hash": null,
+      "config_id": "dc-daemon-manager-arx63",
+      "config_variant": "tau0-n110-tau0-base-manager",
+      "config_sha256": "540a9e64be4a0965c699ad3cb9951c1b6dd1572b4947b670021089fc8d81e1d7",
+      "args": {
+        "plan": "rtc",
+        "control_hz": 30.0,
+        "inference_every": 20,
+        "ensemble_decay": 0.01,
+        "mode": "live",
+        "recording_video": true
+      },
+      "loop_hz": null
+    },
+    "extra": {
+      "note": "部署对应（严格）：基座=官方 tau-0-vla-base（无 robopretrain 预训练混合）→ n110 微调（110训练/12留出，10000步）→ 本轮 checkpoint。部署方案 dc-daemon-manager-arx63 的变体 tau0-n110-tau0-base-manager；实验配置 insertpens-rtc.json（录像打开版）sha256 540a9e64…81e1d7。归属证据：manager requests=81 succeeded=81，与 daemon chunks=81 行一致；actions=1220；三路视频各1668帧。本轮 end_reason=stopped by user、metadata.error=None。成败未标，待看视频后补充判定。"
+    }
+  },
+  "prediction": {
+    "text": "",
+    "falsified_if": null,
+    "written_at": null,
+    "after_the_fact": true
+  },
+  "closed_loop": {
+    "trials": [
+      {
+        "n": 1,
+        "result": "unlabeled",
+        "duration_s": 55.8,
+        "failure_mode": "stopped by user",
+        "label_by": null,
+        "run_dir": "2026-12-19_01-00-52.273225_insertpens-rtc_ceab11ac",
+        "videos": [
+          {
+            "camera": "head",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-n110-tau0-base-daemon-1219-0100/trial_1.head.mp4",
+            "sha256": "6547faa6e894e23cc863b0883d54904bb226d3f3c87798c470fd2816106ed034"
+          },
+          {
+            "camera": "left_wrist",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-n110-tau0-base-daemon-1219-0100/trial_1.left_wrist.mp4",
+            "sha256": "eb822ed47fc3c14d5a3020a5e8b0d52c874b04aadc2bf42a53c3c5671a4302c4"
+          },
+          {
+            "camera": "right_wrist",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-n110-tau0-base-daemon-1219-0100/trial_1.right_wrist.mp4",
+            "sha256": "886278f2e71c39b828cba274f89dc9c87143e74ba1bb35a5c5c1821425f314c9"
+          }
+        ],
+        "curves": [
+          {
+            "kind": "joint_curves",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-tau0-base/ev-t07-n110-tau0-base-daemon-1219-0100/trial_1.joints.png",
+            "sha256": "45dd00b63775da364235d40c6ff191b572e62fbfdfeb544d104948bb380da6b3"
+          }
+        ],
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__tau0_base/checkpoint-10000）；chunks=81、actions=1220；recording.video=true，三路视频齐全（各1668帧）。基座链：官方 tau-0-vla-base（无 robopretrain 预训练混合）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，metadata.error=None。成败未标，待看视频后补充判定。本记录只有1次试验，不能当结论。"
+      }
+    ],
+    "min_trials_required": 3
+  },
+  "conclusion": "",
+  "tags": [
+    "tau0-t07-n110-tau0-base",
+    "daemon-client",
+    "manager-predict",
+    "63-realrobot",
+    "2026-12-19"
+  ],
+  "source": {
+    "kind": "auto-import",
+    "path": "63号机 inference-client-data/runs/2026-12-19_01-00-52.273225_insertpens-rtc_ceab11ac（metadata/chunks/actions/states/videos）",
+    "imported_at": "2026-12-19T01:02:42+08:00",
+    "importer_version": "hand-0.1"
+  }
+}

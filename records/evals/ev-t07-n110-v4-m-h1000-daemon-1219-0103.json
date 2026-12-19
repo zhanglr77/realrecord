@@ -1,0 +1,105 @@
+{
+  "id": "ev-t07-n110-v4-m-h1000-daemon-1219-0103",
+  "type": "closed_loop",
+  "date": "2026-12-19",
+  "owner": "",
+  "run_id": "tr-t07-n110-m-h1000-46137",
+  "checkpoint": {
+    "step": 10000,
+    "sha256": "34d1d3f54b55e2f9515d712f8cbd1d02f82627dc32d281bfee532a475aaa71b0"
+  },
+  "task": "insert-pen",
+  "instruction": "Put the pen into the pen holder.",
+  "protocol": {
+    "name": "closed-loop-v0",
+    "version": "draft"
+  },
+  "deployment": {
+    "robot": "arx63",
+    "driver": null,
+    "server": {
+      "host": "推理主机5090（manager）",
+      "port": 8000,
+      "protocol": "manager /predict（非v1）",
+      "started": "2026-12-19T01:03:51.536151+08:00",
+      "model_dir": "robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000"
+    },
+    "client": {
+      "name": "inference_client_dev daemon",
+      "git_hash": null,
+      "config_id": "dc-daemon-manager-arx63",
+      "config_variant": "tau0-n110-v4-m-h1000-manager",
+      "config_sha256": "540a9e64be4a0965c699ad3cb9951c1b6dd1572b4947b670021089fc8d81e1d7",
+      "args": {
+        "plan": "rtc",
+        "control_hz": 30.0,
+        "inference_every": 20,
+        "ensemble_decay": 0.01,
+        "mode": "live",
+        "recording_video": true
+      },
+      "loop_hz": null
+    },
+    "extra": {
+      "note": "部署对应（严格）：基座预训练混合 tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）→ 本轮 checkpoint。部署方案 dc-daemon-manager-arx63 的变体 tau0-n110-v4-m-h1000-manager；实验配置 insertpens-rtc.json（录像打开版）sha256 540a9e64…81e1d7。归属证据：manager requests=7 succeeded=7，与 daemon chunks=7 行一致；actions=93；三路视频各139帧。本轮 end_reason=robot FAULT: current limit exceeded at index 7: -5.838827133178711 (limit 5.8)，运行 4.8 秒后由机器人保护停机。成败未标，待看视频后补充判定。"
+    }
+  },
+  "prediction": {
+    "text": "",
+    "falsified_if": null,
+    "written_at": null,
+    "after_the_fact": true
+  },
+  "closed_loop": {
+    "trials": [
+      {
+        "n": 1,
+        "result": "unlabeled",
+        "duration_s": 4.8,
+        "failure_mode": "robot FAULT: current limit exceeded at index 7: -5.838827133178711 (limit 5.8)",
+        "label_by": null,
+        "run_dir": "2026-12-19_01-03-51.536151_insertpens-rtc_edab3878",
+        "videos": [
+          {
+            "camera": "head",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1219-0103/trial_1.head.mp4",
+            "sha256": "920e8ea935b5f4e33275b6c441adcc16cb7dac8812cdad3287b71c78bce6ee0b"
+          },
+          {
+            "camera": "left_wrist",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1219-0103/trial_1.left_wrist.mp4",
+            "sha256": "b14385b42d7f20f17484abf11a95970b6fc3fcf06250a426d3f1aeb93305ae60"
+          },
+          {
+            "camera": "right_wrist",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1219-0103/trial_1.right_wrist.mp4",
+            "sha256": "688dc02742b802104f7f156d3483206cf16ae14f21af889d7b8b7a6cc9afa0e7"
+          }
+        ],
+        "curves": [
+          {
+            "kind": "joint_curves",
+            "url": "https://huggingface.co/datasets/Realbench123/realbench-videos/resolve/main/tau0/tr-t07-n110-m-h1000-46137/ev-t07-n110-v4-m-h1000-daemon-1219-0103/trial_1.joints.png",
+            "sha256": "70eb6241a8a747d159288a4b323f294219352400f8946f27be2ecd78f9214f3d"
+          }
+        ],
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=7、actions=93；recording.video=true，三路视频齐全（各139帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。失败原因：robot FAULT: current limit exceeded at index 7: -5.838827133178711 (limit 5.8)。成败未标，待看视频后补充判定。本记录只有1次试验，不能当结论。"
+      }
+    ],
+    "min_trials_required": 3
+  },
+  "conclusion": "",
+  "tags": [
+    "tau0-t07-n110-m-h1000",
+    "daemon-client",
+    "manager-predict",
+    "63-realrobot",
+    "2026-12-19"
+  ],
+  "source": {
+    "kind": "auto-import",
+    "path": "63号机 inference-client-data/runs/2026-12-19_01-03-51.536151_insertpens-rtc_edab3878（metadata/chunks/actions/states/videos）",
+    "imported_at": "2026-12-19T17:59:30+08:00",
+    "importer_version": "hand-0.1"
+  }
+}

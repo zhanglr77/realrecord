@@ -48,6 +48,25 @@ function trialStats(ev){
   const labeled=t.length-c.unlabeled;
   return {n:t.length,labeled,...c,videos:t.reduce((a,x)=>a+(x.videos||[]).length,0),
     rate:labeled?c.success/labeled:null,enough:t.length>=((ev.closed_loop&&ev.closed_loop.min_trials_required)||3)}}
+/* 沿训练链找预训练基座代码：如 v4 R_h1000 · 1000h；官方基座单列 */
+function pretrainBadgeOf(run){
+  let cur=run,official=false;const seen=new Set();
+  while(cur&&!seen.has(cur.id)){
+    seen.add(cur.id);
+    const rid=cur.recipe_id||'';
+    if(rid.startsWith('rc-robopretrain-')){
+      const rec=RECIPES[rid],nm=(rec&&rec.name)||cur.name||'';
+      const cm=nm.match(/v4\s+([A-Za-z0-9_]+)/),hm=nm.match(/[（(](\d+)h[）)]/);
+      let code=cm?'v4 '+cm[1]:rid.replace('rc-robopretrain-','').toUpperCase();
+      if(code.startsWith('v4 C_r0p5'))code='v4 C_r0p5';
+      return {code,hrs:hm?hm[1]+'h':null,full:nm};}
+    if(cur.base&&/tau-0-vla-base/.test(cur.base.model_path||''))official=true;
+    const bid=cur.base&&cur.base.base_run_id;
+    cur=bid?RUNS[bid]:null;}
+  return official?{code:'官方 tau-0-vla-base',hrs:'无预训练配比',full:'官方 tau-0-vla-base（无 robopretrain 预训练混合）'}:null}
+function recipeBadgeOf(e){
+  const b=pretrainBadgeOf(RUNS[e.run_id]||{});if(!b)return null;
+  return h('span',{class:'recipe-badge',title:b.full},['配比 '+b.code+(b.hrs?' · '+b.hrs:'')])}
 
 /* ---------- 与同族基线的差 ---------- */
 function flat(r){
@@ -423,7 +442,7 @@ function viewRun(id){
   return v}
 function evalList(list){return h('table',{class:'t'},[h('thead',null,[h('tr',null,['日期','任务','协议','结果','视频',''].map(x=>h('th',{text:x})))]),
   h('tbody',null,list.map(e=>{const s=e.type==='closed_loop'?trialStats(e):null;
-    return h('tr',null,[h('td',{class:'n',text:e.date}),h('td',null,[h('a',{href:hashFor(e.id),text:e.task})]),h('td',{class:'n',text:e.protocol.name+' '+e.protocol.version}),
+    return h('tr',null,[h('td',{class:'n',text:e.date}),h('td',null,[h('a',{href:hashFor(e.id),text:e.task}),recipeBadgeOf(e)]),h('td',{class:'n',text:e.protocol.name+' '+e.protocol.version}),
       h('td',{class:'n',text:s?(s.labeled?s.success+'/'+s.labeled+' 成功':s.n+' 次未标注'):(Object.entries((e.open_loop&&e.open_loop.metrics)||{}).slice(0,2).map(([k,x])=>k+' '+Number(x).toFixed(4)).join('，')||'无指标')}),
       h('td',{text:s?(s.videos?s.videos+' 段':'无'):'—'}),h('td',null,[delBtn(e.id)])])}))])}
 /* ================= 真机测试（单独一页） ================= */
@@ -479,7 +498,7 @@ function renderRealTable(){
     tb.appendChild(h('tbody',null,rows.map(e=>{
       const r=RUNS[e.run_id],s=trialStats(e);
       return h('tr',{class:'row'},[h('td',{class:'num',text:e.date||'—'}),
-        h('td',{class:'name'},r?[h('a',{href:hashFor(r.id),text:r.name}),r._pending?h('span',{class:'cell-sub',text:'待登记'}):null,h('span',{class:'cell-sub',text:KIND[r.kind]||r.kind})]:[document.createTextNode(e.run_id)]),
+        h('td',{class:'name'},r?[h('a',{href:hashFor(r.id),text:r.name}),recipeBadgeOf(e),r._pending?h('span',{class:'cell-sub',text:'待登记'}):null,h('span',{class:'cell-sub',text:KIND[r.kind]||r.kind})]:[document.createTextNode(e.run_id)]),
         h('td',{class:'num',text:fmtNum(e.checkpoint&&e.checkpoint.step)}),h('td',{text:e.task}),h('td',{text:(e.deployment&&e.deployment.robot)||'—'}),
         h('td',null,[deployCell(e)]),
         h('td',null,[rateText(s)]),
@@ -521,7 +540,7 @@ function viewEval(id){
   const v=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
   v.appendChild(h('div',{class:'crumb'},[h('a',{href:'#all',text:'← 全部训练'}),run?h('span',null,[' / ',h('a',{href:hashFor(run.id),text:run.name})]):null]));
   v.appendChild(h('div',null,[h('h2',{text:e.task+' · '+(e.type==='closed_loop'?'真机评测':'开环评测'),style:'font-size:20px'}),
-    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center'},[tagOf(e)?h('span',{class:'pill tag-sample',text:tagOf(e)}):null,
+    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center'},[recipeBadgeOf(e),tagOf(e)?h('span',{class:'pill tag-sample',text:tagOf(e)}):null,
       h('span',{class:'sub num',text:e.id+' · '+e.date+' · checkpoint '+fmtNum(e.checkpoint.step)+' · 协议 '+e.protocol.name+' '+e.protocol.version}),delBtn(e.id,'删除这条评测')])]));
   const hashOK=run&&(run.checkpoints.find(c=>c.step===e.checkpoint.step)||{}).sha256;
   v.appendChild(h('div',{class:'panel'},[kvTable([['训练',run?h('a',{href:hashFor(run.id),text:run.name}):e.run_id],

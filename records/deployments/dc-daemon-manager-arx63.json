@@ -357,8 +357,8 @@
    },
    "differs": "基座=tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": null,
-   "status": "factory prepared 2026-12-19, load verified at switch"
+   "evidence": "manager requests=7 succeeded=7，与 daemon chunks=7 行一致；actions=93；三路视频各139帧齐全；4.8秒后 robot FAULT 电流限值停机（index 7: -5.8388，限值 5.8）",
+   "status": "tested 2026-12-19 (result unlabeled; robot fault current limit after 4.8s)"
   },
   {
    "name": "tau0-n110-tau0-base-manager",
@@ -376,8 +376,8 @@
    },
    "differs": "基座=官方 tau-0-vla-base（无 robopretrain 预训练混合）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": null,
-   "status": "factory prepared 2026-12-19, load verified at switch"
+   "evidence": "manager requests=81 succeeded=81，与 daemon chunks=81 行一致；actions=1220；三路视频各1668帧齐全；end_reason=stopped by user",
+   "status": "tested 2026-12-19 (result unlabeled; stopped by user after 55.8s)"
   }
  ],
  "comparison_dimensions": {
