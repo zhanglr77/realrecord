@@ -98,6 +98,34 @@ function expMetrics(evals){
       else if(t.result==='fail'||t.result==='partial'){lab++;runStreak=0}
       else runStreak=0})});
   return {n,lab,succ,rate:lab?succ/lab:null,avgDur:durN?durSum/durN:null,vids,streak,latest}}
+/* 新一轮验证基线：此前试验均为探索性运行，不计入成功率/耗时/稳定性统计 */
+const VALIDATION_START='2026-12-19T21:38:08+08:00';
+const VALIDATION_TARGET=10;
+const VALIDATION_GROUPS=[
+  ['n110 微调 · 10k',['tr-t07-n110-v4-r-h1000','tr-t07-n110-v4-r-h500','tr-t07-n110-v4-c-r0p5-39546','tr-t07-n110-v4-j-h1000','tr-t07-n110-m-h1000-46137','tr-t07-n110-tau0-base']],
+  ['n110 续训 c10k · 累计 20k',['tr-t07-n110-v4-r-h1000-c10k','tr-t07-n110-v4-r-h500-c10k','tr-t07-n110-v4-c-r0p5-39546-c10k','tr-t07-n110-v4-j-h1000-c10k','tr-t07-n110-m-h1000-46137-c10k','tr-t07-n110-tau0-base-c10k']]];
+function expTrialTime(e,t){
+  const rd=(t&&t.run_dir)||'';
+  const m=rd.match(/^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);
+  const s=(e.deployment&&e.deployment.server&&e.deployment.server.started)||(e.source&&e.source.imported_at);
+  if(s){const d=new Date(s);if(!isNaN(d))return d}
+  return e.date?new Date(e.date+'T00:00:00+08:00'):null}
+function sinceValidation(e){
+  const trials=((e.closed_loop||{}).trials||[]).filter(t=>{const tm=expTrialTime(e,t);return tm&&tm>=new Date(VALIDATION_START)});
+  if(!trials.length)return null;
+  return {...e,closed_loop:{...(e.closed_loop||{}),trials}}}
+function validationStatsForRun(runId){
+  let n=0,succ=0,lab=0,durSum=0,durN=0,vids=0,latest='';
+  (DATA.evals||[]).filter(e=>e.type==='closed_loop'&&e.run_id===runId&&testTypeOf(e)==='regular').forEach(e=>{
+    ((e.closed_loop||{}).trials||[]).forEach(t=>{
+      const tm=expTrialTime(e,t);if(!tm||tm<new Date(VALIDATION_START))return;
+      n++;vids+=(t.videos||[]).length;
+      if(t.duration_s!=null){durSum+=t.duration_s;durN++}
+      if(t.result==='success'){lab++;succ++}
+      else if(t.result==='fail'||t.result==='partial')lab++;
+      const d=tm.toISOString().slice(0,10);if(d>latest)latest=d})});
+  return {n,succ,lab,rate:lab?succ/lab:null,avgDur:durN?durSum/durN:null,vids,latest,remaining:Math.max(0,VALIDATION_TARGET-n)}}
 function expUnit(evals){
   let lab=0,succ=0;
   evals.forEach(e=>{const s=trialStats(e);lab+=s.labeled;succ+=s.success});
@@ -106,11 +134,17 @@ const EXP_SERVER_CFG={
   'tr-t07-n110-v4-r-h1000':'tau0_t07_n110_v4_r_h1000.json','tr-t07-n110-v4-r-h500':'tau0_t07_n110_v4_r_h500.json',
   'tr-t07-n110-v4-c-r0p5-39546':'tau0_t07_n110_v4_c_r0p5_39546.json','tr-t07-n110-v4-j-h1000':'tau0_t07_n110_v4_j_h1000.json',
   'tr-t07-n110-m-h1000-46137':'tau0_t07_n110_v4_m_h1000_46137.json','tr-t07-n110-tau0-base':'tau0_t07_n110_tau0_base.json',
+  'tr-t07-n110-v4-r-h1000-c10k':'tau0_t07_n110_v4_r_h1000_c10k.json','tr-t07-n110-v4-r-h500-c10k':'tau0_t07_n110_v4_r_h500_c10k.json',
+  'tr-t07-n110-v4-c-r0p5-39546-c10k':'tau0_t07_n110_v4_c_r0p5_39546_c10k.json','tr-t07-n110-v4-j-h1000-c10k':'tau0_t07_n110_v4_j_h1000_c10k.json',
+  'tr-t07-n110-m-h1000-46137-c10k':'tau0_t07_n110_v4_m_h1000_46137_c10k.json','tr-t07-n110-tau0-base-c10k':'tau0_t07_n110_tau0_base_c10k.json',
   'tr-t07-n122-v4-r-h1000-c10k':'tau0_t07_n122_r1000.json','tr-t07-n122-tau0-base-c10k':'tau0_t07_n122_tau0base.json'};
 const EXP_VARIANT={
   'tr-t07-n110-v4-r-h1000':'tau0-n110-v4-r-h1000-manager','tr-t07-n110-v4-r-h500':'tau0-n110-v4-r-h500-manager',
   'tr-t07-n110-v4-c-r0p5-39546':'tau0-n110-v4-c-r0p5-manager','tr-t07-n110-v4-j-h1000':'tau0-n110-v4-j-h1000-manager',
   'tr-t07-n110-m-h1000-46137':'tau0-n110-v4-m-h1000-manager','tr-t07-n110-tau0-base':'tau0-n110-tau0-base-manager',
+  'tr-t07-n110-v4-r-h1000-c10k':'tau0-n110-v4-r-h1000-c10k-manager','tr-t07-n110-v4-r-h500-c10k':'tau0-n110-v4-r-h500-c10k-manager',
+  'tr-t07-n110-v4-c-r0p5-39546-c10k':'tau0-n110-v4-c-r0p5-c10k-manager','tr-t07-n110-v4-j-h1000-c10k':'tau0-n110-v4-j-h1000-c10k-manager',
+  'tr-t07-n110-m-h1000-46137-c10k':'tau0-n110-v4-m-h1000-c10k-manager','tr-t07-n110-tau0-base-c10k':'tau0-n110-tau0-base-c10k-manager',
   'tr-t07-n122-v4-r-h1000-c10k':'tau0-n122-r1000-manager','tr-t07-n122-tau0-base-c10k':'tau0-n122-tau0base-manager'};
 function expFlt(){return window.__ex||(window.__ex={dim:'all'})}
 function pendingEvals(){try{return JSON.parse(store.get('rr_pending_evals')||'[]')}catch(e){return[]}}
@@ -570,6 +604,12 @@ const EXP_MODEL_DIR={
   'tr-t07-n110-v4-j-h1000':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/checkpoint-10000',
   'tr-t07-n110-m-h1000-46137':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000',
   'tr-t07-n110-tau0-base':'robopretrain/t07_insertpen_ft_n110/t07_n110__tau0_base/checkpoint-10000',
+  'tr-t07-n110-v4-r-h1000-c10k':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_R_h1000_c10k/checkpoint-10000',
+  'tr-t07-n110-v4-r-h500-c10k':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_R_h500_c10k/checkpoint-10000',
+  'tr-t07-n110-v4-c-r0p5-39546-c10k':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_C_r0p5_39546_c10k/checkpoint-10000',
+  'tr-t07-n110-v4-j-h1000-c10k':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000_c10k/checkpoint-10000',
+  'tr-t07-n110-m-h1000-46137-c10k':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137_c10k/checkpoint-10000',
+  'tr-t07-n110-tau0-base-c10k':'robopretrain/t07_insertpen_ft_n110/t07_n110__tau0_base_c10k/checkpoint-10000',
   'tr-t07-n122-v4-r-h1000-c10k':'robopretrain/t07_insertpen_ft_n122/t07_n122__v4_R_h1000_c10k/checkpoint-10000',
   'tr-t07-n122-tau0-base-c10k':'robopretrain/t07_insertpen_ft_n122/t07_n122__tau0_base_c10k/checkpoint-10000'};
 function expCommands(run,path,arm,seconds,speed){
@@ -595,16 +635,17 @@ function viewExpTest(){
   const byRun={};(DATA.evals||[]).filter(e=>e.type==='closed_loop').forEach(e=>{(byRun[e.run_id]=byRun[e.run_id]||[]).push(e)});
   const inDim=e=>f.dim==='all'||testTypeOf(e)===f.dim;
   const evOf=rid=>(byRun[rid]||[]).filter(inDim);
-  const allEv=matrixRuns.flatMap(r=>evOf(r.id));
+  const baseEvOf=rid=>(byRun[rid]||[]).filter(inDim).map(sinceValidation).filter(Boolean);
+  const allEv=matrixRuns.flatMap(r=>baseEvOf(r.id));
   const regEv=allEv.filter(e=>testTypeOf(e)==='regular'),pertEv=allEv.filter(e=>testTypeOf(e)==='perturbation'),stabEv=allEv.filter(e=>testTypeOf(e)==='stability');
   const mAll=expMetrics(allEv),mReg=expMetrics(regEv),mPert=expMetrics(pertEv),mStab=expMetrics(stabEv);
   const pct=m=>m.rate==null?'未标注':Math.round(m.rate*100)+'%（'+m.succ+'/'+m.lab+'）';
-  v.appendChild(h('div',null,[h('h2',{text:'实验测试'}),h('p',{class:'sub',text:'一行是一个预训练配比（或官方基座），一列是一种训练阶段；同一个配比的 n110 与 n122 放在同一行，从左到右看训练量变化。格子里的数字来自现有的真机评测记录，点训练名看训练详情，点“详情评测”看那一轮的视频与曲线。旧记录没有维度字段，按“常规”统计；新记录从下面的发起测试面板开始就会带维度。'})]));
+  v.appendChild(h('div',null,[h('h2',{text:'实验测试'}),h('p',{class:'sub',text:'一行是一个预训练配比（或官方基座），一列是一种训练阶段；同一个配比的 n110 与 n122 放在同一行，从左到右看训练量变化。格子里的数字只统计 2026-12-19 21:38 之后的新试验，此前探索性运行仅在格内标为历史探索，不计算成功率或耗时。此前试验均为探索性运行，只作历史上下文，不计入新一轮成功率、耗时和稳定性；顶部指标与下方进度表只统计 2026-12-19 21:38 之后的新试验。新记录从下面的发起测试面板开始就会带维度。'})]));
   v.appendChild(h('div',{class:'exp-kpis'},[
-    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'扰动成功率'}),h('div',{class:'v',text:pct(mPert)}),h('div',{class:'d',text:'perturbation 类型评测 '+pertEv.length+' 条，未标注不计入'})]),
-    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'任务成功率'}),h('div',{class:'v',text:pct(mReg)}),h('div',{class:'d',text:'常规测试，含只测 1 次的轮次，不能当结论'})]),
-    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'平均单次耗时'}),h('div',{class:'v',text:mAll.avgDur==null?'—':mAll.avgDur.toFixed(1)+' s'}),h('div',{class:'d',text:'按试验 duration_s 平均（当前筛选：'+({all:'全部维度',regular:'常规',perturbation:'扰动',stability:'连续稳定性'}[f.dim]||f.dim)+'）'})]),
-    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'长时稳定性（最长连续成功）'}),h('div',{class:'v',text:stabEv.length?mStab.streak+' 次':'未测'}),h('div',{class:'d',text:'stability 类型评测 '+stabEv.length+' 条；连续 50 次无干预从这类测试开始统计'})])]));
+    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'扰动成功率'}),h('div',{class:'v',text:pct(mPert)}),h('div',{class:'d',text:'基线后 perturbation 类型评测 '+pertEv.length+' 条，未标注不计入'})]),
+    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'任务成功率'}),h('div',{class:'v',text:pct(mReg)}),h('div',{class:'d',text:'新一轮基线后常规测试；此前探索性试验不计入'})]),
+    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'平均单次耗时'}),h('div',{class:'v',text:mAll.avgDur==null?'—':mAll.avgDur.toFixed(1)+' s'}),h('div',{class:'d',text:'基线后按试验 duration_s 平均（当前筛选：'+({all:'全部维度',regular:'常规',perturbation:'扰动',stability:'连续稳定性'}[f.dim]||f.dim)+'）'})]),
+    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'长时稳定性（最长连续成功）'}),h('div',{class:'v',text:stabEv.length?mStab.streak+' 次':'未测'}),h('div',{class:'d',text:'基线后 stability 类型评测 '+stabEv.length+' 条；连续 50 次无干预从这类测试开始统计'})])]));
   const dimSel=h('select',{onchange:e=>{f.dim=e.target.value;render()}},[['all','全部维度'],['regular','常规'],['perturbation','扰动'],['stability','连续稳定性']].map(([x,t])=>h('option',{value:x,text:t})));
   dimSel.value=f.dim;
   v.appendChild(h('div',{class:'filters'},[h('label',null,['统计维度',dimSel])]));
@@ -615,13 +656,18 @@ function viewExpTest(){
       const runs=matrixRuns.filter(r=>expRowKey(r)===rk&&expStageOf(r)===sk);
       if(!runs.length)return h('td',{class:'cell'},[h('span',{class:'idle',text:'未建记录'})]);
       return h('td',{class:'cell'},runs.map(r=>{
-        const evs=evOf(r.id),m=expMetrics(evs);
-        const last=[...evs].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+        const histEvs=evOf(r.id),evs=baseEvOf(r.id),m=expMetrics(evs);
+        const last=[...evs].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]
+          ||[...histEvs].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
         const kids=[h('a',{href:hashFor(r.id),text:r.name})];
         if(evs.length){
           const line=[h('span',{class:'cell-rate',text:pct(m)}),' · 耗时 '+(m.avgDur==null?'—':m.avgDur.toFixed(1)+'s')+' · '+m.n+' 次 · '+m.vids+' 段视频'];
           if(last)line.push(h('a',{href:hashFor(last.id),text:' 详情评测'}));
           kids.push(h('span',{class:'cell-line'},line));
+        }else if(histEvs.length){
+          const histLine=['仅历史探索 · '+histEvs.length+' 次（不计新统计）'];
+          if(last)histLine.push(h('a',{href:hashFor(last.id),text:' 历史详情'}));
+          kids.push(h('span',{class:'cell-line idle'},histLine));
         }else kids.push(h('span',{class:'cell-line',text:'未测（该维度）'}));
         return h('div',null,kids);
       }));
@@ -629,6 +675,26 @@ function viewExpTest(){
     return h('tr',null,[h('td',null,[h('b',{text:code}),h('span',{class:'cell-sub',text:hrs})]),...cells]);
   })));
   v.appendChild(h('section',{class:'sec'},[h('h2',{text:'配比 × 训练阶段'}),h('p',{class:'sub',text:'命名口径：行是预训练数据配比（代码+总量），列是微调阶段（n110=110 条训练集、n122=122 条全量、_c10k=续训累计 20k 步）。同一行从左到右就是同一配比训练量增加的过程。'}),h('div',{class:'panel scroll'},[tb])]));
+  /* 新一轮验证进度：基线之后、每份目标10次常规 */
+  let valDone=0,valNeed=0;
+  const valRows=[];
+  VALIDATION_GROUPS.forEach(([gname,ids])=>{
+    valRows.push(h('tr',null,[h('td',{colspan:7},[h('b',{text:gname})])]));
+    ids.forEach(rid=>{
+      const r=RUNS[rid];if(!r)return;
+      const s=validationStatsForRun(rid);valDone+=s.n;valNeed+=s.remaining;
+      const b=pretrainBadgeOf(r);
+      valRows.push(h('tr',null,[
+        h('td',null,[h('a',{href:hashFor(r.id),text:r.name}),b?h('span',{class:'recipe-badge',title:b.full},['配比 '+b.code+(b.hrs?' · '+b.hrs:'')]):null]),
+        h('td',{class:'n',text:s.n+' / '+VALIDATION_TARGET}),
+        h('td',{class:'n',text:s.remaining===0?'完成':'还差 '+s.remaining+' 次'}),
+        h('td',null,[h('span',{class:'cell-rate',text:pct(s)})]),
+        h('td',{class:'n',text:s.avgDur==null?'—':s.avgDur.toFixed(1)+' s'}),
+        h('td',{class:'n',text:s.vids+' 段'}),
+        h('td',{class:'n',text:s.latest||'—'})]));
+    })});
+  const valTb=h('table',{class:'t'},[h('thead',null,[h('tr',null,['模型','已完成','进度','成功率','平均耗时','视频','最近日期'].map(x=>h('th',{text:x})))]),h('tbody',null,valRows)]);
+  v.appendChild(h('section',{class:'sec'},[h('h2',{text:'新一轮验证进度（每份 10 次常规）'}),h('p',{class:'sub',text:'基线：2026-12-19 21:38 起算，此前试验均为探索性运行，不计入成功率、耗时、视频数和次数。共需新做 '+valNeed+' 次（已完成 '+valDone+'/120）。测完一轮后由自动归档生成记录，这里会自动更新。'}),h('div',{class:'panel scroll'},[valTb])]));
   /* 发起测试 */
   const runSel=h('select',{},matrixRuns.map(r=>h('option',{value:r.id,text:r.name})));
   if(RUNS['tr-t07-n110-v4-r-h1000']&&matrixRuns.some(r=>r.id==='tr-t07-n110-v4-r-h1000'))runSel.value='tr-t07-n110-v4-r-h1000';
