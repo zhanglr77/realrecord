@@ -357,8 +357,8 @@
    },
    "differs": "基座=tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": "manager requests=7 succeeded=7，与 daemon chunks=7 行一致；actions=93；三路视频各139帧齐全；4.8秒后 robot FAULT 电流限值停机（index 7: -5.8388，限值 5.8）",
-   "status": "tested 2026-12-19 (result unlabeled; robot fault current limit after 4.8s)"
+   "evidence": "manager requests=7 succeeded=7，与 daemon chunks=7 行一致；actions=93；三路视频各139帧齐全；4.8秒后 robot FAULT 电流限值停机（index 7: -5.8388，限值 5.8）。复跑（2026-12-19 23:05，ev-t07-n110-v4-m-h1000-daemon-1219-2305）：chunks=43、actions=551，三路各891帧，29.9秒后奇异点保护停机（sigma 跌破 0.030），记 invalid 不计入统计；manager 累计 requests=162 succeeded=162",
+   "status": "tested 2026-12-19 (first run robot fault; rerun protection invalid, not counted)"
   },
   {
    "name": "tau0-n110-tau0-base-manager",

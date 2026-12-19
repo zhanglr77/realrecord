@@ -92,6 +92,7 @@ function expMetrics(evals){
     if(e.date>latest)latest=e.date;
     let runStreak=0;
     ((e.closed_loop||{}).trials||[]).forEach(t=>{
+      if(t.result==='invalid'){runStreak=0;return}
       n++;vids+=(t.videos||[]).length;
       if(t.duration_s!=null){durSum+=t.duration_s;durN++}
       if(t.result==='success'){lab++;succ++;runStreak++;if(runStreak>streak)streak=runStreak}
@@ -112,13 +113,14 @@ function expTrialTime(e,t){
   if(s){const d=new Date(s);if(!isNaN(d))return d}
   return e.date?new Date(e.date+'T00:00:00+08:00'):null}
 function sinceValidation(e){
-  const trials=((e.closed_loop||{}).trials||[]).filter(t=>{const tm=expTrialTime(e,t);return tm&&tm>=new Date(VALIDATION_START)});
+  const trials=((e.closed_loop||{}).trials||[]).filter(t=>{if(t.result==='invalid')return false;const tm=expTrialTime(e,t);return tm&&tm>=new Date(VALIDATION_START)});
   if(!trials.length)return null;
   return {...e,closed_loop:{...(e.closed_loop||{}),trials}}}
 function validationStatsForRun(runId){
   let n=0,succ=0,lab=0,durSum=0,durN=0,vids=0,latest='';
   (DATA.evals||[]).filter(e=>e.type==='closed_loop'&&e.run_id===runId&&testTypeOf(e)==='regular').forEach(e=>{
     ((e.closed_loop||{}).trials||[]).forEach(t=>{
+      if(t.result==='invalid')return;
       const tm=expTrialTime(e,t);if(!tm||tm<new Date(VALIDATION_START))return;
       n++;vids+=(t.videos||[]).length;
       if(t.duration_s!=null){durSum+=t.duration_s;durN++}
@@ -666,7 +668,7 @@ function viewExpTest(){
           if(last)line.push(h('a',{href:hashFor(last.id),text:' 详情评测'}));
           kids.push(h('span',{class:'cell-line'},line));
         }else if(histEvs.length){
-          const histLine=['仅历史探索 · '+histN+' 次（不计新统计）'];
+          const histLine=['仅历史/无效 · '+histN+' 次（不计新统计）'];
           if(last)histLine.push(h('a',{href:hashFor(last.id),text:' 历史详情'}));
           kids.push(h('span',{class:'cell-line idle'},histLine));
         }else kids.push(h('span',{class:'cell-line',text:'未测（该维度）'}));
@@ -695,7 +697,7 @@ function viewExpTest(){
         h('td',{class:'n',text:s.latest||'—'})]));
     })});
   const valTb=h('table',{class:'t'},[h('thead',null,[h('tr',null,['模型','已完成','进度','成功率','平均耗时','视频','最近日期'].map(x=>h('th',{text:x})))]),h('tbody',null,valRows)]);
-  v.appendChild(h('section',{class:'sec'},[h('h2',{text:'新一轮验证进度（每份 10 次常规）'}),h('p',{class:'sub',text:'基线：2026-12-19 21:38 起算，此前试验均为探索性运行，不计入成功率、耗时、视频数和次数。共需新做 '+valNeed+' 次（已完成 '+valDone+'/120）。测完一轮后由自动归档生成记录，这里会自动更新。'}),h('div',{class:'panel scroll'},[valTb])]));
+  v.appendChild(h('section',{class:'sec'},[h('h2',{text:'新一轮验证进度（每份 10 次常规）'}),h('p',{class:'sub',text:'基线：2026-12-19 21:38 起算，此前试验均为探索性运行，不计入成功率、耗时、视频数和次数。共需新做 '+valNeed+' 次（已完成 '+valDone+'/120）。保护停机等 invalid 试验只归档留痕，不计入次数和统计。测完一轮后由自动归档生成记录，这里会自动更新。'}),h('div',{class:'panel scroll'},[valTb])]));
   /* 发起测试 */
   const runSel=h('select',{},matrixRuns.map(r=>h('option',{value:r.id,text:r.name})));
   if(RUNS['tr-t07-n110-v4-r-h1000']&&matrixRuns.some(r=>r.id==='tr-t07-n110-v4-r-h1000'))runSel.value='tr-t07-n110-v4-r-h1000';
