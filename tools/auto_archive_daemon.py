@@ -94,9 +94,9 @@ def fetch_ssh_runs(host_path):
         "    print(json.dumps({'run_dir':os.path.basename(p),'state':md.get('state'),'end_reason':md.get('end_reason'),'error':md.get('error'),'duration_s':dur,'chunks':n('chunks.jsonl'),'actions':n('actions.jsonl'),'frames':frames,'start_beijing':md.get('start_beijing')}))\n"
     )
     host, _, remote = host_path.partition(":")
+    remote_cmd = "~/miniconda3/envs/act/bin/python - " + remote + " <<'PYEOF'\n" + py + "PYEOF"
     out = subprocess.run(
-        ["ssh", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", host,
-         f"~/miniconda3/envs/act/bin/python -c {json.dumps(py)} {remote}"],
+        ["ssh", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", host, remote_cmd],
         capture_output=True, text=True, timeout=120)
     if out.returncode != 0:
         raise RuntimeError(f"ssh 读取失败: {out.stderr.strip()[-300:]}")
