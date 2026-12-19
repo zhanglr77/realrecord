@@ -31,8 +31,8 @@
   },
   {
    "name": "inference_client_dev/configs/protection/arx_x5.json（63号机）",
-   "role": "保护层配置（电流与几何检查；2026-12-19 起 min_clearance_m=0.008，原 0.012 备份 sha256 b92074ff…）",
-   "sha256": "052fd1a4a7f0b741cd9a430fb7e68fc9b5a1e2bfe2f4c7b1c6cb590a3506e3aa"
+   "role": "保护层配置（电流与几何检查；2026-12-19 对齐口径：min_clearance_m=0.008、min_singularity=0.025、joint_clip_epsilon_rad=0.05，原 0.012/0.03 配置备份见 bak_before_alignment）",
+   "sha256": "46553480138add8ab703e344b86884a73276c4c2e8a8521cae3ef5f84a3ee92b"
   },
   {
    "name": "inference_client_dev/client/run.py（63号机）",
@@ -68,6 +68,21 @@
    "name": "model_service_dev/models/tau0_stackcups/native_v1_server.py（推理主机5090）",
    "role": "10089 v1 服务入口（2026-12-18 晚停用，保留）",
    "sha256": "b0b82a0ca0b91b3708a029c29542da655e5d10f33df2a4b35879552b82c45249"
+  },
+  {
+   "name": "inference_client_dev/protection/core.py（63号机）",
+   "role": "保护决策（2026-12-19 起：臂关节小幅越限≤0.05rad 限幅兜底并记录 joint_limit_clipped，大幅越限仍拒绝停机）",
+   "sha256": "372bb81ad8243034ee4b0e59e766765731794b83b7b3e3f3fe3b63270393fc0b"
+  },
+  {
+   "name": "inference_client_dev/configs/protection/arx_x5.json.bak_before_alignment_20261219（63号机）",
+   "role": "对齐口径前保护配置备份（min_singularity=0.03、无 joint_clip_epsilon）",
+   "sha256": "052fd1a4a7f0b741cd9a430fb7e68fc9b5a1e2bfe2f4c7b1c6cb590a3506e3aa"
+  },
+  {
+   "name": "inference_client_dev/protection/core.py.bak_before_alignment_20261219（63号机）",
+   "role": "对齐口径前保护决策代码备份（臂关节越限直接拒绝、仅夹爪限幅）",
+   "sha256": "c4b0887ead0a04d93b5b2febaa5de8f9c4f0c982d661387647eda721de482f3b"
   }
  ],
  "entrypoints": {
@@ -102,7 +117,7 @@
  },
  "gripper_policy": {
   "control": "模型输出经保护层电流/几何检查后下发；夹爪原生值口径 0=闭合、约 -3.4=全开",
-  "clamp": "限幅与电流阈值以保护配置 arx_x5.json 为准",
+  "clamp": "夹爪全幅限幅到配置范围并记录 gripper_clipped；臂关节仅小幅越限（≤0.05rad）限幅兜底并记录 joint_limit_clipped，大幅越限拒绝停机",
   "rate": null,
   "reviewed_bounds": null,
   "contact_stop": "保护层电流 guard fault 即停发并锁存，需 robot reset",
@@ -167,6 +182,27 @@
    "unit": "cm(命令口径)",
    "scope": "robot_config",
    "note": null
+  },
+  {
+   "key": "min_clearance_m",
+   "value": "0.008",
+   "unit": "m",
+   "scope": "yaml",
+   "note": "与遥操作 8mm 近接触硬停对齐（原 0.012）"
+  },
+  {
+   "key": "min_singularity",
+   "value": "0.025",
+   "unit": "sigma",
+   "scope": "yaml",
+   "note": "与采集侧 TeleopIK s_hard=0.025 对齐（原 0.03）"
+  },
+  {
+   "key": "joint_clip_epsilon_rad",
+   "value": "0.05",
+   "unit": "rad",
+   "scope": "yaml",
+   "note": "臂关节越限≤此值才限幅兜底并记录 joint_limit_clipped（含 indices/requested/applied/excess_rad/max_excess_rad）；超过仍 FAULT。夹爪沿用原有全幅限幅并单独记录 gripper_clipped"
   }
  ],
  "variants": [
@@ -357,8 +393,8 @@
    },
    "differs": "基座=tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": "manager requests=7 succeeded=7，与 daemon chunks=7 行一致；actions=93；三路视频各139帧齐全；4.8秒后 robot FAULT 电流限值停机（index 7: -5.8388，限值 5.8）。复跑（2026-12-19 23:05，ev-t07-n110-v4-m-h1000-daemon-1219-2305）：chunks=43、actions=551，三路各891帧，29.9秒后奇异点保护停机（sigma 跌破 0.030），记 invalid 不计入统计；manager 累计 requests=162 succeeded=162",
-   "status": "tested 2026-12-19 (first run robot fault; rerun protection invalid, not counted)"
+   "evidence": "manager requests=7 succeeded=7，与 daemon chunks=7 行一致；actions=93；三路视频各139帧齐全；4.8秒后 robot FAULT 电流限值停机（index 7: -5.8388，限值 5.8）。复跑（2026-12-19 23:05，ev-t07-n110-v4-m-h1000-daemon-1219-2305）：chunks=43、actions=551，三路各891帧，29.9秒后奇异点保护停机（sigma 跌破 0.030），记 invalid 不计入统计；manager 累计 requests=162 succeeded=162。23:47 轮（ev-t07-n110-v4-m-h1000-daemon-1219-2347）：chunks=55、actions=692，三路各1193帧，40.0秒后左 j4 限位保护停机（目标 1.299 超 ±1.29），记 invalid 不计入统计",
+   "status": "tested 2026-12-19 (first run robot fault; protection-invalid runs not counted)"
   },
   {
    "name": "tau0-n110-tau0-base-manager",
@@ -412,10 +448,15 @@
    "what": "双臂夹爪尖互距跌破间隙门限触发保护停机（J_h1000 首测最后一步互距 11.2mm < 12mm；静态场景余量约124mm、奇异性正常）",
    "fix": "保护配置 min_clearance_m 由 0.012 改为 0.008（仍为正间隙），备份原配置后重启保护进程；复跑未再触发保护停机",
    "seen_in": "2026-12-19 J_h1000 首测（未归档）与复跑 ev-t07-n110-v4-j-h1000-daemon-1219-0053"
+  },
+  {
+   "what": "部署保护门限比采集侧硬约束更严（奇异性 0.03 vs 采集 s_hard 0.025、间隙 12mm vs 8mm），且执行端只拒绝不投影，模型边界附近小噪声即整轮停机",
+   "fix": "2026-12-19 对齐口径：min_singularity=0.025、min_clearance_m=0.008；臂关节小幅越限（≤0.05rad）限幅兜底并全量留痕，大幅越限仍拒绝。离线回放 J 首测与 M 最新轮在新口径下均通过（M 仅 1 次 0.0092rad 限幅）",
+   "seen_in": "J_h1000 首测间隙 11.2mm<12mm（未归档）、M_h1000 23:05 轮 sigma 0.0290<0.03（已归档 invalid）、M_h1000 23:47 轮左 j4 1.2992>1.29"
   }
  ],
  "used_by_evals": [],
- "notes": "路径口径：所有路径均为相对 label（63号机 robot_inference/ 为 daemon 客户端，推理主机5090 robot_inference/model_service_dev/ 为 manager），不写内网地址与绝对路径。2026-12-18 白天同批模型还用过 10089 v1 原生服务与 10092 adapter 测过，结论见 dc-native/dc-unified 记录；本条只覆盖 daemon+manager 路径。stage1 预训练基座（s1_v4_*）不在本路径覆盖内：其 spec 仅 head 相机、无部署契约，会被 τ0 工厂校验拒绝，且未做插笔微调。",
+ "notes": "路径口径：所有路径均为相对 label（63号机 robot_inference/ 为 daemon 客户端，推理主机5090 robot_inference/model_service_dev/ 为 manager），不写内网地址与绝对路径。2026-12-18 白天同批模型还用过 10089 v1 原生服务与 10092 adapter 测过，结论见 dc-native/dc-unified 记录；本条只覆盖 daemon+manager 路径。stage1 预训练基座（s1_v4_*）不在本路径覆盖内：其 spec 仅 head 相机、无部署契约，会被 τ0 工厂校验拒绝，且未做插笔微调。 评测统计口径（2026-12-19 起）：限幅事件（joint_limit_clipped/gripper_clipped）必须计入评测记录（次数、最大越限量、关节索引），靠限幅完成的轮次单独标注、不与无限幅历史轮次混算；对齐口径后仍触发保护停机的轮次按 fail/invalid 记录具体门限与数值，不计入成功率统计（invalid 不计分母）。历史轮次结论不回改。",
  "source": {
   "kind": "manual",
   "path": "2026-12-18夜至12-19凌晨现场核对：5090 manager 状态与工厂配置、63号机 daemon 状态及五轮运行目录",
