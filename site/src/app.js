@@ -657,7 +657,7 @@ function viewExpTest(){
   /* 测后填写 */
   const resSel=h('select',{},[['success','成功'],['fail','失败'],['partial','部分完成'],['invalid','无效'],['unlabeled','暂未标注']].map(([x,t])=>h('option',{value:x,text:t})));
   const durIn=h('input',{type:'number',placeholder:'如 55.8'});
-  const fmIn=h('input',{type:'text',placeholder:'失败时写明原因'});
+  const fmIn=h('select',{},[['','未分类'],['保护停机：墙间隙/奇异点','保护停机：墙间隙/奇异点'],['保护停机：电流限值','保护停机：电流限值'],['保护停机：关节限位','保护停机：关节限位'],['推理连接中断','推理连接中断'],['超时停机','超时停机'],['手动停止（成败待判定）','手动停止'],['未夹住/闭合失败','未夹住/闭合失败'],['掉落','掉落'],['放置失败','放置失败'],['其他','其他']].map(([x,t])=>h('option',{value:x,text:t})));
   const byIn=h('input',{type:'text',value:'Lerong Zhang'});
   const rdIn=h('input',{type:'text',placeholder:'63 运行目录名（可选）'});
   const noteIn=h('input',{type:'text',placeholder:'备注（可选）'});
@@ -674,7 +674,7 @@ function viewExpTest(){
     const payload={run_id:run.id,client_path:pathSel.value,test_type:typeSel.value,
       perturbation_kind:typeSel.value==='perturbation'?pertSel.value:null,
       result:resSel.value,duration_s:durIn.value?Number(durIn.value):null,
-      failure_mode:fmIn.value.trim()||null,label_by:byIn.value.trim()||null,
+      failure_mode:fmIn.value||null,label_by:byIn.value.trim()||null,
       run_dir:rdIn.value.trim()||null,trial_note:noteIn.value.trim(),
       config_variant:EXP_VARIANT[run.id]||null,server_model_dir:EXP_MODEL_DIR[run.id]||null,
       client_args:pathSel.value==='daemon'?{plan:'rtc',control_hz:30,inference_every:20,ensemble_decay:0.01,mode:'live'}:{},
