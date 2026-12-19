@@ -104,6 +104,7 @@
               "duration_s": {"type": ["number", "null"]},
               "failure_mode": {"type": ["string", "null"]},
               "label_by": {"type": ["string", "null"], "description": "谁标的成败"},
+              "pen_placement": {"type": "object", "description": "该轮起始帧左/中/右三支笔的摆放颜色与最终是否入筒（视频复核）；outcome=na 表示起始时已在筒内等不可比情形。", "properties": {"left": {"type": "object", "properties": {"color": {"type": "string"}, "outcome": {"type": "string", "enum": ["entered", "not_entered", "unknown", "na"]}}}, "middle": {"type": "object", "properties": {"color": {"type": "string"}, "outcome": {"type": "string", "enum": ["entered", "not_entered", "unknown", "na"]}}}, "right": {"type": "object", "properties": {"color": {"type": "string"}, "outcome": {"type": "string", "enum": ["entered", "not_entered", "unknown", "na"]}}}}},
               "run_dir": {"type": ["string", "null"], "description": "机器上的运行目录名，用来回溯原始日志"},
               "videos": {
                 "type": "array",

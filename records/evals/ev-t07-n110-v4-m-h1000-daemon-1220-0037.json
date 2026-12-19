@@ -83,7 +83,21 @@
             "sha256": "c90d8d4ea29a6bf84f591f62bddcc9595b077f9fed9548bae9448e40f7f4a84e"
           }
         ],
-        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=62、actions=854；recording.video=true，三路视频齐全（各1299帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。计数：第 12 次实际执行 / 基线后第 8 次有效试验。失败分析：end_reason=stopped by user、metadata.error=None，非保护停机；左臂在末段深探（j2 最大 2.573@29.1s、j3 最大 2.452@29.0s，左夹爪曾闭合到 -0.23），右臂 j2 峰值 2.481@5.0s、右夹爪曾闭合到 -0.30；视频复核（头部）：结束时黑笔直立入筒、蓝笔在黑笔后方仅见帽尖（疑似入筒，不确认）、红笔不在桌面可见且未见入筒。该轮计入新基线第 8 次常规试验。本记录只有1次试验，不能当结论。"
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=62、actions=854；recording.video=true，三路视频齐全（各1299帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。计数：第 12 次实际执行 / 基线后第 8 次有效试验。失败分析：end_reason=stopped by user、metadata.error=None，非保护停机；左臂在末段深探（j2 最大 2.573@29.1s、j3 最大 2.452@29.0s，左夹爪曾闭合到 -0.23），右臂 j2 峰值 2.481@5.0s、右夹爪曾闭合到 -0.30；视频复核（头部）：结束时黑笔直立入筒、蓝笔在黑笔后方仅见帽尖（疑似入筒，不确认）、红笔不在桌面可见且未见入筒。该轮计入新基线第 8 次常规试验。本记录只有1次试验，不能当结论。",
+        "pen_placement": {
+          "left": {
+            "color": "red",
+            "outcome": "unknown"
+          },
+          "middle": {
+            "color": "blue",
+            "outcome": "unknown"
+          },
+          "right": {
+            "color": "black",
+            "outcome": "entered"
+          }
+        }
       }
     ],
     "min_trials_required": 3

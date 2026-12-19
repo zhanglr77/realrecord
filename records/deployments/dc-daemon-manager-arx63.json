@@ -317,8 +317,8 @@
    },
    "differs": "基座=tr-robopretrain-v4-r-h1000（v4 R1000 预训练混合，1000h 纯机器人数据谱系）；n110 微调（110训练/12留出）10000步",
    "sha256": null,
-   "evidence": "manager requests=253 succeeded=253；daemon chunks=252 行、accepted_chunks=252；三路视频各5334帧齐全（2026-12-19 00:17 轮，ev-t07-n110-v4-r-h1000-daemon-1219-0017）",
-   "status": "tested 2026-12-19"
+   "evidence": "manager requests=253 succeeded=253；daemon chunks=252 行、accepted_chunks=252；三路视频各5334帧齐全（2026-12-19 00:17 轮，ev-t07-n110-v4-r-h1000-daemon-1219-0017）。新基线第1次（2026-12-20 01:04，ev-t07-n110-v4-r-h1000-daemon-1220-0104）：chunks=70、actions=939，三路视频各1464/1465帧，49.0秒手动停止，现场判定失败（仅黑帽笔入筒，蓝、红帽笔未入），计为新基线第 1 次；该轮 manager requests=71 succeeded=71",
+   "status": "tested 2026-12-20 (baseline 1/10 fail; historical runs not counted)"
   },
   {
    "name": "tau0-n110-v4-r-h500-manager",

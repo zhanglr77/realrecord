@@ -83,7 +83,21 @@
             "sha256": "e2d5acbace3b408324ce284f7394dec9ff949a4c6cdc61b9463df67e699c984a"
           }
         ],
-        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=89、actions=1148；recording.video=true，三路视频齐全（各1864帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，现场判定失败，由 Lerong Zhang 标注。该轮计入新基线第 2 次常规试验。视频复核（头部）：蓝帽笔斜靠入筒，红帽笔在筒前桌面未入，黑帽笔未见入筒（画面不可确认）。本记录只有1次试验，不能当结论。"
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=89、actions=1148；recording.video=true，三路视频齐全（各1864帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，现场判定失败，由 Lerong Zhang 标注。该轮计入新基线第 2 次常规试验。视频复核（头部）：蓝帽笔斜靠入筒，红帽笔在筒前桌面未入，黑帽笔未见入筒（画面不可确认）。本记录只有1次试验，不能当结论。",
+        "pen_placement": {
+          "left": {
+            "color": "red",
+            "outcome": "not_entered"
+          },
+          "middle": {
+            "color": "black",
+            "outcome": "unknown"
+          },
+          "right": {
+            "color": "blue",
+            "outcome": "entered"
+          }
+        }
       }
     ],
     "min_trials_required": 3

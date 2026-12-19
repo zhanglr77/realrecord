@@ -699,6 +699,36 @@ function viewExpTest(){
     })});
   const valTb=h('table',{class:'t'},[h('thead',null,[h('tr',null,['模型','已完成','进度','成功率','平均耗时','视频','最近日期'].map(x=>h('th',{text:x})))]),h('tbody',null,valRows)]);
   v.appendChild(h('section',{class:'sec'},[h('h2',{text:'新一轮验证进度（每份 10 次常规）'}),h('p',{class:'sub',text:'基线：2026-12-19 21:38 起算，此前试验均为探索性运行，不计入成功率、耗时、视频数和次数。共需新做 '+valNeed+' 次（已完成 '+valDone+'/120）。保护停机等 invalid 试验只归档留痕，不计入次数和统计。测完一轮后由自动归档生成记录，这里会自动更新。'}),h('div',{class:'panel scroll'},[valTb])]));
+  /* 按放置统计：起始帧左/中/右位置的入筒率（口径与进度表一致） */
+  const placeCounts={left:{entered:0,not_entered:0,unknown:0,na:0},middle:{entered:0,not_entered:0,unknown:0,na:0},right:{entered:0,not_entered:0,unknown:0,na:0}};
+  (DATA.evals||[]).filter(e=>e.type==='closed_loop'&&testTypeOf(e)==='regular'&&!((e.closed_loop||{}).supplemental)).forEach(e=>{
+    ((e.closed_loop||{}).trials||[]).forEach(t=>{
+      if(t.result==='invalid')return;
+      const tm=expTrialTime(e,t);if(!tm||tm<new Date(VALIDATION_START))return;
+      const pp=t.pen_placement;if(!pp)return;
+      ['left','middle','right'].forEach(pos=>{const o=pp[pos]&&pp[pos].outcome;if(o&&placeCounts[pos][o]!=null)placeCounts[pos][o]++})})});
+  const placeRows=[['左侧放置','left'],['中间放置','middle'],['右侧放置','right']].map(([label,pos])=>{
+    const c=placeCounts[pos],judged=c.entered+c.not_entered;
+    const rate=judged?Math.round(c.entered/judged*100)+'%（'+c.entered+'/'+judged+'）':'未判定';
+    return h('tr',null,[h('td',null,[h('b',{text:label})]),h('td',{class:'n',text:c.entered+' 次'}),h('td',{class:'n',text:c.not_entered+' 次'}),h('td',{class:'n',text:c.unknown+' 次'}),h('td',{class:'n',text:c.na+' 次'}),h('td',null,[h('span',{class:'cell-rate',text:rate})])])});
+  const placeTb=h('table',{class:'t'},[h('thead',null,[h('tr',null,['放置位','入筒','未入','不可确认','不适用','已判定入筒率'].map(x=>h('th',{text:x})))]),h('tbody',null,placeRows)]);
+  v.appendChild(h('section',{class:'sec'},[h('h2',{text:'按放置统计（左 / 中 / 右）'}),h('p',{class:'sub',text:'按每轮起始帧三支笔的实际摆放位置统计（颜色随轮次变化，不按颜色归类）；遮挡或出画只记“不可确认”，不猜测；起始已在筒内记“不适用”。口径与进度表一致：只统计基线后有效常规试验，保护停机与补充轮不计。'}),h('div',{class:'panel scroll'},[placeTb])]));
+  /* 每轮成功几支笔：按确凿入筒计数分布 */
+  const penDist={0:0,1:0,2:0,3:0};let penTrials=0,penSum=0,penUnkTrials=0;
+  (DATA.evals||[]).filter(e=>e.type==='closed_loop'&&testTypeOf(e)==='regular'&&!((e.closed_loop||{}).supplemental)).forEach(e=>{
+    ((e.closed_loop||{}).trials||[]).forEach(t=>{
+      if(t.result==='invalid')return;
+      const tm=expTrialTime(e,t);if(!tm||tm<new Date(VALIDATION_START))return;
+      const pp=t.pen_placement;if(!pp)return;
+      penTrials++;
+      const outs=['left','middle','right'].map(p=>pp[p]&&pp[p].outcome);
+      const entered=outs.filter(o=>o==='entered').length;
+      penSum+=entered;penDist[entered]++;
+      if(outs.some(o=>o==='unknown'))penUnkTrials++})});
+  const penRows=[0,1,2,3].map(k=>h('tr',null,[h('td',null,[h('b',{text:k+' 支'})]),h('td',{class:'n',text:penDist[k]+' 轮'})]));
+  penRows.push(h('tr',null,[h('td',null,[h('b',{text:'平均（确凿）'})]),h('td',{class:'n',text:penTrials?(penSum/penTrials).toFixed(2)+' 支/轮':'—'})]));
+  const penTb=h('table',{class:'t'},[h('thead',null,[h('tr',null,['确凿入筒支数','轮次数'].map(x=>h('th',{text:x})))]),h('tbody',null,penRows)]);
+  v.appendChild(h('section',{class:'sec'},[h('h2',{text:'每轮入筒笔数分布'}),h('p',{class:'sub',text:'只计视频可确凿确认入筒的支数；遮挡的笔不猜测，可能使真实入筒数高于表中确凿数。共 '+penTrials+' 轮有放置记录，其中 '+penUnkTrials+' 轮含不可确认项。'}),h('div',{class:'panel scroll'},[penTb])]));
   /* 发起测试 */
   const runSel=h('select',{},matrixRuns.map(r=>h('option',{value:r.id,text:r.name})));
   if(RUNS['tr-t07-n110-v4-r-h1000']&&matrixRuns.some(r=>r.id==='tr-t07-n110-v4-r-h1000'))runSel.value='tr-t07-n110-v4-r-h1000';

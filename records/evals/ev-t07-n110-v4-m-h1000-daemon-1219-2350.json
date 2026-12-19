@@ -83,7 +83,21 @@
             "sha256": "563a2f6fcb9e17e50147809deeee944ce3888f0af8de446515d66ff0ef859f82"
           }
         ],
-        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=107、actions=1387；recording.video=true，三路视频齐全（各2232帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，成败待现场确认。该轮计入新基线第 1 次常规试验。视频复核（头部）：结束时黑帽与蓝帽笔在筒内、红帽笔仍在桌面左侧未入；起始帧蓝笔已在筒内，故确凿新入筒为黑帽笔，红帽笔未成功。本记录只有1次试验，不能当结论。"
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=107、actions=1387；recording.video=true，三路视频齐全（各2232帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，成败待现场确认。该轮计入新基线第 1 次常规试验。视频复核（头部）：结束时黑帽与蓝帽笔在筒内、红帽笔仍在桌面左侧未入；起始帧蓝笔已在筒内，故确凿新入筒为黑帽笔，红帽笔未成功。本记录只有1次试验，不能当结论。",
+        "pen_placement": {
+          "left": {
+            "color": "red",
+            "outcome": "not_entered"
+          },
+          "middle": {
+            "color": "blue",
+            "outcome": "na"
+          },
+          "right": {
+            "color": "black",
+            "outcome": "entered"
+          }
+        }
       }
     ],
     "min_trials_required": 3

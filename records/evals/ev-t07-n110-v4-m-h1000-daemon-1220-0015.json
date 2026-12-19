@@ -83,7 +83,21 @@
             "sha256": "5ef9a1e5d679ed3df3666cb448eb7bafe5e7d088d55c97789b4a8622a83910fb"
           }
         ],
-        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=72、actions=912；recording.video=true，三路视频齐全（head/right_wrist 各1512帧、left_wrist 1511帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，现场判定失败，由 Lerong Zhang 标注。该轮计入新基线第 3 次常规试验。视频复核（头部）：红帽笔入筒，黑帽笔在筒前桌面未入，蓝帽笔在筒后仅见帽尖（疑似入筒，不确认）。本记录只有1次试验，不能当结论。"
+        "note": "daemon live run（manager /predict，robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000）；chunks=72、actions=912；recording.video=true，三路视频齐全（head/right_wrist 各1512帧、left_wrist 1511帧）。基座链：tr-robopretrain-v4-m-h1000（v4 M_h1000 预训练混合，checkpoint-46137 基座）→ n110 微调（110训练/12留出，10000步）。本轮 end_reason=stopped by user，现场判定失败，由 Lerong Zhang 标注。该轮计入新基线第 3 次常规试验。视频复核（头部）：红帽笔入筒，黑帽笔在筒前桌面未入，蓝帽笔在筒后仅见帽尖（疑似入筒，不确认）。本记录只有1次试验，不能当结论。",
+        "pen_placement": {
+          "left": {
+            "color": "black",
+            "outcome": "not_entered"
+          },
+          "middle": {
+            "color": "blue",
+            "outcome": "unknown"
+          },
+          "right": {
+            "color": "red",
+            "outcome": "entered"
+          }
+        }
       }
     ],
     "min_trials_required": 3
