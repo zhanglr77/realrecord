@@ -251,3 +251,120 @@ def ignore(i, reason=""):
     now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     _add_tomb([{"id": i, "type": TYPE[_prefix(i)], "state": "ignored", "at": now, "reason": reason}])
     return {"ignored": i}
+
+
+def _dump1(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def _txt(v, n=200):
+    return str(v)[:n] if v is not None else None
+
+
+def create_eval(payload):
+    """实验测试页发起一轮测试后落盘的草稿评测记录。视频/曲线后续由归档流程补。"""
+    if not isinstance(payload, dict):
+        raise ValueError("请求体不对")
+    run_id = _txt(payload.get("run_id"), 80)
+    run_path = locate(run_id) if run_id else None
+    if not run_path:
+        raise ValueError(f"找不到训练记录 {run_id}")
+    run = _jload(run_path)
+    result = payload.get("result") or "unlabeled"
+    if result not in ("success", "fail", "partial", "invalid", "unlabeled"):
+        raise ValueError("result 不认识")
+    test_type = payload.get("test_type") or "regular"
+    if test_type not in ("regular", "perturbation", "stability"):
+        raise ValueError("test_type 不认识")
+    pert_kind = payload.get("perturbation_kind")
+    perturbation = None
+    if test_type == "perturbation":
+        if pert_kind not in ("push", "light", "location", "instruction", "other"):
+            raise ValueError("扰动测试必须选扰动类型")
+        perturbation = {"kind": pert_kind, "note": _txt(payload.get("perturbation_note"))}
+    now = datetime.datetime.now().astimezone()
+    date = _txt(payload.get("date"), 10) or now.strftime("%Y-%m-%d")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        raise ValueError("date 格式不对")
+    ckpts = [c for c in run.get("checkpoints", []) if c.get("sha256")]
+    ck = ckpts[-1] if ckpts else {}
+    step = payload.get("step") or ck.get("step") or 10000
+    sha = _txt(payload.get("sha256"), 80) or ck.get("sha256")
+    client_path = _txt(payload.get("client_path"), 30) or "daemon"
+    cfg_map = {"daemon": ("dc-daemon-manager-arx63", "manager /predict（非v1）", 8000),
+               "unified": ("dc-unified-arx63", "统一客户端 v1", None),
+               "native": ("dc-native-tau0-arx63", "原生客户端 v1", 10089)}
+    cfg_id, proto, port = cfg_map.get(client_path, cfg_map["daemon"])
+    dur = payload.get("duration_s")
+    try:
+        dur = float(dur) if dur not in (None, "") else None
+    except (TypeError, ValueError):
+        raise ValueError("duration_s 不是数字")
+    eid = _txt(payload.get("id"), 90)
+    if not eid:
+        base = run_id[3:] if run_id.startswith("tr-") else run_id
+        eid = re.sub(r"[^a-z0-9-]", "-", ("ev-" + base + "-manual-" + now.strftime("%Y%m%d-%H%M%S")).lower())
+    _prefix(eid)
+    dest = os.path.join(ROOT, "records", "evals", eid + ".json")
+    if os.path.exists(dest):
+        raise ValueError(f"记录已存在: {eid}")
+    rec = {
+        "id": eid, "type": "closed_loop", "date": date, "owner": "",
+        "run_id": run_id,
+        "checkpoint": {"step": int(step), "sha256": sha},
+        "task": _txt(payload.get("task"), 60) or "insert-pen",
+        "instruction": _txt(payload.get("instruction"), 200) or "Put the pen into the pen holder.",
+        "protocol": {"name": "closed-loop-v0", "version": "draft"},
+        "deployment": {
+            "robot": _txt(payload.get("robot"), 30) or "arx63",
+            "driver": _txt(payload.get("driver"), 40),
+            "server": {"host": _txt(payload.get("server_host"), 60) or "推理主机5090（manager）",
+                       "port": port, "protocol": proto,
+                       "started": _txt(payload.get("server_started"), 40),
+                       "model_dir": _txt(payload.get("server_model_dir"), 260)},
+            "client": {"name": _txt(payload.get("client_name"), 80) or "实验测试页发起", "git_hash": None,
+                       "config_id": cfg_id, "config_variant": _txt(payload.get("config_variant"), 120),
+                       "config_sha256": _txt(payload.get("config_sha256"), 80),
+                       "args": payload.get("client_args") if isinstance(payload.get("client_args"), dict) else {},
+                       "loop_hz": None},
+            "extra": {"note": _txt(payload.get("note"), 800) or "实验测试页发起；视频与关节曲线待归档流程补齐。"}},
+        "prediction": {"text": "", "falsified_if": None, "written_at": None, "after_the_fact": True},
+        "closed_loop": {
+            "test_type": test_type,
+            "perturbation": perturbation,
+            "trials": [{"n": 1, "result": result, "duration_s": dur,
+                        "failure_mode": _txt(payload.get("failure_mode"), 300),
+                        "label_by": _txt(payload.get("label_by"), 60),
+                        "run_dir": _txt(payload.get("run_dir"), 160),
+                        "videos": [], "curves": [], "note": _txt(payload.get("trial_note"), 800) or ""}],
+            "min_trials_required": 3},
+        "conclusion": "",
+        "tags": [t for t in (payload.get("tags") or []) if isinstance(t, str)][:12],
+        "source": {"kind": "manual", "path": "实验测试页发起（admin）",
+                   "imported_at": now.isoformat(timespec="seconds"), "importer_version": "exptest-0.1"},
+    }
+    _dump1(dest, rec)
+    return {"created": eid, "path": os.path.relpath(dest, ROOT)}
+
+
+def label_trial(eval_id, n, result, label_by):
+    """看完视频/现场测完后直接标一次试验的成败。只改 result/label_by 两个字段。"""
+    path = locate(eval_id)
+    if not path:
+        raise ValueError(f"找不到评测 {eval_id}")
+    if result not in ("success", "fail", "partial", "invalid", "unlabeled"):
+        raise ValueError("result 不认识")
+    rec = _jload(path)
+    trials = ((rec.get("closed_loop") or {}).get("trials") or [])
+    for t in trials:
+        if t.get("n") == int(n):
+            t["result"] = result
+            t["label_by"] = _txt(label_by, 60)
+            _dump1(path, rec)
+            return {"labeled": eval_id, "n": int(n), "result": result}
+    raise ValueError(f"评测 {eval_id} 里没有第 {n} 次试验")

@@ -67,6 +67,54 @@ function pretrainBadgeOf(run){
 function recipeBadgeOf(e){
   const b=pretrainBadgeOf(RUNS[e.run_id]||{});if(!b)return null;
   return h('span',{class:'recipe-badge',title:b.full},['配比 '+b.code+(b.hrs?' · '+b.hrs:'')])}
+/* ---------- 实验测试：配比 × 训练阶段 ---------- */
+const EXP_STAGES=[['zero','预训练 zero-shot'],['n110','n110 微调 · 10k'],['n110c','n110 续训 · 累计 20k'],['n122','n122 部署版']];
+const EXP_ROWS=[['rc-robopretrain-v4-r-h1000','v4 R_h1000','1000h'],['rc-robopretrain-v4-r-h500','v4 R_h500','500h'],['rc-robopretrain-v4-c-r0p5','v4 C_r0p5','1000h'],['rc-robopretrain-v4-j-h1000','v4 J_h1000','1000h'],['rc-robopretrain-v4-m-h1000','v4 M_h1000','1000h'],['official','官方 tau-0-vla-base','无预训练配比']];
+function expRowKey(run){
+  let cur=run;const seen=new Set();
+  while(cur&&!seen.has(cur.id)){
+    seen.add(cur.id);
+    const rid=cur.recipe_id||'';
+    if(rid.startsWith('rc-robopretrain-'))return rid;
+    if(cur.base&&/tau-0-vla-base/.test(cur.base.model_path||''))return 'official';
+    const bid=cur.base&&cur.base.base_run_id;cur=bid?RUNS[bid]:null}
+  return null}
+function expStageOf(run){
+  if(run.kind==='pretrain')return 'zero';
+  if(/n122/.test(run.id))return 'n122';
+  if(/_c10k|-c10k/.test(run.id))return 'n110c';
+  if((run.recipe_id||'')==='rc-t07-insertpen-n110')return 'n110';
+  return null}
+const testTypeOf=e=>((e.closed_loop||{}).test_type)||'regular';
+function expMetrics(evals){
+  let n=0,lab=0,succ=0,durSum=0,durN=0,vids=0,streak=0,latest='';
+  evals.forEach(e=>{
+    if(e.date>latest)latest=e.date;
+    let runStreak=0;
+    ((e.closed_loop||{}).trials||[]).forEach(t=>{
+      n++;vids+=(t.videos||[]).length;
+      if(t.duration_s!=null){durSum+=t.duration_s;durN++}
+      if(t.result==='success'){lab++;succ++;runStreak++;if(runStreak>streak)streak=runStreak}
+      else if(t.result==='fail'||t.result==='partial'){lab++;runStreak=0}
+      else runStreak=0})});
+  return {n,lab,succ,rate:lab?succ/lab:null,avgDur:durN?durSum/durN:null,vids,streak,latest}}
+function expUnit(evals){
+  let lab=0,succ=0;
+  evals.forEach(e=>{const s=trialStats(e);lab+=s.labeled;succ+=s.success});
+  return lab?Math.round(succ/lab*100)+'%（'+succ+'/'+lab+'）':'未标注'}
+const EXP_SERVER_CFG={
+  'tr-t07-n110-v4-r-h1000':'tau0_t07_n110_v4_r_h1000.json','tr-t07-n110-v4-r-h500':'tau0_t07_n110_v4_r_h500.json',
+  'tr-t07-n110-v4-c-r0p5-39546':'tau0_t07_n110_v4_c_r0p5_39546.json','tr-t07-n110-v4-j-h1000':'tau0_t07_n110_v4_j_h1000.json',
+  'tr-t07-n110-m-h1000-46137':'tau0_t07_n110_v4_m_h1000_46137.json','tr-t07-n110-tau0-base':'tau0_t07_n110_tau0_base.json',
+  'tr-t07-n122-v4-r-h1000-c10k':'tau0_t07_n122_r1000.json','tr-t07-n122-tau0-base-c10k':'tau0_t07_n122_tau0base.json'};
+const EXP_VARIANT={
+  'tr-t07-n110-v4-r-h1000':'tau0-n110-v4-r-h1000-manager','tr-t07-n110-v4-r-h500':'tau0-n110-v4-r-h500-manager',
+  'tr-t07-n110-v4-c-r0p5-39546':'tau0-n110-v4-c-r0p5-manager','tr-t07-n110-v4-j-h1000':'tau0-n110-v4-j-h1000-manager',
+  'tr-t07-n110-m-h1000-46137':'tau0-n110-v4-m-h1000-manager','tr-t07-n110-tau0-base':'tau0-n110-tau0-base-manager',
+  'tr-t07-n122-v4-r-h1000-c10k':'tau0-n122-r1000-manager','tr-t07-n122-tau0-base-c10k':'tau0-n122-tau0base-manager'};
+function expFlt(){return window.__ex||(window.__ex={dim:'all'})}
+function pendingEvals(){try{return JSON.parse(store.get('rr_pending_evals')||'[]')}catch(e){return[]}}
+function savePending(a){store.set('rr_pending_evals',JSON.stringify(a))}
 
 /* ---------- 与同族基线的差 ---------- */
 function flat(r){
@@ -143,6 +191,7 @@ function route(){const x=location.hash.slice(1);
   if(x.startsWith('v-'))return {v:'vtest',id:'vt-'+x.slice(2)};
   if(x==='recipes')return {v:'recipes'};
   if(x==='real')return {v:'real'};
+  if(x==='exptest')return {v:'exptest'};
   if(x==='datasets')return {v:'datasets'};
   if(x==='plans')return {v:'plans'};
   if(x==='stacks')return {v:'stacks'};
@@ -167,7 +216,7 @@ function renderTabs(cur){const t=$('#tabs');t.textContent='';
   const L=[['intro','总览','#'],
     ['plans','① 采集方案（'+c(DATA.plans)+'）','#plans'],['datasets','② 数据集（'+c(DATA.datasets)+'）','#datasets'],['recipes','③ 数据配方（'+c(DATA.recipes)+'）','#recipes'],
     ['pre','④ 预训练（'+n('pre')+'）','#pretrain'],['ft','⑤ 微调 / 后训练（'+n('ft')+'）','#train'],['deploy','⑥ 部署配置（'+c(DATA.deployments)+'）','#deploy'],
-    ['real','⑦ 真机测试（'+realEvals().length+'）','#real'],['vendor','⑧ 厂商 API 测试（'+(DATA.vendor_tests||[]).filter(x=>x.status!=='planned').length+(((DATA.vendor_tests||[]).filter(x=>x.status==='planned').length)?' + 待测 '+(DATA.vendor_tests||[]).filter(x=>x.status==='planned').length:'')+'）','#vendor'],
+    ['real','⑦ 真机测试（'+realEvals().length+'）','#real'],['exptest','⑧ 实验测试','#exptest'],['vendor','⑨ 厂商 API 测试（'+(DATA.vendor_tests||[]).filter(x=>x.status!=='planned').length+(((DATA.vendor_tests||[]).filter(x=>x.status==='planned').length)?' + 待测 '+(DATA.vendor_tests||[]).filter(x=>x.status==='planned').length:'')+'）','#vendor'],
     ['stacks','训练栈（'+c(DATA.stacks)+'）','#stacks'],['groups','实验组（'+c(DATA.groups)+'）','#groups'],['all','全部训练','#all'],['compare','对比','#compare']];
   L.forEach(([k,l,hr])=>t.appendChild(h('a',{href:hr,text:l,'aria-current':cur===k?'page':null})))}
 
@@ -513,6 +562,139 @@ function renderRealTable(){
 
 function viewMissing(t){return h('div',null,[h('div',{class:'crumb'},[h('a',{href:'#all',text:'← 全部训练'})]),h('div',{class:'empty',text:t})])}
 
+/* ================= 实验测试：配比 × 训练阶段矩阵 ================= */
+const EXP_MODEL_DIR={
+  'tr-t07-n110-v4-r-h1000':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_R_h1000/checkpoint-10000',
+  'tr-t07-n110-v4-r-h500':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_R_h500/checkpoint-10000',
+  'tr-t07-n110-v4-c-r0p5-39546':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_C_r0p5_39546/checkpoint-10000',
+  'tr-t07-n110-v4-j-h1000':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_J_h1000/checkpoint-10000',
+  'tr-t07-n110-m-h1000-46137':'robopretrain/t07_insertpen_ft_n110/t07_n110__v4_M_h1000_46137/checkpoint-10000',
+  'tr-t07-n110-tau0-base':'robopretrain/t07_insertpen_ft_n110/t07_n110__tau0_base/checkpoint-10000',
+  'tr-t07-n122-v4-r-h1000-c10k':'robopretrain/t07_insertpen_ft_n122/t07_n122__v4_R_h1000_c10k/checkpoint-10000',
+  'tr-t07-n122-tau0-base-c10k':'robopretrain/t07_insertpen_ft_n122/t07_n122__tau0_base_c10k/checkpoint-10000'};
+function expCommands(run,path,arm,seconds,speed){
+  const L=[];
+  if(path==='daemon'){
+    const cfg=EXP_SERVER_CFG[run.id];
+    L.push('# 5090（ssh ubuntu@192.168.31.71）：切换模型');
+    if(cfg)L.push('cd ~/robot_inference','./model_service_dev/envs/server-ui/bin/python -m model_service_dev.server.run stop --wait','./model_service_dev/envs/server-ui/bin/python -m model_service_dev.server.run select --config model_service_dev/configs/servers/'+cfg,'./model_service_dev/envs/server-ui/bin/python -m model_service_dev.server.run start --wait','./model_service_dev/envs/server-ui/bin/python -m model_service_dev.server.run status');
+    else L.push('# 预训练基座无三路部署合同，这套 daemon+manager 路径暂不能直接测，需另做适配。');
+    L.push('','# 63：真机执行（逐条）','cd ~/robot_inference','source /opt/ros/jazzy/setup.bash; source ~/LIFT/body/ROS2/install/setup.bash; source ~/ROS2_LIFT_Play/realsense/install/setup.bash; source ~/arx_collect_v2_x5ws/install/setup.bash; export ROS_DOMAIN_ID=63','PY=~/robot_inference/inference_client_dev/envs/robot-runtime/bin/python','$PY -m inference_client_dev.client.run inference stop','$PY -m inference_client_dev.client.run robot reset','$PY -m inference_client_dev.client.run experiment select --config ~/robot_inference/inference_client_dev/configs/experiments/insertpens-rtc.json --inference-every 20','$PY -m inference_client_dev.client.run robot start','$PY -m inference_client_dev.client.run robot ready','# 连续稳定性：重复 start/ready，建议连续 '+seconds+' 次（每次后在 63 肉眼确认并按顺序回填）','$PY -m inference_client_dev.client.run inference start --continuous','# 停止：$PY -m inference_client_dev.client.run inference stop');
+  }else if(path==='unified'){
+    const prof=run.id==='tr-t07-n110-v4-c-r0p5-39546'?'tau0-t07-c-r0p5':'tau0-'+run.id.replace(/^tr-/,'');
+    L.push('# 63：统一客户端（先确认 5090 服务已挂对应权重，profile 不存在时需先按训练记录新建）','export PROFILE='+prof,'~/arx_client/run exptest-'+run.id.replace(/^tr-/,'')+' '+seconds);
+  }else{
+    const pol=speed==='1.0'?'stackcups_execution_100.yaml':'stackcups_execution.yaml';
+    L.push('# 63：原生客户端（确认短语 EXECUTE STACKCUPS '+arm.toUpperCase()+' '+seconds+'S）','cd ~/t07_native_client','export ROBOT=arx63','source ~/arx_x5_lift_optimize/arx_collect_v2/tools/lib.sh; load_robot; source_ros','~/miniconda3/envs/act/bin/python stackcups_execute.py --server-url http://192.168.31.71:10089 --site-root ~/t07_native_client/site --policy ~/t07_native_client/'+pol+' --log-dir /tmp/t07_native_logs --arm '+arm+' --grippers model --seconds '+seconds+' --execute');
+  }
+  return L.join('\n')}
+function viewExpTest(){
+  const f=expFlt();
+  const v=h('div',{style:'display:flex;flex-direction:column;gap:14px'});
+  const matrixRuns=DATA.runs.filter(r=>expRowKey(r)&&expStageOf(r));
+  const byRun={};(DATA.evals||[]).filter(e=>e.type==='closed_loop').forEach(e=>{(byRun[e.run_id]=byRun[e.run_id]||[]).push(e)});
+  const inDim=e=>f.dim==='all'||testTypeOf(e)===f.dim;
+  const evOf=rid=>(byRun[rid]||[]).filter(inDim);
+  const allEv=matrixRuns.flatMap(r=>evOf(r.id));
+  const regEv=allEv.filter(e=>testTypeOf(e)==='regular'),pertEv=allEv.filter(e=>testTypeOf(e)==='perturbation'),stabEv=allEv.filter(e=>testTypeOf(e)==='stability');
+  const mAll=expMetrics(allEv),mReg=expMetrics(regEv),mPert=expMetrics(pertEv),mStab=expMetrics(stabEv);
+  const pct=m=>m.rate==null?'未标注':Math.round(m.rate*100)+'%（'+m.succ+'/'+m.lab+'）';
+  v.appendChild(h('div',null,[h('h2',{text:'实验测试'}),h('p',{class:'sub',text:'一行是一个预训练配比（或官方基座），一列是一种训练阶段；同一个配比的 n110 与 n122 放在同一行，从左到右看训练量变化。格子里的数字来自现有的真机评测记录，点训练名看训练详情，点“详情评测”看那一轮的视频与曲线。旧记录没有维度字段，按“常规”统计；新记录从下面的发起测试面板开始就会带维度。'})]));
+  v.appendChild(h('div',{class:'exp-kpis'},[
+    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'扰动成功率'}),h('div',{class:'v',text:pct(mPert)}),h('div',{class:'d',text:'perturbation 类型评测 '+pertEv.length+' 条，未标注不计入'})]),
+    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'任务成功率'}),h('div',{class:'v',text:pct(mReg)}),h('div',{class:'d',text:'常规测试，含只测 1 次的轮次，不能当结论'})]),
+    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'平均单次耗时'}),h('div',{class:'v',text:mAll.avgDur==null?'—':mAll.avgDur.toFixed(1)+' s'}),h('div',{class:'d',text:'按试验 duration_s 平均（当前筛选：'+({all:'全部维度',regular:'常规',perturbation:'扰动',stability:'连续稳定性'}[f.dim]||f.dim)+'）'})]),
+    h('div',{class:'exp-kpi'},[h('div',{class:'k',text:'长时稳定性（最长连续成功）'}),h('div',{class:'v',text:stabEv.length?mStab.streak+' 次':'未测'}),h('div',{class:'d',text:'stability 类型评测 '+stabEv.length+' 条；连续 50 次无干预从这类测试开始统计'})])]));
+  const dimSel=h('select',{onchange:e=>{f.dim=e.target.value;render()}},[['all','全部维度'],['regular','常规'],['perturbation','扰动'],['stability','连续稳定性']].map(([x,t])=>h('option',{value:x,text:t})));
+  dimSel.value=f.dim;
+  v.appendChild(h('div',{class:'filters'},[h('label',null,['统计维度',dimSel])]));
+  const tb=h('table',{class:'t mx'});
+  tb.appendChild(h('thead',null,[h('tr',null,[h('th',{text:'预训练配比'}),...EXP_STAGES.map(s=>h('th',{text:s[1]}))])]));
+  tb.appendChild(h('tbody',null,EXP_ROWS.map(([rk,code,hrs])=>{
+    const cells=EXP_STAGES.map(([sk])=>{
+      const runs=matrixRuns.filter(r=>expRowKey(r)===rk&&expStageOf(r)===sk);
+      if(!runs.length)return h('td',{class:'cell'},[h('span',{class:'idle',text:'未建记录'})]);
+      return h('td',{class:'cell'},runs.map(r=>{
+        const evs=evOf(r.id),m=expMetrics(evs);
+        const last=[...evs].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+        const kids=[h('a',{href:hashFor(r.id),text:r.name})];
+        if(evs.length){
+          const line=[h('span',{class:'cell-rate',text:pct(m)}),' · 耗时 '+(m.avgDur==null?'—':m.avgDur.toFixed(1)+'s')+' · '+m.n+' 次 · '+m.vids+' 段视频'];
+          if(last)line.push(h('a',{href:hashFor(last.id),text:' 详情评测'}));
+          kids.push(h('span',{class:'cell-line'},line));
+        }else kids.push(h('span',{class:'cell-line',text:'未测（该维度）'}));
+        return h('div',null,kids);
+      }));
+    });
+    return h('tr',null,[h('td',null,[h('b',{text:code}),h('span',{class:'cell-sub',text:hrs})]),...cells]);
+  })));
+  v.appendChild(h('section',{class:'sec'},[h('h2',{text:'配比 × 训练阶段'}),h('p',{class:'sub',text:'命名口径：行是预训练数据配比（代码+总量），列是微调阶段（n110=110 条训练集、n122=122 条全量、_c10k=续训累计 20k 步）。同一行从左到右就是同一配比训练量增加的过程。'}),h('div',{class:'panel scroll'},[tb])]));
+  /* 发起测试 */
+  const runSel=h('select',{},matrixRuns.map(r=>h('option',{value:r.id,text:r.name})));
+  if(RUNS['tr-t07-n110-v4-r-h1000']&&matrixRuns.some(r=>r.id==='tr-t07-n110-v4-r-h1000'))runSel.value='tr-t07-n110-v4-r-h1000';
+  const pathSel=h('select',{},[['daemon','daemon + manager（5090 /predict）'],['unified','统一客户端'],['native','原生客户端']].map(([x,t])=>h('option',{value:x,text:t})));
+  const typeSel=h('select',{},[['regular','常规任务'],['perturbation','扰动'],['stability','连续稳定性']].map(([x,t])=>h('option',{value:x,text:t})));
+  const pertSel=h('select',{},[['push','推杆/物体位移'],['light','背景光照'],['location','位置扰动'],['instruction','口语化指令改写'],['other','其他']].map(([x,t])=>h('option',{value:x,text:t})));
+  const armSel=h('select',{},[['both','双臂'],['right','仅右臂']].map(([x,t])=>h('option',{value:x,text:t})));
+  const speedSel=h('select',{},[['0.1','0.1（保守限速）'],['1.0','1.0（全速，仅原生）']].map(([x,t])=>h('option',{value:x,text:t})));
+  const secIn=h('input',{type:'number',value:'60',min:'1'});
+  const cmdPre=h('pre',{class:'cmdbox'});
+  function refreshCmd(){
+    const r=RUNS[runSel.value];if(!r)return;
+    pertSel.disabled=typeSel.value!=='perturbation';
+    cmdPre.textContent=expCommands(r,pathSel.value,armSel.value,secIn.value||'60',speedSel.value)}
+  [runSel,pathSel,typeSel,pertSel,armSel,speedSel].forEach(s=>s.addEventListener('change',refreshCmd));
+  secIn.addEventListener('input',refreshCmd);
+  const launchBox=h('div',{class:'panel'},[
+    h('div',{class:'launch-grid'},[
+      h('label',null,['模型',runSel]),h('label',null,['执行路径',pathSel]),h('label',null,['测试维度',typeSel]),
+      h('label',null,['扰动类型',pertSel]),h('label',null,['手臂（原生）',armSel]),h('label',null,['原生速度',speedSel]),
+      h('label',null,['秒数 / 连续次数',secIn])]),
+    h('div',{class:'cell-sub',style:'margin:8px 0 4px',text:'复制到对应机器终端执行：'}),
+    cmdPre,
+    h('div',{style:'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap'},[h('button',{class:'btn',type:'button',text:'复制命令',onclick:async()=>{try{await navigator.clipboard.writeText(cmdPre.textContent);alert_line('命令已复制。')}catch(e){alert_line('复制失败，请手动选中命令复制。')}}})])]);
+  v.appendChild(h('section',{class:'sec'},[h('h2',{text:'发起一轮测试'}),h('p',{class:'sub',text:'网页不能直接驱动机器人。流程是：选好模型和维度 → 复制命令去真机执行 → 回来在下面填成败。在本机管理页打开（127.0.0.1 admin）时会直接写成评测记录草稿；在公开页面填写则先存本机待归档，导出 JSON 发我入册。视频与关节曲线仍由归档流程从 63 的运行目录补齐。'}),launchBox]));
+  /* 测后填写 */
+  const resSel=h('select',{},[['success','成功'],['fail','失败'],['partial','部分完成'],['invalid','无效'],['unlabeled','暂未标注']].map(([x,t])=>h('option',{value:x,text:t})));
+  const durIn=h('input',{type:'number',placeholder:'如 55.8'});
+  const fmIn=h('input',{type:'text',placeholder:'失败时写明原因'});
+  const byIn=h('input',{type:'text',value:'Lerong Zhang'});
+  const rdIn=h('input',{type:'text',placeholder:'63 运行目录名（可选）'});
+  const noteIn=h('input',{type:'text',placeholder:'备注（可选）'});
+  const pendBox=h('div',{class:'panel'});
+  function renderPending(){
+    const a=pendingEvals();pendBox.textContent='';
+    pendBox.appendChild(h('div',{class:'cell-sub',text:a.length?'本机待归档 '+a.length+' 条（公开页填写时暂存浏览器；导出后发我即可入册）：':'本机暂无待归档记录。'}));
+    a.forEach((p,i)=>pendBox.appendChild(h('div',{class:'pending-item'},[h('b',{text:(RUNS[p.run_id]?RUNS[p.run_id].name:p.run_id)}),' · '+p.test_type+' · '+p.result+' · '+p.saved_at,h('button',{class:'btn sm',type:'button',text:'删除',style:'margin-left:8px',onclick:()=>{const b=pendingEvals();b.splice(i,1);savePending(b);renderPending()}})])));
+    if(a.length)pendBox.appendChild(h('div',{style:'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap'},[h('button',{class:'btn',type:'button',text:'导出待归档 JSON',onclick:()=>{
+      const blob=new Blob([JSON.stringify(pendingEvals(),null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);
+      const aEl=document.createElement('a');aEl.href=u;aEl.download='realrecord-pending-evals.json';aEl.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}})]))}
+  const saveBtn=h('button',{class:'btn',type:'button',text:ADMIN.on?'保存为评测记录（admin 直接落盘）':'存入本机待归档',onclick:async()=>{
+    const run=RUNS[runSel.value];if(!run)return;
+    const payload={run_id:run.id,client_path:pathSel.value,test_type:typeSel.value,
+      perturbation_kind:typeSel.value==='perturbation'?pertSel.value:null,
+      result:resSel.value,duration_s:durIn.value?Number(durIn.value):null,
+      failure_mode:fmIn.value.trim()||null,label_by:byIn.value.trim()||null,
+      run_dir:rdIn.value.trim()||null,trial_note:noteIn.value.trim(),
+      config_variant:EXP_VARIANT[run.id]||null,server_model_dir:EXP_MODEL_DIR[run.id]||null,
+      client_args:pathSel.value==='daemon'?{plan:'rtc',control_hz:30,inference_every:20,ensemble_decay:0.01,mode:'live'}:{},
+      tags:['exptest',typeSel.value]};
+    saveBtn.disabled=true;
+    try{
+      if(ADMIN.on){
+        const r=await adminCall('/api/create_eval',payload);
+        alert_line('已写入评测记录 '+r.created+'，页面将刷新。');setTimeout(()=>location.reload(),600)}
+      else{
+        const a=pendingEvals();payload.saved_at=new Date().toISOString();a.push(payload);savePending(a);renderPending();
+        alert_line('已存入本机待归档。真机视频和关节曲线之后由归档流程从 63 运行目录补齐。')}
+    }catch(e){alert_line('保存失败：'+e.message)}
+    saveBtn.disabled=false}});
+  renderPending();refreshCmd();
+  v.appendChild(h('section',{class:'sec'},[h('h2',{text:'测完填写'}),h('div',{class:'panel'},[
+    h('div',{class:'launch-grid'},[h('label',null,['结果',resSel]),h('label',null,['耗时（秒）',durIn]),h('label',null,['失败方式',fmIn]),h('label',null,['标注人',byIn]),h('label',null,['63 运行目录名',rdIn]),h('label',null,['备注',noteIn])]),
+    h('div',{style:'margin-top:10px'},[saveBtn])]),pendBox]));
+  return v}
+
 /* ================= 评测详情 ================= */
 function videoTile(t,v,ev){
   if(!v)return h('figure',null,[h('div',{class:'vph',text:'还没有视频。把视频上传到 HF 数据集后，在记录里填 url。'}),h('figcaption',{text:'第 '+t.n+' 次 · '+RESULT[t.result]})]);
@@ -534,13 +716,21 @@ function deployTable(e){
     ['客户端',(c.name||'—')+(c.git_hash?' @'+c.git_hash.slice(0,8):'')],['控制循环（实测）',c.loop_hz==null?'—':c.loop_hz+' Hz']];
   Object.entries(c.args||{}).forEach(([k,x])=>{if(x!=null)rows.push(['参数 '+k,String(x)])});
   return kvTable(rows)}
+function trialLabelBtns(e,t){
+  return h('span',{class:'adm',style:'margin-left:6px'},[['success','标成功'],['fail','标失败']].map(([res,lab])=>{
+    return h('button',{class:'btn sm',type:'button',text:lab,onclick:async ev=>{
+      ev.currentTarget.disabled=true;
+      try{await adminCall('/api/label_trial',{id:e.id,n:t.n,result:res,label_by:'Lerong Zhang'});alert_line('已标注第 '+t.n+' 次为'+RESULT[res]+'。');render()}
+      catch(x){alert_line('标注失败：'+x.message);ev.currentTarget.disabled=false}
+    }});
+  }))}
 function viewEval(id){
   const e=EVALS[id];if(!e)return viewMissing('找不到评测 '+id);
   const run=RUNS[e.run_id];
   const v=h('div',{style:'display:flex;flex-direction:column;gap:16px'});
   v.appendChild(h('div',{class:'crumb'},[h('a',{href:'#all',text:'← 全部训练'}),run?h('span',null,[' / ',h('a',{href:hashFor(run.id),text:run.name})]):null]));
   v.appendChild(h('div',null,[h('h2',{text:e.task+' · '+(e.type==='closed_loop'?'真机评测':'开环评测'),style:'font-size:20px'}),
-    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center'},[recipeBadgeOf(e),tagOf(e)?h('span',{class:'pill tag-sample',text:tagOf(e)}):null,
+    h('div',{style:'display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center'},[recipeBadgeOf(e),((e.closed_loop||{}).test_type&&e.closed_loop.test_type!=='regular')?h('span',{class:'pill',title:((e.closed_loop.perturbation||{}).note||'')},['维度 '+({perturbation:'扰动',stability:'连续稳定性'}[e.closed_loop.test_type]||e.closed_loop.test_type)+(((e.closed_loop.perturbation||{}).kind)?' · '+e.closed_loop.perturbation.kind:'')]):null,tagOf(e)?h('span',{class:'pill tag-sample',text:tagOf(e)}):null,
       h('span',{class:'sub num',text:e.id+' · '+e.date+' · checkpoint '+fmtNum(e.checkpoint.step)+' · 协议 '+e.protocol.name+' '+e.protocol.version}),delBtn(e.id,'删除这条评测')])]));
   const hashOK=run&&(run.checkpoints.find(c=>c.step===e.checkpoint.step)||{}).sha256;
   v.appendChild(h('div',{class:'panel'},[kvTable([['训练',run?h('a',{href:hashFor(run.id),text:run.name}):e.run_id],
@@ -558,7 +748,8 @@ function viewEval(id){
     if(e.prediction&&e.prediction.text)v.appendChild(h('section',{class:'sec'},[h('h2',{text:'跑之前的预测'}),h('div',{class:'panel'},[h('p',{text:e.prediction.text}),e.prediction.falsified_if?h('p',{class:'sub',text:'判否条件：'+e.prediction.falsified_if}):null])]));
     v.appendChild(h('section',{class:'sec'},[h('h2',{text:'逐次试验'}),h('div',{class:'panel scroll'},[h('table',{class:'t'},[
       h('thead',null,[h('tr',null,['#','结果','时长(s)','失败方式','标注人','运行目录','备注'].map(x=>h('th',{text:x})))]),
-      h('tbody',null,e.closed_loop.trials.map(t=>h('tr',null,[h('td',{class:'n',text:t.n}),h('td',null,[h('span',{class:t.result==='success'?'ok':t.result==='unlabeled'?'warn':'',text:RESULT[t.result]})]),
+      h('tbody',null,e.closed_loop.trials.map(t=>h('tr',null,[h('td',{class:'n',text:t.n}),h('td',null,[h('span',{class:t.result==='success'?'ok':t.result==='unlabeled'?'warn':'',text:RESULT[t.result]}),
+        trialLabelBtns(e,t)]),
         h('td',{class:'n',text:t.duration_s==null?'—':t.duration_s}),h('td',{text:t.failure_mode||''}),h('td',{text:t.label_by||''}),h('td',{class:'hash',text:t.run_dir||''}),h('td',{text:t.note||''})])))])])]));
     v.appendChild(h('section',{class:'sec'},[h('h2',{text:'视频（头部 / 左腕 / 右腕）'}),h('p',{class:'sub',text:'每次试验三路相机并排。缺哪一路就标缺哪一路。'}),h('div',{style:'display:flex;flex-direction:column;gap:12px'},e.closed_loop.trials.map(t=>trialCard(t,e.task)))]));
   }else{
@@ -599,9 +790,9 @@ function renderCmp(){
 /* ================= 启动 ================= */
 function render(){
   const r=route(),main=$('#main');main.textContent='';
-  renderTabs(r.v==='intro'?'intro':(r.v==='vendor'||r.v==='vtest')?'vendor':r.v==='compare'?'compare':r.v==='real'?'real':(r.v==='datasets'||r.v==='dataset')?'datasets':(r.v==='plans'||r.v==='plan')?'plans':(r.v==='stacks'||r.v==='stack')?'stacks':(r.v==='deployments'||r.v==='deployment')?'deploy':(r.v==='groups'||r.v==='group')?'groups':(r.v==='recipes'||r.v==='recipe')?'recipes':(r.v==='run'&&RUNS[r.id])?(GROUP.pre.includes(RUNS[r.id].kind)?'pre':'ft'):(r.v==='home'&&r.group)?r.group:(r.v==='home'?'all':'intro'));
+  renderTabs(r.v==='intro'?'intro':(r.v==='vendor'||r.v==='vtest')?'vendor':r.v==='compare'?'compare':r.v==='real'?'real':r.v==='exptest'?'exptest':(r.v==='datasets'||r.v==='dataset')?'datasets':(r.v==='plans'||r.v==='plan')?'plans':(r.v==='stacks'||r.v==='stack')?'stacks':(r.v==='deployments'||r.v==='deployment')?'deploy':(r.v==='groups'||r.v==='group')?'groups':(r.v==='recipes'||r.v==='recipe')?'recipes':(r.v==='run'&&RUNS[r.id])?(GROUP.pre.includes(RUNS[r.id].kind)?'pre':'ft'):(r.v==='home'&&r.group)?r.group:(r.v==='home'?'all':'intro'));
   let view;
-  if(r.v==='intro')view=viewIntro();else if(r.v==='vendor')view=viewVendor();else if(r.v==='vtest')view=viewVtest(r.id);else if(r.v==='run')view=viewRun(r.id);else if(r.v==='eval')view=viewEval(r.id);else if(r.v==='compare')view=viewCompare();else if(r.v==='recipes')view=viewRecipes();else if(r.v==='real')view=viewReal();else if(r.v==='datasets')view=viewDatasets();else if(r.v==='dataset')view=viewDataset(r.id);else if(r.v==='plans')view=viewPlans();else if(r.v==='plan')view=viewPlan(r.id);else if(r.v==='deployments')view=viewDeployments();else if(r.v==='deployment')view=viewDeployment(r.id);else if(r.v==='stacks')view=viewStacks();else if(r.v==='stack')view=viewStack(r.id);else if(r.v==='groups')view=viewGroups();else if(r.v==='group')view=viewGroup(r.id);else if(r.v==='recipe')view=viewRecipe(r.id);else view=viewHome(r.group||'');
+  if(r.v==='intro')view=viewIntro();else if(r.v==='vendor')view=viewVendor();else if(r.v==='vtest')view=viewVtest(r.id);else if(r.v==='run')view=viewRun(r.id);else if(r.v==='eval')view=viewEval(r.id);else if(r.v==='compare')view=viewCompare();else if(r.v==='recipes')view=viewRecipes();else if(r.v==='real')view=viewReal();else if(r.v==='exptest')view=viewExpTest();else if(r.v==='datasets')view=viewDatasets();else if(r.v==='dataset')view=viewDataset(r.id);else if(r.v==='plans')view=viewPlans();else if(r.v==='plan')view=viewPlan(r.id);else if(r.v==='deployments')view=viewDeployments();else if(r.v==='deployment')view=viewDeployment(r.id);else if(r.v==='stacks')view=viewStacks();else if(r.v==='stack')view=viewStack(r.id);else if(r.v==='groups')view=viewGroups();else if(r.v==='group')view=viewGroup(r.id);else if(r.v==='recipe')view=viewRecipe(r.id);else view=viewHome(r.group||'');
   main.appendChild(adminBar());
   main.appendChild(view);
   if(r.v==='home')renderTable();if(r.v==='compare')renderCmp();

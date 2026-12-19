@@ -132,6 +132,14 @@ def make_handler(port, token, include_local):
                         return self._send(200, {"ok": True, **res})
                     if self.path == "/api/trash":
                         return self._send(200, {"items": core.trash_list()})
+                    if self.path == "/api/create_eval":
+                        res = core.create_eval(body)
+                        res.update(rebuild(include_local))
+                        return self._send(200, {"ok": True, **res})
+                    if self.path == "/api/label_trial":
+                        res = core.label_trial(body["id"], body["n"], body["result"], str(body.get("label_by", ""))[:60])
+                        res.update(rebuild(include_local))
+                        return self._send(200, {"ok": True, **res})
             except (ValueError, KeyError) as e:
                 return self._send(400, {"ok": False, "error": str(e)})
             return self._send(404, {"error": "not found"})

@@ -83,6 +83,15 @@
     "closed_loop": {
       "type": "object",
       "properties": {
+        "test_type": {"type": "string", "enum": ["regular", "perturbation", "stability"], "description": "这次测试的维度：regular 常规任务，perturbation 扰动，stability 长时连续无干预稳定性。缺省（旧记录）按 regular 处理。"},
+        "perturbation": {
+          "type": ["object", "null"],
+          "description": "test_type=perturbation 时必填，说明施加了什么扰动。",
+          "properties": {
+            "kind": {"type": "string", "enum": ["push", "light", "location", "instruction", "other"]},
+            "note": {"type": ["string", "null"]}
+          }
+        },
         "trials": {
           "type": "array",
           "items": {
