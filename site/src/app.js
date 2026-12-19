@@ -657,6 +657,7 @@ function viewExpTest(){
       if(!runs.length)return h('td',{class:'cell'},[h('span',{class:'idle',text:'未建记录'})]);
       return h('td',{class:'cell'},runs.map(r=>{
         const histEvs=evOf(r.id),evs=baseEvOf(r.id),m=expMetrics(evs);
+        const histN=histEvs.reduce((sum,e)=>sum+(((e.closed_loop||{}).trials||[]).length),0);
         const last=[...evs].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]
           ||[...histEvs].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
         const kids=[h('a',{href:hashFor(r.id),text:r.name})];
@@ -665,7 +666,7 @@ function viewExpTest(){
           if(last)line.push(h('a',{href:hashFor(last.id),text:' 详情评测'}));
           kids.push(h('span',{class:'cell-line'},line));
         }else if(histEvs.length){
-          const histLine=['仅历史探索 · '+histEvs.length+' 次（不计新统计）'];
+          const histLine=['仅历史探索 · '+histN+' 次（不计新统计）'];
           if(last)histLine.push(h('a',{href:hashFor(last.id),text:' 历史详情'}));
           kids.push(h('span',{class:'cell-line idle'},histLine));
         }else kids.push(h('span',{class:'cell-line',text:'未测（该维度）'}));
